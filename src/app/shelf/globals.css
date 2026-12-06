@@ -961,7 +961,8 @@ canvas:focus-visible {
  * Tokens come from the desk app (src/app/globals.css) with fallbacks; the
  * shelf's own --ink/--paper stay as they are for the 3D scene. */
 .press-experience {
-  --shelf-header-h: 56px;
+  /* Tall enough for a seal whose words can be read (52px logo + 8px each side). */
+  --shelf-header-h: 68px;
   --shelf-header-total: calc(var(--shelf-header-h) + env(safe-area-inset-top, 0px));
   --shelf-surface: var(--surface, #ffffff);
   --shelf-line: var(--line, rgba(18, 36, 31, 0.1));
@@ -1005,7 +1006,7 @@ canvas:focus-visible {
 
 .site-header__seal {
   flex: none;
-  width: 44px;
+  width: 52px;
   height: auto;
   aspect-ratio: 1 / 1;
   object-fit: contain;
@@ -1205,11 +1206,11 @@ canvas:focus-visible {
 
 @media (min-width: 761px) {
   .press-experience {
-    --shelf-header-h: 64px;
+    --shelf-header-h: 80px;
   }
 
   .site-header__seal {
-    width: 52px;
+    width: 64px;
   }
 
   .site-header {

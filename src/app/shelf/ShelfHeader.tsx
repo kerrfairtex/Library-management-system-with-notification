@@ -56,11 +56,11 @@ export function ShelfHeader({
         {collegeLogoSrc && (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element -- fixed-size logo, no optimisation needed */}
-            <img className="site-header__seal site-header__seal--college" src={collegeLogoSrc} alt="" width={52} height={52} />
+            <img className="site-header__seal site-header__seal--college" src={collegeLogoSrc} alt="" width={64} height={64} />
           </>
         )}
         {/* eslint-disable-next-line @next/next/no-img-element -- fixed-size seal, no optimisation needed */}
-        <img className="site-header__seal" src={logoSrc} alt="" width={52} height={52} />
+        <img className="site-header__seal" src={logoSrc} alt="" width={64} height={64} />
         <p className="site-header__lockup">
           <span className="site-header__name">{siteConfig.headerName}</span>
           <span className="site-header__divider" aria-hidden="true" />
