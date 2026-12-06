@@ -64,3 +64,14 @@ test("signed-in people on a sign-in link go where it was heading", () => {
   assert.match(proxy, /userId && pathname === "\/login"[\s\S]{0,200}searchParams\.get\("next"\)/);
   assert.match(proxy, /wanted\.startsWith\("\/login"\) \? "\/" : wanted/, "never back to /login itself");
 });
+
+test("desk home: main jobs at the top, fines shown once, plain wording", () => {
+  const desk = src("src/components/dashboard/DeskDashboard.tsx");
+  assert.ok(desk.indexOf("<ActionBar") > 0 && desk.indexOf("<ActionBar") < desk.indexOf("<KpiRow"), "Lend and Return come before the figures");
+  assert.match(desk, /href: "\/circulation\/checkout", label: "Lend a book", primary: true/);
+  assert.equal(desk.includes("<QuickActions"), false);
+  assert.equal(desk.includes('title="Fines"'), false, "fines are in the top figures, not repeated in a panel");
+  assert.match(desk, /collected today/);
+  assert.equal(/\bmembers? owe\b|Members with unpaid/.test(desk), false, "say borrowers, not members");
+  assert.match(desk, /Check each person&apos;s school ID/);
+});

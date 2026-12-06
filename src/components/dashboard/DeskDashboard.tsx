@@ -22,7 +22,7 @@ import {
   peso,
   type DeskHoldRow,
 } from "@/lib/dashboard-stats";
-import { Greeting, KpiRow, Panel, QuickActions } from "./DashboardKit";
+import { ActionBar, Greeting, KpiRow, Panel } from "./DashboardKit";
 import { Badge, buttonClass, Table } from "@/components/ui";
 
 const muted = "text-muted";
@@ -71,6 +71,16 @@ export function DeskDashboard({
         }
       />
 
+      <ActionBar
+        actions={[
+          { href: "/circulation/checkout", label: "Lend a book", primary: true },
+          { href: "/circulation/checkin", label: "Return a book", primary: true },
+          { href: "/members", label: "Find or add a borrower" },
+          { href: "/fines", label: "Fines" },
+          ...extraActions,
+        ]}
+      />
+
       <KpiRow
         loading={kpiLoading}
         items={[
@@ -92,7 +102,7 @@ export function DeskDashboard({
           {
             label: "Fines outstanding",
             value: peso(money.outstanding),
-            hint: `${money.membersOwing} member${money.membersOwing === 1 ? "" : "s"} owe`,
+            hint: `${peso(money.paidToday)} collected today · ${money.membersOwing} borrower${money.membersOwing === 1 ? "" : "s"} owe`,
             tone: money.outstanding > 0 ? "warn" : undefined,
             status: "Unpaid",
           },
@@ -184,9 +194,9 @@ export function DeskDashboard({
         </Panel>
       </section>
 
-      <section className="grid gap-5 lg:grid-cols-3">
+      <section className="grid gap-5 lg:grid-cols-2">
         <Panel
-          title="Account requests"
+          title={signups.length ? `Account requests (${signups.length})` : "Account requests"}
           href="/staff"
           linkLabel={user.role === "admin" ? "User accounts" : "Borrower accounts"}
           loading={accounts.loading}
@@ -194,6 +204,7 @@ export function DeskDashboard({
           onRetry={accounts.reload}
           empty={signups.length === 0 ? { title: "No account requests", body: "Requests from the Request an account page appear here. Check the school ID before approving." } : null}
         >
+          <p className={`mb-2 text-xs ${muted}`}>Check each person&apos;s school ID at the desk before you approve.</p>
           <ul className="space-y-2">
             {signups.slice(0, 5).map((u) => (
               <li key={u.id} className="flex items-center justify-between gap-2 rounded-xl border border-[var(--line)] px-3 py-2">
@@ -205,23 +216,6 @@ export function DeskDashboard({
               </li>
             ))}
           </ul>
-        </Panel>
-
-        <Panel title="Fines" href="/fines" linkLabel="Fines desk" loading={fines.loading} error={fines.error} onRetry={fines.reload}>
-          <dl className="grid grid-cols-2 gap-3">
-            <div>
-              <dt className={`text-xs ${muted}`}>Outstanding</dt>
-              <dd className="stat-value text-2xl">{peso(money.outstanding)}</dd>
-            </div>
-            <div>
-              <dt className={`text-xs ${muted}`}>Collected today</dt>
-              <dd className="stat-value text-2xl">{peso(money.paidToday)}</dd>
-            </div>
-            <div className="col-span-2">
-              <dt className={`text-xs ${muted}`}>Members with unpaid fines</dt>
-              <dd className="font-semibold">{money.membersOwing}</dd>
-            </div>
-          </dl>
         </Panel>
 
         <Panel
@@ -243,14 +237,6 @@ export function DeskDashboard({
 
       {adminPanels}
 
-      <QuickActions
-        actions={[
-          { href: "/circulation/checkout", label: "Lend a book", primary: true },
-          { href: "/circulation/checkin", label: "Return" },
-          { href: "/members", label: "Find or add a borrower" },
-          ...extraActions,
-        ]}
-      />
     </div>
   );
 }
