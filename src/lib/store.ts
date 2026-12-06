@@ -31,6 +31,7 @@ import {
   type CourseRef,
   type DepartmentRef,
 } from "./academic";
+import { paymentProblem } from "./fine-money";
 import type {
   Book,
   BookItem,
@@ -1863,6 +1864,10 @@ export type FineRow = {
   issued_by: string | null;
   created_at: string;
   paid_at: string | null;
+  // From supabase/migrations/20261209_fine_waivers.sql; absent before it runs.
+  waived_amount?: number | string | null;
+  waived_at?: string | null;
+  waive_reason?: string | null;
 };
 
 function mapFine(row: FineRow): Fine {
@@ -1877,6 +1882,9 @@ function mapFine(row: FineRow): Fine {
     issuedBy: row.issued_by,
     createdAt: row.created_at,
     paidAt: row.paid_at,
+    waivedAmount: Number(row.waived_amount ?? 0),
+    waivedAt: row.waived_at ?? null,
+    waiveReason: row.waive_reason ?? null,
   };
 }
 
@@ -2771,7 +2779,12 @@ export async function payFine(id: string, amount: number): Promise<Fine | null> 
   throwIfError(fetchError, "Failed to load fine.");
   if (!existing) return null;
 
-  const newOutstanding = Math.max(0, (existing as FineRow).amount_outstanding - amount);
+  // A negative "payment" used to raise what the borrower owes.
+  const owed = Number((existing as FineRow).amount_outstanding);
+  const problem = paymentProblem(amount, owed);
+  if (problem) throw new InputError(problem);
+
+  const newOutstanding = Math.max(0, Math.round((owed - Number(amount)) * 100) / 100);
   const paidAt = newOutstanding === 0 ? new Date().toISOString() : null;
 
   const { data, error } = await db(supabase)
@@ -2784,7 +2797,16 @@ export async function payFine(id: string, amount: number): Promise<Fine | null> 
   return mapFine(data as FineRow);
 }
 
-export async function forgiveFine(id: string): Promise<Fine | null> {
+/**
+ * Waive what is still owed. Recorded as a waiver (waived_amount, waived_at,
+ * waived_by, waive_reason) so it never counts as money collected. Before
+ * supabase/migrations/20261209_fine_waivers.sql runs those columns don't
+ * exist: the fine is then only cleared, as it was before.
+ */
+export async function forgiveFine(
+  id: string,
+  opts: { by?: string | null; reason?: string | null } = {}
+): Promise<Fine | null> {
   const { data: existing, error: fetchError } = await db(supabase)
     .from("fines")
     .select("*")
@@ -2792,15 +2814,30 @@ export async function forgiveFine(id: string): Promise<Fine | null> {
     .maybeSingle();
   throwIfError(fetchError, "Failed to load fine.");
   if (!existing) return null;
+  const row = existing as FineRow;
+  const owed = Number(row.amount_outstanding);
+  if (!(owed > 0)) throw new InputError("Nothing is owed on this fine.", 409);
 
-  const { data, error } = await db(supabase)
-    .from("fines")
-    .update({ amount_outstanding: 0, paid_at: new Date().toISOString() })
-    .eq("id", id)
-    .select("*")
-    .single();
-  throwIfError(error, "Failed to forgive fine.");
-  return mapFine(data as FineRow);
+  const now = new Date().toISOString();
+  const cleared = { amount_outstanding: 0, paid_at: now };
+  const waiver = {
+    ...cleared,
+    waived_amount: Math.round((Number(row.waived_amount ?? 0) + owed) * 100) / 100,
+    waived_at: now,
+    waived_by: opts.by ?? null,
+    waive_reason: opts.reason?.trim() ? opts.reason.trim().slice(0, 300) : null,
+  };
+
+  let result = await db(supabase).from("fines").update(waiver).eq("id", id).select("*").single();
+  if (result.error && isMissingColumnError(result.error)) {
+    result = await db(supabase).from("fines").update(cleared).eq("id", id).select("*").single();
+  }
+  throwIfError(result.error, "Failed to forgive fine.");
+  return mapFine(result.data as FineRow);
+}
+
+function isMissingColumnError(error: { code?: string; message?: string }): boolean {
+  return error.code === "PGRST204" || error.code === "42703" || /column .*waive/i.test(error.message ?? "");
 }
 
 export async function deleteFine(id: string): Promise<boolean> {

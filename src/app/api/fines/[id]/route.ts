@@ -3,6 +3,7 @@ import { serverError } from "@/lib/server-error";
 import { requireCapability, requireSession } from "@/lib/authz";
 import { canAccess } from "@/lib/permissions";
 import { updateFine, payFine, forgiveFine, deleteFine } from "@/lib/store";
+import { InputError } from "@/lib/academic";
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { user, response } = await requireCapability(
@@ -17,13 +18,14 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const { type, amount, amountOutstanding, description, issuedBy, paidAt, action } = body;
     
     // Handle special actions
-    if (action === "pay" && amount !== undefined) {
+    if (action === "pay") {
       const fine = await payFine(id, Number(amount));
       if (!fine) return NextResponse.json({ error: "Fine not found." }, { status: 404 });
       return NextResponse.json(fine);
     }
     if (action === "forgive") {
-      const fine = await forgiveFine(id);
+      const reason = typeof body.reason === "string" ? body.reason : null;
+      const fine = await forgiveFine(id, { by: user.id, reason });
       if (!fine) return NextResponse.json({ error: "Fine not found." }, { status: 404 });
       return NextResponse.json(fine);
     }
@@ -39,6 +41,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (!fine) return NextResponse.json({ error: "Fine not found." }, { status: 404 });
     return NextResponse.json(fine);
   } catch (error) {
+    if (error instanceof InputError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
     return serverError("PATCH /api/fines/[id]", error, { error: error instanceof Error ? error.message : "Failed to update fine." }, 500);
   }
 }

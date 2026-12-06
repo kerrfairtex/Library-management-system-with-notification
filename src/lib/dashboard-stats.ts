@@ -3,6 +3,7 @@
  * every function takes rows the existing API already returns plus `now`, so
  * each number on a dashboard can be unit-tested.
  */
+import { amountPaid } from "./fine-money";
 import type { Loan, UserStatistics, UserRole } from "./types";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -144,7 +145,7 @@ export function overdueLoans<T extends Pick<Loan, "dueAt" | "returnedAt" | "stat
 
 /** Outstanding total, how many members owe, and how much was collected today. */
 export function finesSummary(
-  fines: readonly { memberId: string; amountOutstanding: number; amount: number; paidAt: string | null }[],
+  fines: readonly { memberId: string; amountOutstanding: number; amount: number; paidAt: string | null; waivedAmount?: number | null }[],
   now: Date
 ) {
   const owing = fines.filter((f) => toNumber(f.amountOutstanding) > 0);
@@ -154,7 +155,8 @@ export function finesSummary(
     paidToday: finesOwed(
       fines
         .filter((f) => isSameLocalDay(f.paidAt, now))
-        .map((f) => ({ amountOutstanding: toNumber(f.amount) - toNumber(f.amountOutstanding) }))
+        // Paid, not waived: a waived fine is not money collected.
+        .map((f) => ({ amountOutstanding: amountPaid({ amount: toNumber(f.amount), amountOutstanding: toNumber(f.amountOutstanding), waivedAmount: toNumber(f.waivedAmount ?? 0) }) }))
     ),
   };
 }
