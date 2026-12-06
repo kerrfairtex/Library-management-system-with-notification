@@ -111,7 +111,8 @@ test("the 3D bookshelf is the public home page, with Sign up beside Sign in", ()
   assert.match(shelf, /collegeLogoSrc="\/brand\/trac-logo-192\.png"/);
   const header = read("src/app/shelf/ShelfHeader.tsx");
   assert.match(header, />\s*Sign up\s*</);
-  assert.match(read("src/components/LoginShell.tsx"), /: "\/shelf"/, "sign-in page always links to the bookshelf");
+  assert.match(proxy, /!userId && pathname === "\/shelf"[\s\S]{0,120}redirect\(new URL\("\/"/, "visitors on /shelf go to the one public address");
+  assert.doesNotMatch(read("src/app/sitemap.ts"), /\/shelf/, "the sitemap lists the bookshelf once, as /");
 });
 
 test("bookshelf links stay on this site, never the old Render copy", () => {

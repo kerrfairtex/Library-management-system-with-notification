@@ -116,6 +116,16 @@ export default function BooksPage() {
   const canManageBooks = canAccess(me?.user, "books.write");
   const canRequestBorrow = canAccess(me?.user, "loans.request");
 
+  // Deep link from the home page search: /books?q=<words>
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const q = new URLSearchParams(window.location.search).get("q")?.trim();
+    if (!q) return;
+    let cancelled = false;
+    Promise.resolve().then(() => { if (!cancelled) setQuery(q); });
+    return () => { cancelled = true; };
+  }, []);
+
   // Deep link from "Fast cataloging" buttons: /books?add=1
   useEffect(() => {
     if (typeof window === "undefined" || !canManageBooks) return;

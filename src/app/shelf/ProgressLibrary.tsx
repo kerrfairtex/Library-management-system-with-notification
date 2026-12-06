@@ -124,7 +124,7 @@ export function ProgressLibrary() {
       <ShelfHeader
         logoSrc="/branding/seal-192.png"
         collegeLogoSrc="/brand/trac-logo-192.png"
-        signInHref={`${libraryOrigin}/login?next=/my-loans`}
+        signInHref={`${libraryOrigin}/login`}
         signUpHref={`${libraryOrigin}/request-account`}
         deskHref={`${libraryOrigin}/`}
         signOutAction={`${libraryOrigin}/api/auth/logout`}

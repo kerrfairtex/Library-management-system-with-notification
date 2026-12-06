@@ -95,7 +95,8 @@ export function navSectionsFor(user: PublicUser | null | undefined, shelfOrigin 
       .map((l) => (l.href === "/staff" && user.role === "admin" ? { ...l, label: "User accounts" } : l)),
   }));
   if (shelfOrigin) {
-    sections[0].links.push({ href: shelfOrigin, label: "3D bookshelf", icon: "library", external: true });
+    // Same-site /shelf opens in place; another site opens in a new tab.
+    sections[0].links.push({ href: shelfOrigin, label: "3D bookshelf", icon: "library", external: /^https?:/.test(shelfOrigin) });
   }
   return [...sections, HELP].filter((s) => s.links.length > 0);
 }

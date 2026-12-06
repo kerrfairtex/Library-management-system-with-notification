@@ -83,5 +83,5 @@ test("logout sends a relative 303 and proxy uses the public origin", () => {
   assert.match(logout, /localRedirectInit\("\/login", 303\)/);
   assert.equal(logout.includes("NextResponse.redirect"), false);
   const proxy = read("src/proxy.ts");
-  assert.equal((proxy.match(/publicOrigin\(request\.headers, request\.url\)/g) ?? []).length, 2);
+  assert.equal((proxy.match(/publicOrigin\(request\.headers, request\.url\)/g) ?? []).length, 3, "login, signed-in /login and visitor /shelf");
 });

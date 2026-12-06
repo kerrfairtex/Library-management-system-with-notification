@@ -17,13 +17,12 @@ test("sitemap has no hardcoded production origin fallback", () => {
   assert.match(text, /if \(!configured\.ok\) return \[\]/);
 });
 
-test("login page bookshelf links are configuration-driven", () => {
-  const shell = src("src/components/LoginShell.tsx");
-  assert.match(shell, /NEXT_PUBLIC_SHELF_ORIGIN/);
-  assert.equal(shell.includes("trac-library-bookshelf.vercel.app"), false);
-  const text = src("src/app/login/page.tsx");
-  assert.equal(text.includes("trac-library-bookshelf.vercel.app"), false);
-  assert.equal(text.includes("{shelfOrigin &&"), true);
+test("the login card has no 3D bookshelf link (the bookshelf is the home page)", () => {
+  for (const rel of ["src/app/login/page.tsx", "src/components/LoginShell.tsx"]) {
+    const text = src(rel);
+    assert.equal(/3D bookshelf/i.test(text.replace(/\/\/.*$/gm, "")), false, `${rel} links the bookshelf`);
+    assert.equal(text.includes("trac-library-bookshelf.vercel.app"), false);
+  }
 });
 
 test("no live UI link points to the nonexistent /books/new route", () => {
@@ -49,4 +48,19 @@ test("Render config declares the minimal health check path", () => {
   const body = health.slice(health.indexOf("return NextResponse.json"));
   assert.match(body, /\{ status: "ok" \}/);
   assert.equal(/error|token|secret|supabase|database/.test(body.toLowerCase()), false);
+});
+
+test("borrower home: one search, to the same book list as the menu, near the top", () => {
+  const dash = src("src/components/dashboard/PatronDashboard.tsx");
+  assert.match(dash, /<form action="\/books" method="get" role="search"/);
+  assert.equal(dash.includes('action="/catalog"'), false, "no second, different search");
+  assert.equal(dash.includes("<QuickActions"), false, "no buttons that repeat the menu");
+  assert.ok(dash.indexOf('role="search"') < dash.indexOf("<KpiRow"), "search comes before the figures");
+  assert.match(src("src/app/(desk)/books/page.tsx"), /get\("q"\)/, "/books opens with the search filled in");
+});
+
+test("signed-in people on a sign-in link go where it was heading", () => {
+  const proxy = src("src/proxy.ts");
+  assert.match(proxy, /userId && pathname === "\/login"[\s\S]{0,200}searchParams\.get\("next"\)/);
+  assert.match(proxy, /wanted\.startsWith\("\/login"\) \? "\/" : wanted/, "never back to /login itself");
 });

@@ -6,7 +6,7 @@ import { Suspense, useId, useState, type FormEvent } from "react";
 import { apiJson } from "@/lib/hooks";
 import type { PublicUser } from "@/lib/types";
 import { LIBRARY_PHONE } from "@/lib/site";
-import { LoginShell, shelfOrigin } from "@/components/LoginShell";
+import { LoginShell } from "@/components/LoginShell";
 
 function LoginForm() {
   const searchParams = useSearchParams();
@@ -143,14 +143,6 @@ function LoginForm() {
         <Link href="/about" className="login-link">
           About &amp; privacy
         </Link>
-        {shelfOrigin && (
-          <>
-            <span aria-hidden>·</span>
-            <Link href={shelfOrigin} className="login-link">
-              3D bookshelf
-            </Link>
-          </>
-        )}
       </div>
 
       {showForgot && (

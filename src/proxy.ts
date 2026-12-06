@@ -119,6 +119,11 @@ export async function proxy(request: NextRequest) {
 
   // The public home page is the 3D bookshelf. Signed-in people get their
   // dashboard at "/" as before; the address bar keeps showing "/".
+  // One public address for the bookshelf: visitors on /shelf go to "/".
+  if (!userId && pathname === "/shelf") {
+    return NextResponse.redirect(new URL("/", publicOrigin(request.headers, request.url)), 308);
+  }
+
   if (!userId && pathname === "/") {
     const shelf = request.nextUrl.clone();
     shelf.pathname = "/shelf";
@@ -136,8 +141,11 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
+  // Already signed in: go where the link was heading (?next=), else home.
   if (userId && pathname === "/login") {
-    return NextResponse.redirect(new URL("/", publicOrigin(request.headers, request.url)));
+    const wanted = safeLocalPath(request.nextUrl.searchParams.get("next") ?? "/");
+    const next = wanted.startsWith("/login") ? "/" : wanted;
+    return NextResponse.redirect(new URL(next, publicOrigin(request.headers, request.url)));
   }
 
   // Set CSRF token cookie on safe responses for browser clients
