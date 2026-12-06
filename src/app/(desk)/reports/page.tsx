@@ -9,7 +9,7 @@ import { useApi } from "@/lib/hooks";
 import { useDeskSession } from "@/components/DeskSessionProvider";
 import type { Book, Loan, Member } from "@/lib/types";
 import { canAccess } from "@/lib/permissions";
-import { ButtonLink, Card, EmptyState, ErrorState, KpiRow, PageHeader, Table } from "@/components/ui";
+import { ButtonLink, Card, EmptyState, ErrorState, InlineBar, KpiRow, PageHeader, Table } from "@/components/ui";
 
 // Force dynamic rendering - this page needs session and database access
 export const dynamic = "force-dynamic";
@@ -33,7 +33,7 @@ export default function ReportsPage() {
     void loansApi.reload();
   };
 
-  // cat_issues_top — most circulated titles
+  // cat_issues_top — most borrowed books
   const circCount = new Map<string, number>();
   for (const l of loans) circCount.set(l.bookId, (circCount.get(l.bookId) ?? 0) + 1);
   const topTitles = [...circCount.entries()]
@@ -42,10 +42,10 @@ export default function ReportsPage() {
     .map(([id, count]) => ({ book: books.find((b) => b.id === id), count }))
     .filter((r): r is { book: Book; count: number } => Boolean(r.book));
 
-  // bor_issues_top — most active patrons
-  const patronCount = new Map<string, number>();
-  for (const l of loans) patronCount.set(l.memberId, (patronCount.get(l.memberId) ?? 0) + 1);
-  const topPatrons = [...patronCount.entries()]
+  // bor_issues_top — busiest borrowers
+  const borrowerCount = new Map<string, number>();
+  for (const l of loans) borrowerCount.set(l.memberId, (borrowerCount.get(l.memberId) ?? 0) + 1);
+  const topBorrowers = [...borrowerCount.entries()]
     .sort((a, b) => b[1] - a[1])
     .slice(0, 5)
     .map(([id, count]) => ({ member: members.find((m) => m.id === id), count }))
@@ -94,15 +94,15 @@ export default function ReportsPage() {
         items={[
           { label: "Titles", value: books.length, hint: `${totalCopies} copies · ${availableCopies} on shelf` },
           { label: "Books out now", value: openLoans.length, hint: `${loans.length} all-time` },
-          { label: "Overdue", value: overdue.length, tone: overdue.length ? "danger" : undefined, hint: "Borrowed books past their due date" },
+          { label: "Overdue", value: overdue.length, tone: overdue.length ? "danger" : undefined, status: "Action needed", hint: "Borrowed books past their due date" },
           { label: "Borrowers", value: members.length, hint: `${members.filter((m) => m.active).length} active` },
         ]}
       />
 
       <div className="grid gap-5 md:grid-cols-2">
-        <Card title="Top circulated titles">
+        <Card title="Most borrowed books">
           <Table
-            caption="Top circulated titles"
+            caption="Most borrowed books"
             columns={["Title", "Times borrowed"]}
             loading={loading}
             isEmpty={topTitles.length === 0}
@@ -111,7 +111,12 @@ export default function ReportsPage() {
             {topTitles.map(({ book, count }) => (
               <tr key={book.id}>
                 <td>{book.title}</td>
-                <td className="font-semibold">{count}</td>
+                <td>
+                  <div className="flex items-center gap-3">
+                    <span className="w-8 shrink-0 font-semibold tabular-nums">{count.toLocaleString("en-US")}</span>
+                    <InlineBar value={count} max={topTitles[0]?.count ?? 0} />
+                  </div>
+                </td>
               </tr>
             ))}
           </Table>
@@ -122,13 +127,18 @@ export default function ReportsPage() {
             caption="Top borrowers"
             columns={["Borrower", "Books borrowed"]}
             loading={loading}
-            isEmpty={topPatrons.length === 0}
+            isEmpty={topBorrowers.length === 0}
             empty={{ title: "Nothing borrowed yet", body: "Borrowers appear here once they borrow books." }}
           >
-            {topPatrons.map(({ member, count }) => (
+            {topBorrowers.map(({ member, count }) => (
               <tr key={member.id}>
                 <td>{member.name}</td>
-                <td className="font-semibold">{count}</td>
+                <td>
+                  <div className="flex items-center gap-3">
+                    <span className="w-8 shrink-0 font-semibold tabular-nums">{count.toLocaleString("en-US")}</span>
+                    <InlineBar value={count} max={topBorrowers[0]?.count ?? 0} />
+                  </div>
+                </td>
               </tr>
             ))}
           </Table>

@@ -5,7 +5,7 @@
  */
 
 import Link from "next/link";
-import { ArrowDownToLine, ArrowUpFromLine, BookPlus, ChevronRight, RefreshCw } from "lucide-react";
+import { AlertCircle, ArrowDownToLine, ArrowUpFromLine, BookPlus, ChevronRight, RefreshCw } from "lucide-react";
 import { useApi } from "@/lib/hooks";
 import { useDeskSession } from "@/components/DeskSessionProvider";
 import type { Loan } from "@/lib/types";
@@ -28,7 +28,15 @@ function Shortcut({ href, label, count, danger }: { href: string; label: string;
         <span>{label}</span>
         <span className="flex items-center gap-2">
           {count !== undefined && (
-            <span className={`font-semibold ${danger ? "text-[var(--danger)]" : "text-[var(--jade-deep)]"}`}>{count}</span>
+            danger ? (
+              <span className="badge tone-danger tabular-nums">
+                <AlertCircle size={12} aria-hidden />
+                {count}
+                <span className="sr-only"> need action</span>
+              </span>
+            ) : (
+              <span className="font-semibold tabular-nums">{count}</span>
+            )
           )}
           <ChevronRight size={16} aria-hidden className="text-muted" />
         </span>

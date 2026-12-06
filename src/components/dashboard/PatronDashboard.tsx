@@ -71,24 +71,28 @@ export function PatronDashboard({
             value: borrowed.length,
             hint: overdueCount ? `${overdueCount} overdue` : "None overdue",
             tone: overdueCount ? "danger" : undefined,
+            status: "Overdue",
           },
           {
             label: "Can borrow",
             value: remaining,
             hint: `more book${remaining === 1 ? "" : "s"} right now`,
             tone: remaining === 0 ? "warn" : undefined,
+            status: "Limit reached",
           },
           {
             label: "Reserved books ready",
             value: holdsNow.ready,
             hint: `${holdsNow.waiting} still waiting`,
             tone: holdsNow.ready ? "ok" : undefined,
+            status: "Ready to pick up",
           },
           {
             label: "Fines owed",
             value: peso(owed),
             hint: owed > 0 ? "Pay at the library desk" : "You're all clear",
             tone: owed > 0 ? "warn" : undefined,
+            status: "Unpaid",
           },
         ]}
       />

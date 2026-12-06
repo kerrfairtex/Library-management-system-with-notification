@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import { useDeskSession } from "@/components/DeskSessionProvider";
 import Link from "next/link";
-import { buttonClass, Card, EmptyState, ErrorState, PageHeader, StatGrid, Table } from "@/components/ui";
+import { buttonClass, Card, EmptyState, ErrorState, KpiRow, PageHeader, RankedBars, Table } from "@/components/ui";
+import { roleLabel } from "@/lib/permissions";
+import { roleCounts } from "@/lib/dashboard-stats";
 import type { StudentCompletenessAudit, UserStatistics } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -64,24 +66,51 @@ export default function AdminInsightsPage() {
     );
   }
 
-  const cards: Array<[string, number | undefined]> = [
-    ["Total accounts", stats?.totalAccounts],
-    ["Active", stats?.activeAccounts],
-    ["Pending", stats?.pendingAccounts],
-    ["Students", stats?.students],
-    ["Faculty", stats?.faculty],
-    ["Teachers", stats?.teachers],
-    ["Librarians", stats?.librarians],
-    ["Admins", stats?.admins],
-    ["Member profiles", stats?.totalMemberProfiles],
-    ["Incomplete students", stats?.incompleteStudentProfiles],
-  ];
 
   return (
     <div className="space-y-5">
       <PageHeader title="Insights" subtitle="Account statistics and how complete student records are." />
       {error && <ErrorState message={error} onRetry={retry} />}
-      <StatGrid loading={loading} items={cards.map(([label, value]) => ({ label: String(label), value: value ?? "—" }))} />
+      <KpiRow
+        loading={loading}
+        items={[
+          {
+            label: "Total accounts",
+            value: stats?.totalAccounts ?? "—",
+            hint: stats ? `${stats.totalMemberProfiles.toLocaleString("en-US")} borrower records` : undefined,
+          },
+          { label: "Active", value: stats?.activeAccounts ?? "—" },
+          {
+            label: "Waiting for approval",
+            value: stats?.pendingAccounts ?? "—",
+            tone: stats?.pendingAccounts ? "warn" : undefined,
+            status: "Approve in User accounts",
+          },
+          {
+            label: "Incomplete student records",
+            value: stats?.incompleteStudentProfiles ?? "—",
+            tone: stats?.incompleteStudentProfiles ? "warn" : undefined,
+            status: "Review below",
+          },
+        ]}
+      />
+      <Card title="Accounts by role">
+        {loading ? (
+          <div className="space-y-3" aria-busy="true" aria-label="Loading accounts by role">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="skeleton h-8 w-full" />
+            ))}
+          </div>
+        ) : stats && stats.totalAccounts > 0 ? (
+          <RankedBars
+            caption="Accounts by role"
+            unit="of accounts"
+            rows={roleCounts(stats).map((r) => ({ key: r.role, label: roleLabel(r.role), value: r.count }))}
+          />
+        ) : (
+          <EmptyState title="No accounts yet" body="Create the first accounts in User accounts." />
+        )}
+      </Card>
       <Card title="Student data completeness">
         {loading ? (
           <div className="space-y-2" aria-busy="true" aria-label="Loading completeness audit">

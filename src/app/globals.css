@@ -18,6 +18,12 @@
   --jade-deep: #165a44; /* 8.1:1 */
   --jade-soft: #d7efe4;
 
+  /* Data marks (bars). Checked with the dataviz palette validator: lightness
+     band, chroma floor (brand jade #1f7a5c reads gray as a mark), 4.5:1 on
+     white, 4.1:1 on its --jade-soft track. Never used for text. */
+  --data-1: #0f7f5a;
+  --data-track: var(--jade-soft);
+
   /* Surfaces */
   --sand: #e8efe9;
   --mist: #f3f7f4;
@@ -207,6 +213,29 @@ a {
   .text-muted {
     color: var(--ink-muted);
   }
+  /* Figures: stat values use the body sans, semibold, proportional digits.
+     The value stays in text ink; a status shows as a word + icon beside it. */
+  .stat-value {
+    font-family: var(--font-body), "Source Sans 3", "Segoe UI", sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-variant-numeric: proportional-nums;
+    color: var(--ink);
+  }
+  /* Thin bar: same-ramp track, validated fill, rounded ends. */
+  .bar-track {
+    @apply h-2 overflow-hidden rounded-full;
+    background: var(--data-track);
+  }
+  .bar-fill {
+    @apply block h-full rounded-full;
+    background: var(--data-1);
+  }
+  @media (forced-colors: active) {
+    .bar-track { border: 1px solid CanvasText; }
+    .bar-fill { background: CanvasText; }
+  }
+
   .eyebrow {
     @apply text-[0.72rem] font-semibold uppercase tracking-[0.1em];
     color: var(--ink-muted);

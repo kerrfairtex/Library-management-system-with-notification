@@ -80,18 +80,21 @@ export function DeskDashboard({
             value: overdue.length,
             hint: overdue.length ? "Books past their due date" : "Nothing past due",
             tone: overdue.length ? "danger" : undefined,
+            status: "Action needed",
           },
           {
             label: "Awaiting pickup",
             value: queues.pickups.length,
             hint: `${queues.waiting.length} reservations waiting for a copy`,
             tone: queues.pickups.length ? "ok" : undefined,
+            status: "Ready",
           },
           {
             label: "Fines outstanding",
             value: peso(money.outstanding),
             hint: `${money.membersOwing} member${money.membersOwing === 1 ? "" : "s"} owe`,
             tone: money.outstanding > 0 ? "warn" : undefined,
+            status: "Unpaid",
           },
         ]}
       />
@@ -208,11 +211,11 @@ export function DeskDashboard({
           <dl className="grid grid-cols-2 gap-3">
             <div>
               <dt className={`text-xs ${muted}`}>Outstanding</dt>
-              <dd className="display text-2xl">{peso(money.outstanding)}</dd>
+              <dd className="stat-value text-2xl">{peso(money.outstanding)}</dd>
             </div>
             <div>
               <dt className={`text-xs ${muted}`}>Collected today</dt>
-              <dd className="display text-2xl">{peso(money.paidToday)}</dd>
+              <dd className="stat-value text-2xl">{peso(money.paidToday)}</dd>
             </div>
             <div className="col-span-2">
               <dt className={`text-xs ${muted}`}>Members with unpaid fines</dt>

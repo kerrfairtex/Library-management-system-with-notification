@@ -1,19 +1,45 @@
 import type { ReactNode } from "react";
+import { formatStatValue, statStatus, type StatTone } from "@/lib/stat-figures";
 
-export type Kpi = { label: string; value: ReactNode; hint?: string; tone?: "danger" | "warn" | "ok" };
+/**
+ * `tone` marks a figure that needs attention; `status` is the word shown with
+ * it (defaults: Needs action / Check / Ready). The number itself always stays
+ * in text ink, so the state never rests on colour alone.
+ */
+export type Kpi = { label: string; value: ReactNode; hint?: string; tone?: StatTone; status?: string };
+
+function StatusIcon({ tone }: { tone: StatTone }) {
+  return (
+    <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      {tone === "ok" ? (
+        <path d="M3.5 8.5l3 3 6-7" />
+      ) : (
+        <>
+          <circle cx="8" cy="8" r="6.5" />
+          <path d="M8 4.5v4" />
+          <path d="M8 11.25v.01" />
+        </>
+      )}
+    </svg>
+  );
+}
 
 /** The one stat-card style used site-wide (dashboards, My loans, Fines, Reports, Insights). */
 export function StatCard({ item, index = 0 }: { item: Kpi; index?: number }) {
+  const status = statStatus(item.tone, item.status);
+  const value = typeof item.value === "number" ? formatStatValue(item.value) : item.value;
   return (
     <article className={`panel min-w-0 p-4 md:p-5 fade-up fade-up-delay-${Math.min(index, 3)}`}>
       <p className="eyebrow">{item.label}</p>
-      <p
-        className={`display mt-2 break-words text-2xl leading-tight sm:text-3xl md:text-4xl ${
-          item.tone === "danger" ? "text-[var(--danger)]" : item.tone === "warn" ? "text-[var(--warn)]" : ""
-        }`}
-      >
-        {item.value}
-      </p>
+      <p className="stat-value mt-2 break-words text-2xl leading-tight sm:text-3xl md:text-4xl">{value}</p>
+      {status && (
+        <p className="mt-2">
+          <span className={`badge tone-${status.tone}`}>
+            <StatusIcon tone={status.tone} />
+            {status.word}
+          </span>
+        </p>
+      )}
       {item.hint && <p className="text-muted mt-1 text-xs md:text-sm">{item.hint}</p>}
     </article>
   );
