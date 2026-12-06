@@ -4,7 +4,7 @@
  * Building blocks shared by every role dashboard, built from the shared
  * UI kit (src/components/ui).
  *
- * Layout contract: Greeting → KpiRow (max 4) → main panels → QuickActions.
+ * Layout contract: Greeting → ActionBar (desk only) → KpiRow (max 4) → main panels.
  * The one deliberate flourish is DueStamp: due dates drawn like the rubber
  * date-due stamp on a library card, so "when is it due" reads at a glance.
  */
@@ -92,17 +92,16 @@ export function Panel({
   );
 }
 
-export function QuickActions({ actions }: { actions: { href: string; label: string; primary?: boolean }[] }) {
+/** The desk's main jobs as one row of buttons, right under the greeting. */
+export function ActionBar({ actions }: { actions: { href: string; label: string; primary?: boolean }[] }) {
   return (
-    <Card title="Quick actions">
-      <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap">
-        {actions.map((a) => (
-          <ButtonLink key={a.href + a.label} href={a.href} variant={a.primary ? "primary" : "ghost"}>
-            {a.label}
-          </ButtonLink>
-        ))}
-      </div>
-    </Card>
+    <nav aria-label="Desk actions" className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+      {actions.map((a) => (
+        <ButtonLink key={a.href + a.label} href={a.href} variant={a.primary ? "primary" : "ghost"}>
+          {a.label}
+        </ButtonLink>
+      ))}
+    </nav>
   );
 }
 
