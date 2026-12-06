@@ -49,7 +49,7 @@ import { INSTITUTION, INSTITUTION_PLACE } from "@/lib/site";
 import { NOTIFICATIONS_CHANGED } from "@/lib/events";
 
 // Fail closed: no production fallback. When the origin is missing the link
-// is simply not shown; admins see the configuration notice in Settings.
+// falls back to this app's own /shelf.
 const SHELF_CONFIG = resolveDeploymentOrigin(process.env.NEXT_PUBLIC_SHELF_ORIGIN, "NEXT_PUBLIC_SHELF_ORIGIN");
 // Signed-in people see their dashboard at "/", so the menu links the
 // bookshelf: a separately hosted one if configured, else this app's /shelf.

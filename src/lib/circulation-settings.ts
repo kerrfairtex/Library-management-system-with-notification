@@ -35,6 +35,17 @@ export const CIRCULATION_DEFAULTS: CirculationSettings = {
   overdue_alert_cooldown_days: 4,
 };
 
+/** What each setting is called on the settings page, for messages. */
+export const SETTING_LABELS: Record<keyof CirculationSettings, string> = {
+  loan_period_days: "Usual days to borrow",
+  loan_period_options: "Day choices when lending",
+  max_loan_days: "Most days a book can be out",
+  max_renewal_days: "Most days one extension adds",
+  pickup_window_days: "Days to pick up",
+  due_soon_window_days: "Days before the due date to remind",
+  overdue_alert_cooldown_days: "Days between overdue reminders",
+};
+
 /** Inclusive bounds for each numeric setting. */
 const BOUNDS: Record<Exclude<keyof CirculationSettings, "loan_period_options">, [number, number]> = {
   loan_period_days: [1, 365],
@@ -77,7 +88,7 @@ export function parseCirculationSetting(
     const list = toIntList(value);
     return list
       ? { ok: true, key, value: list }
-      : { ok: false, error: "Borrowing period options must be 1–12 whole numbers of days between 1 and 365." };
+      : { ok: false, error: `${SETTING_LABELS.loan_period_options}: give 1–12 whole numbers of days between 1 and 365, e.g. 7, 14, 21.` };
   }
   if (!(key in BOUNDS)) {
     return { ok: false, error: `Unknown setting "${key}".` };
@@ -86,7 +97,7 @@ export function parseCirculationSetting(
   const [min, max] = BOUNDS[k];
   const n = toInt(value);
   if (n === null || n < min || n > max) {
-    return { ok: false, error: `${key} must be a whole number between ${min} and ${max}.` };
+    return { ok: false, error: `${SETTING_LABELS[k]} must be a whole number from ${min} to ${max}.` };
   }
   return { ok: true, key: k, value: n };
 }
@@ -102,4 +113,32 @@ export function resolveCirculationSettings(
     if (parsed.ok) (result as Record<string, unknown>)[parsed.key] = parsed.value;
   }
   return result;
+}
+
+/**
+ * "7, 14 21" → [7, 14, 21] (sorted, no repeats), or a message. The settings
+ * page takes the day choices as plain text, not JSON.
+ */
+export function parseDayChoices(text: string): { ok: true; value: number[] } | { ok: false; error: string } {
+  const parts = text.split(/[\s,;]+/).filter(Boolean);
+  if (parts.length === 0) return { ok: false, error: "Give at least one number of days, e.g. 7, 14, 21." };
+  if (parts.some((p) => !/^\d+$/.test(p))) return { ok: false, error: "Use whole numbers of days separated by commas, e.g. 7, 14, 21." };
+  const list = toIntList(parts.map(Number));
+  return list ? { ok: true, value: list } : { ok: false, error: "Give 1–12 choices, each from 1 to 365 days." };
+}
+
+/** Settings that contradict each other, as one message, or null. */
+export function settingsConflict(s: CirculationSettings): string | null {
+  const max = s.max_loan_days;
+  if (s.loan_period_days > max) {
+    return `${SETTING_LABELS.loan_period_days} (${s.loan_period_days}) can’t be more than ${SETTING_LABELS.max_loan_days.toLowerCase()} (${max}).`;
+  }
+  const tooLong = s.loan_period_options.filter((d) => d > max);
+  if (tooLong.length) {
+    return `Day choice${tooLong.length === 1 ? "" : "s"} ${tooLong.join(", ")} ${tooLong.length === 1 ? "is" : "are"} more than ${SETTING_LABELS.max_loan_days.toLowerCase()} (${max}).`;
+  }
+  if (s.max_renewal_days > max) {
+    return `${SETTING_LABELS.max_renewal_days} (${s.max_renewal_days}) can’t be more than ${SETTING_LABELS.max_loan_days.toLowerCase()} (${max}).`;
+  }
+  return null;
 }

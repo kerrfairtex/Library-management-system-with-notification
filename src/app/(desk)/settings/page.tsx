@@ -1,38 +1,91 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
-import { useApi } from "@/lib/hooks";
+/*
+ * System settings (admins): borrowing rules for each account type, and the
+ * library-wide limits and reminder timings.
+ */
+
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { apiJson, useApi } from "@/lib/hooks";
 import { useDeskSession } from "@/components/DeskSessionProvider";
-import { apiJson } from "@/lib/hooks";
-import { Badge, Button, Card, EmptyState, ErrorState, Modal, Notice, PageHeader, Table, useDialogs } from "@/components/ui";
+import { Button, Card, EmptyState, ErrorState, FormField, Modal, PageHeader, Table, useDialogs } from "@/components/ui";
 import { statusLabel } from "@/lib/status-tone";
 import type { CirculationRule, MemberType } from "@/lib/types";
-import { resolveDeploymentOrigin } from "@/lib/deploy-config";
-
-// Same check the shell uses to decide whether to show the 3D bookshelf link.
-const SHELF_CONFIG = resolveDeploymentOrigin(process.env.NEXT_PUBLIC_SHELF_ORIGIN, "NEXT_PUBLIC_SHELF_ORIGIN");
+import {
+  CIRCULATION_DEFAULTS,
+  SETTING_LABELS,
+  parseCirculationSetting,
+  parseDayChoices,
+  settingsConflict,
+  type CirculationSettings,
+} from "@/lib/circulation-settings";
 
 export const dynamic = "force-dynamic";
 
-type CirculationSettings = {
-  loan_period_days: number;
-  loan_period_options: number[];
-  max_loan_days: number;
-  pickup_window_days: number;
-  overdue_alert_cooldown_days: number;
-  due_soon_window_days: number;
-  max_renewal_days: number;
-};
+type NumberKey = Exclude<keyof CirculationSettings, "loan_period_options">;
+/** The form keeps what the admin typed, so a field can be emptied while typing. */
+type SettingsForm = Record<NumberKey, string> & { loan_period_options: string };
 
-const defaultSettings: CirculationSettings = {
-  loan_period_days: 14,
-  loan_period_options: [7, 14, 21, 30],
-  max_loan_days: 60,
-  pickup_window_days: 3,
-  overdue_alert_cooldown_days: 4,
-  due_soon_window_days: 3,
-  max_renewal_days: 60,
-};
+const ACCOUNT_TYPES: MemberType[] = ["student", "faculty", "teacher", "staff"];
+
+const FIELDS: { heading: string; items: { key: keyof SettingsForm; hint: string; min: number; max: number }[] }[] = [
+  {
+    heading: "Lending",
+    items: [
+      { key: "loan_period_days", hint: "Filled in when lending a book.", min: 1, max: 365 },
+      { key: "loan_period_options", hint: "Quick choices on the Lend a book page, separated by commas.", min: 1, max: 365 },
+      { key: "max_loan_days", hint: "The longest a book can be out, extensions included.", min: 1, max: 365 },
+      { key: "max_renewal_days", hint: "The most extra days a single extension can add.", min: 1, max: 365 },
+    ],
+  },
+  {
+    heading: "Reservations",
+    items: [
+      {
+        key: "pickup_window_days",
+        hint: "How long a set-aside copy waits for the borrower before it goes to the next person.",
+        min: 1,
+        max: 30,
+      },
+    ],
+  },
+  {
+    heading: "Reminders",
+    items: [
+      { key: "due_soon_window_days", hint: "When the “due soon” notice goes out.", min: 1, max: 30 },
+      { key: "overdue_alert_cooldown_days", hint: "So an overdue borrower isn’t notified every day.", min: 1, max: 30 },
+    ],
+  },
+];
+
+function toForm(s: CirculationSettings): SettingsForm {
+  return {
+    loan_period_days: String(s.loan_period_days),
+    loan_period_options: s.loan_period_options.join(", "),
+    max_loan_days: String(s.max_loan_days),
+    max_renewal_days: String(s.max_renewal_days),
+    pickup_window_days: String(s.pickup_window_days),
+    due_soon_window_days: String(s.due_soon_window_days),
+    overdue_alert_cooldown_days: String(s.overdue_alert_cooldown_days),
+  };
+}
+
+/** Checks every field; returns clean settings or per-field messages. */
+function readForm(form: SettingsForm): { settings: CirculationSettings | null; errors: Partial<Record<keyof SettingsForm, string>> } {
+  const errors: Partial<Record<keyof SettingsForm, string>> = {};
+  const out: Partial<CirculationSettings> = {};
+  const choices = parseDayChoices(form.loan_period_options);
+  if (choices.ok) out.loan_period_options = choices.value;
+  else errors.loan_period_options = choices.error;
+  for (const key of Object.keys(form) as (keyof SettingsForm)[]) {
+    if (key === "loan_period_options") continue;
+    const raw = form[key].trim();
+    const parsed = parseCirculationSetting(key, raw === "" ? null : raw);
+    if (parsed.ok) (out as Record<string, unknown>)[key] = parsed.value;
+    else errors[key] = parsed.error;
+  }
+  return { settings: Object.keys(errors).length ? null : (out as CirculationSettings), errors };
+}
 
 const emptyRuleForm = {
   memberType: "student" as MemberType,
@@ -40,95 +93,94 @@ const emptyRuleForm = {
   renewalDays: 7,
   maxRenewals: 2,
   maxLoans: 3,
-  finePerDay: 1.00,
+  finePerDay: 5,
 };
 
 export default function SettingsPage() {
   const { session: me } = useDeskSession();
   const isAdmin = me?.user?.role === "admin";
 
-  const { data, loading, error, reload } = useApi<CirculationSettings>("/api/settings/circulation");
+  const { data, loading, error, reload } = useApi<CirculationSettings>(isAdmin ? "/api/settings/circulation" : null);
   const { data: rulesData, loading: rulesLoading, error: rulesError, reload: reloadRules } =
-    useApi<{ circulationRules: CirculationRule[] }>("/api/circulation-rules");
+    useApi<{ circulationRules: CirculationRule[] }>(isAdmin ? "/api/circulation-rules" : null);
 
-  const [form, setForm] = useState<CirculationSettings>(defaultSettings);
-
+  const saved = useMemo(() => toForm({ ...CIRCULATION_DEFAULTS, ...(data ?? {}) }), [data]);
+  const [form, setForm] = useState<SettingsForm>(saved);
   // Apply fetched values asynchronously (microtask), not synchronously in the
-  // effect body. This preserves the original behavior without cascading renders.
+  // effect body, so loading them doesn't cascade renders.
   useEffect(() => {
-    if (!data) return;
-    const values: CirculationSettings = {
-      loan_period_days: data.loan_period_days ?? 14,
-      loan_period_options: data.loan_period_options ?? [7, 14, 21, 30],
-      max_loan_days: data.max_loan_days ?? 60,
-      pickup_window_days: data.pickup_window_days ?? 3,
-      overdue_alert_cooldown_days: data.overdue_alert_cooldown_days ?? 4,
-      due_soon_window_days: data.due_soon_window_days ?? 3,
-      max_renewal_days: data.max_renewal_days ?? 60,
-    };
     let cancelled = false;
-    Promise.resolve().then(() => { if (!cancelled) setForm(values); });
+    Promise.resolve().then(() => { if (!cancelled) setForm(saved); });
     return () => { cancelled = true; };
-  }, [data]);
+  }, [saved]);
+
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof SettingsForm, string>>>({});
   const [success, setSuccess] = useState(false);
   const [ruleModalOpen, setRuleModalOpen] = useState(false);
   const [editingRule, setEditingRule] = useState<CirculationRule | null>(null);
   const [ruleForm, setRuleForm] = useState(emptyRuleForm);
   const [ruleBusy, setRuleBusy] = useState(false);
   const [ruleError, setRuleError] = useState<string | null>(null);
+  const [ruleDone, setRuleDone] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const dialogs = useDialogs();
+
+  const rules = rulesData?.circulationRules ?? [];
+  const typesWithoutRule = ACCOUNT_TYPES.filter((t) => !rules.some((r) => r.memberType === t));
+  const dirty = (Object.keys(form) as (keyof SettingsForm)[]).some((k) => form[k].trim() !== saved[k].trim());
+  // Never let the defaults shown while loading be saved over the real values.
+  const formReady = Boolean(data) && !loading;
 
   if (!isAdmin) {
     return (
       <div>
         <PageHeader title="System settings" subtitle="Only administrators can change system settings." />
         <Card>
-          <EmptyState
-            title="Admins only"
-            body="Ask an admin to change your role if you need to manage system settings."
-          />
+          <EmptyState title="Admins only" body="Ask an admin to change your role if you need to manage system settings." />
         </Card>
       </div>
     );
   }
 
+  function setField(key: keyof SettingsForm, value: string) {
+    setForm((f) => ({ ...f, [key]: value }));
+    setSuccess(false);
+    setFieldErrors((e) => ({ ...e, [key]: undefined }));
+  }
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    setBusy(true);
+    if (!formReady) return;
     setFormError(null);
     setSuccess(false);
-
+    const { settings, errors } = readForm(form);
+    setFieldErrors(errors);
+    if (!settings) {
+      setFormError("Fix the highlighted settings, then save again.");
+      return;
+    }
+    const conflict = settingsConflict(settings);
+    if (conflict) {
+      setFormError(conflict);
+      return;
+    }
+    setBusy(true);
     try {
-      await apiJson("/api/settings/circulation", {
-        method: "PATCH",
-        body: JSON.stringify(form),
-      });
+      await apiJson("/api/settings/circulation", { method: "PATCH", body: JSON.stringify(settings) });
       setSuccess(true);
       await reload();
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : "Save failed");
+      setFormError(err instanceof Error ? err.message : "The settings weren’t saved. Try again.");
     } finally {
       setBusy(false);
     }
   }
 
-  function handleOptionsChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
-    try {
-      const parsed = JSON.parse(e.target.value);
-      if (Array.isArray(parsed) && parsed.every((v) => typeof v === "number")) {
-        setForm((f) => ({ ...f, loan_period_options: parsed }));
-      }
-    } catch {
-      // Ignore invalid JSON
-    }
-  }
-
   function openCreateRule() {
     setEditingRule(null);
-    setRuleForm(emptyRuleForm);
+    setRuleForm({ ...emptyRuleForm, memberType: typesWithoutRule[0] ?? "student" });
     setRuleError(null);
     setRuleModalOpen(true);
   }
@@ -151,6 +203,7 @@ export default function SettingsPage() {
     e.preventDefault();
     setRuleBusy(true);
     setRuleError(null);
+    setRuleDone(null);
     try {
       // Editing goes to the rule's own address; adding goes to the list.
       await apiJson(
@@ -158,9 +211,10 @@ export default function SettingsPage() {
         { method: editingRule ? "PATCH" : "POST", body: JSON.stringify({ ...ruleForm }) }
       );
       setRuleModalOpen(false);
+      setRuleDone(`${editingRule ? "Saved" : "Added"} the ${statusLabel(ruleForm.memberType).toLowerCase()} rule.`);
       await reloadRules();
     } catch (err) {
-      setRuleError(err instanceof Error ? err.message : "Save failed");
+      setRuleError(err instanceof Error ? err.message : "The rule wasn’t saved. Try again.");
     } finally {
       setRuleBusy(false);
     }
@@ -175,362 +229,199 @@ export default function SettingsPage() {
     });
     if (!ok) return;
     setActionError(null);
+    setRuleDone(null);
     try {
       await apiJson(`/api/circulation-rules/${encodeURIComponent(memberType)}`, { method: "DELETE" });
+      setRuleDone(`Deleted the ${statusLabel(memberType).toLowerCase()} rule.`);
       await reloadRules();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "The rule wasn’t deleted. Try again.");
     }
   }
 
+  const ruleNumber = (key: keyof typeof emptyRuleForm) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setRuleForm((f) => ({ ...f, [key]: e.target.value === "" ? ("" as unknown as number) : Number(e.target.value) }));
+
   return (
-    <div>
+    <div className="space-y-5">
       <PageHeader
         title="System settings"
-        subtitle="Borrowing rules for each account type, and the 3D bookshelf link."
-        action={
-          <Button variant="primary" onClick={openCreateRule}>
-            Add borrowing rule
-          </Button>
-        }
+        subtitle="Borrowing rules for each account type, and library-wide limits and reminders."
       />
 
-      <section className="panel mb-5 p-4 md:p-5" aria-labelledby="bookshelf-setting">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="bookshelf-setting" className="text-lg font-semibold">3D bookshelf</h2>
-          <Badge tone={SHELF_CONFIG.ok ? "ok" : "warn"}>{SHELF_CONFIG.ok ? "Connected" : "Not configured"}</Badge>
-        </div>
-        {SHELF_CONFIG.ok ? (
-          <p className="mt-2 text-sm">
-            Borrowers and staff see a &ldquo;3D bookshelf&rdquo; link in the menu that opens{" "}
-            <a className="link break-all" href={SHELF_CONFIG.value} target="_blank" rel="noreferrer noopener">
-              {SHELF_CONFIG.value}
-            </a>.
-          </p>
-        ) : (
-          <p className="mt-2 text-sm">
-            The menu link is hidden until the bookshelf address is set. Add{" "}
-            <code>NEXT_PUBLIC_SHELF_ORIGIN</code> (for example <code>https://shelf.example.edu</code>) to the
-            deployment&rsquo;s environment variables and redeploy. ({SHELF_CONFIG.error})
+      <Card
+        title="Borrowing rules by account type"
+        action={
+          typesWithoutRule.length > 0 && !rulesLoading ? (
+            <Button variant="primary" onClick={openCreateRule}>
+              Add a rule
+            </Button>
+          ) : undefined
+        }
+      >
+        {actionError && <ErrorState message={actionError} />}
+        {ruleDone && (
+          <p role="status" className="mb-3 text-sm font-semibold">
+            {ruleDone}
           </p>
         )}
-      </section>
-
-      <div className="panel p-4 md:p-5">
-        {error && <ErrorState message={error} />}
-        {formError && <ErrorState message={formError} />}
-        {actionError && <ErrorState message={actionError} />}
-        {success && <Notice>Settings saved.</Notice>}
-
-        {/* Circulation Rules Section */}
-        <section className="space-y-4 mb-8">
-          <h2 className="text-lg font-semibold">Borrowing rules by account type</h2>
-          {rulesError && <ErrorState message={rulesError} onRetry={reloadRules} />}
-          <Table
-            caption="Borrowing rules by account type"
-            columns={["Account type", "Days to borrow", "Days per extension", "Max extensions", "Max books", "Fine/day (₱)", { label: "Actions", hideLabel: true }]}
-            loading={rulesLoading}
-            isEmpty={!rulesData?.circulationRules || rulesData.circulationRules.length === 0}
-            empty={{ title: "No rules yet", body: "Every account type uses the general rules below. Add a rule to override them." }}
-          >
-                {rulesData?.circulationRules?.map((rule) => (
-                  <tr key={rule.memberType}>
-                    <td className="font-semibold">{statusLabel(rule.memberType)}</td>
-                    <td>{rule.loanDays}</td>
-                    <td>{rule.renewalDays}</td>
-                    <td>{rule.maxRenewals}</td>
-                    <td>{rule.maxLoans}</td>
-                    <td>₱{rule.finePerDay.toFixed(2)}</td>
-                    <td>
-                      <div className="flex flex-wrap justify-end gap-2">
-                        <Button variant="ghost" onClick={() => openEditRule(rule)}>
-                          Edit
-                        </Button>
-                        <Button variant="danger" onClick={() => deleteRule(rule.memberType)}>
-                          Delete
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-          </Table>
-        </section>
-
-        {/* Global Settings Section */}
-        <section className="space-y-4">
-          <h2 className="text-lg font-semibold">General borrowing rules</h2>
-          <p className="text-sm text-gray-500">
-            The most books and the fine per day are set for each account type in the rules above.
+        <Table
+          caption="Borrowing rules by account type"
+          columns={["Account type", "Days to borrow", "Days per extension", "Extensions", "Most books at once", "Fine per day", { label: "Actions", hideLabel: true }]}
+          loading={rulesLoading}
+          error={rulesError}
+          onRetry={reloadRules}
+          isEmpty={rules.length === 0}
+          empty={{ title: "No rules yet", body: "Every account type uses the general rules below. Add a rule to set limits and fines for one type." }}
+        >
+          {rules.map((rule) => {
+            const label = statusLabel(rule.memberType);
+            return (
+              <tr key={rule.memberType}>
+                <td className="font-semibold">{label}</td>
+                <td className="tabular-nums">{rule.loanDays}</td>
+                <td className="tabular-nums">{rule.renewalDays}</td>
+                <td className="tabular-nums">{rule.maxRenewals}</td>
+                <td className="tabular-nums">{rule.maxLoans}</td>
+                <td className="tabular-nums">₱{rule.finePerDay.toFixed(2)}</td>
+                <td>
+                  <div className="flex flex-wrap justify-end gap-2">
+                    <Button variant="ghost" onClick={() => openEditRule(rule)} aria-label={`Edit the ${label.toLowerCase()} rule`}>
+                      Edit
+                    </Button>
+                    <Button variant="danger" onClick={() => deleteRule(rule.memberType)} aria-label={`Delete the ${label.toLowerCase()} rule`}>
+                      Delete
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </Table>
+        {!rulesLoading && typesWithoutRule.length > 0 && rules.length > 0 && (
+          <p className="text-muted mt-3 text-sm">
+            No rule yet for {typesWithoutRule.map((t) => statusLabel(t).toLowerCase()).join(", ")}: they use the general rules below.
           </p>
+        )}
+      </Card>
 
-          <form onSubmit={onSubmit} className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="label" htmlFor="loan_period_days">
-                  Usual days to borrow
-                </label>
-                <input
-                  id="loan_period_days"
-                  type="number"
-                  min="1"
-                  max="60"
-                  className="field"
-                  value={form.loan_period_days}
-                  onChange={(e) =>
-                    setForm((f) => ({
-                      ...f,
-                      loan_period_days: parseInt(e.target.value) || 1,
-                    }))
-                  }
-                />
-                <p className="text-sm text-gray-500 mt-1">
-                  Default number of days when checking out a book.
-                </p>
+      <Card title="General rules">
+        {error && <ErrorState message={error} onRetry={reload} />}
+        <form onSubmit={onSubmit} noValidate>
+          <fieldset disabled={!formReady || busy} className="space-y-6" aria-busy={loading || undefined}>
+            {FIELDS.map((group) => (
+              <div key={group.heading}>
+                <h3 className="mb-3 text-sm font-semibold">{group.heading}</h3>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {group.items.map((f) => (
+                    <FormField key={f.key} label={SETTING_LABELS[f.key]} hint={f.hint} error={fieldErrors[f.key]}>
+                      {f.key === "loan_period_options" ? (
+                        <input
+                          id={f.key}
+                          className="field"
+                          inputMode="numeric"
+                          placeholder="7, 14, 21, 30"
+                          value={form[f.key]}
+                          onChange={(e) => setField(f.key, e.target.value)}
+                        />
+                      ) : (
+                        <input
+                          id={f.key}
+                          className="field"
+                          type="number"
+                          inputMode="numeric"
+                          min={f.min}
+                          max={f.max}
+                          step={1}
+                          value={form[f.key]}
+                          onChange={(e) => setField(f.key, e.target.value)}
+                        />
+                      )}
+                    </FormField>
+                  ))}
+                </div>
               </div>
+            ))}
+          </fieldset>
 
-              <div>
-                <label className="label" htmlFor="loan_period_options">
-                  Choices for days to borrow (JSON list)
-                </label>
-                <textarea
-                  id="loan_period_options"
-                  className="field font-mono text-sm"
-                  rows={2}
-                  value={JSON.stringify(form.loan_period_options)}
-                  onChange={handleOptionsChange}
-                />
-                <p className="text-sm text-gray-500 mt-1">
-                  Day choices librarians can pick when lending. Format: [7, 14, 21, 30]
-                </p>
-              </div>
-
-              <div>
-                <label className="label" htmlFor="max_loan_days">
-                  Most days a book can be borrowed
-                </label>
-                <input
-                  id="max_loan_days"
-                  type="number"
-                  min="1"
-                  max="365"
-                  className="field"
-                  value={form.max_loan_days}
-                  onChange={(e) =>
-                    setForm((f) => ({
-                      ...f,
-                      max_loan_days: parseInt(e.target.value) || 1,
-                    }))
-                  }
-                />
-                <p className="text-sm text-gray-500 mt-1">
-                  The longest a book can be borrowed, extensions included.
-                </p>
-              </div>
-
-              <div>
-                <label className="label" htmlFor="pickup_window_days">
-                  Pickup Window (days)
-                </label>
-                <input
-                  id="pickup_window_days"
-                  type="number"
-                  min="1"
-                  max="30"
-                  className="field"
-                  value={form.pickup_window_days}
-                  onChange={(e) =>
-                    setForm((f) => ({
-                      ...f,
-                      pickup_window_days: parseInt(e.target.value) || 1,
-                    }))
-                  }
-                />
-                <p className="text-sm text-gray-500 mt-1">
-                  Days to pick up an approved borrow request before it expires.
-                </p>
-              </div>
-
-              <div>
-                <label className="label" htmlFor="overdue_alert_cooldown_days">
-                  Overdue Alert Cooldown (days)
-                </label>
-                <input
-                  id="overdue_alert_cooldown_days"
-                  type="number"
-                  min="1"
-                  max="30"
-                  className="field"
-                  value={form.overdue_alert_cooldown_days}
-                  onChange={(e) =>
-                    setForm((f) => ({
-                      ...f,
-                      overdue_alert_cooldown_days: parseInt(e.target.value) || 1,
-                    }))
-                  }
-                />
-                <p className="text-sm text-gray-500 mt-1">
-                  Minimum days between duplicate overdue notifications.
-                </p>
-              </div>
-
-              <div>
-                <label className="label" htmlFor="due_soon_window_days">
-                  Due Soon Window (days)
-                </label>
-                <input
-                  id="due_soon_window_days"
-                  type="number"
-                  min="1"
-                  max="30"
-                  className="field"
-                  value={form.due_soon_window_days}
-                  onChange={(e) =>
-                    setForm((f) => ({
-                      ...f,
-                      due_soon_window_days: parseInt(e.target.value) || 1,
-                    }))
-                  }
-                />
-                <p className="text-sm text-gray-500 mt-1">
-                  Days before due date to send {"\u201c"}due soon{"\u201d"} reminder.
-                </p>
-              </div>
-
-              <div>
-                <label className="label" htmlFor="max_renewal_days">
-                  Most days per extension
-                </label>
-                <input
-                  id="max_renewal_days"
-                  type="number"
-                  min="1"
-                  max="60"
-                  className="field"
-                  value={form.max_renewal_days}
-                  onChange={(e) =>
-                    setForm((f) => ({
-                      ...f,
-                      max_renewal_days: parseInt(e.target.value) || 1,
-                    }))
-                  }
-                />
-                <p className="text-sm text-gray-500 mt-1">
-                  The most extra days one extension can add.
-                </p>
-              </div>
+          <div className="mt-6 flex flex-col gap-3 border-t border-[var(--line)] pt-4 sm:flex-row sm:items-center sm:justify-end">
+            <div className="text-sm sm:mr-auto" aria-live="polite">
+              {formError ? (
+                <ErrorState message={formError} />
+              ) : success ? (
+                <p className="font-semibold">Settings saved. They apply within a minute.</p>
+              ) : !formReady ? (
+                <p className="text-muted">Loading the current settings…</p>
+              ) : dirty ? (
+                <p className="text-muted">You have unsaved changes.</p>
+              ) : null}
             </div>
-
-            <div className="flex justify-end gap-2 border-t border-[var(--line)] pt-4">
-              <Button type="submit" variant="primary"
+            {dirty && formReady && (
+              <Button
+                variant="ghost"
                 disabled={busy}
+                onClick={() => {
+                  setForm(saved);
+                  setFieldErrors({});
+                  setFormError(null);
+                }}
               >
-                {busy ? "Saving…" : "Save settings"}
+                Undo changes
               </Button>
-            </div>
-          </form>
-        </section>
-      </div>
+            )}
+            <Button type="submit" variant="primary" busy={busy} busyLabel="Saving…" disabled={!formReady || !dirty}>
+              Save settings
+            </Button>
+          </div>
+        </form>
+      </Card>
 
-      {/* Rule Modal */}
       <Modal
         open={ruleModalOpen}
-        title={editingRule ? "Edit borrowing rule" : "Add borrowing rule"}
+        title={editingRule ? `Edit the ${statusLabel(editingRule.memberType).toLowerCase()} rule` : "Add a borrowing rule"}
         onClose={() => setRuleModalOpen(false)}
       >
         <form onSubmit={saveRule} className="space-y-3">
           {ruleError && <ErrorState message={ruleError} />}
-          <div>
-            <label className="label" htmlFor="memberType">
-              Member Type *
-            </label>
-            <select
-              id="memberType"
-              className="field"
-              value={ruleForm.memberType}
-              onChange={(e) => setRuleForm((f) => ({ ...f, memberType: e.target.value as MemberType }))}
-              disabled={!!editingRule}
-            >
-              <option value="student">Student</option>
-              <option value="faculty">Faculty</option>
-              <option value="teacher">Teacher</option>
-              <option value="staff">Staff</option>
-                          </select>
-            {editingRule && <p className="text-xs text-gray-500 mt-1">Member type cannot be changed for existing rules.</p>}
-          </div>
+          {!editingRule && (
+            <FormField label="Account type" required>
+              <select
+                id="memberType"
+                className="field"
+                value={ruleForm.memberType}
+                onChange={(e) => setRuleForm((f) => ({ ...f, memberType: e.target.value as MemberType }))}
+              >
+                {typesWithoutRule.map((t) => (
+                  <option key={t} value={t}>
+                    {statusLabel(t)}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+          )}
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="label" htmlFor="loanDays">Days to borrow *</label>
-              <input
-                id="loanDays"
-                type="number"
-                min="1"
-                max="365"
-                className="field"
-                required
-                value={ruleForm.loanDays}
-                onChange={(e) => setRuleForm((f) => ({ ...f, loanDays: Number(e.target.value) }))}
-              />
-            </div>
-            <div>
-              <label className="label" htmlFor="renewalDays">Days per extension *</label>
-              <input
-                id="renewalDays"
-                type="number"
-                min="1"
-                max="60"
-                className="field"
-                required
-                value={ruleForm.renewalDays}
-                onChange={(e) => setRuleForm((f) => ({ ...f, renewalDays: Number(e.target.value) }))}
-              />
-            </div>
-            <div>
-              <label className="label" htmlFor="maxRenewals">Max extensions *</label>
-              <input
-                id="maxRenewals"
-                type="number"
-                min="0"
-                max="10"
-                className="field"
-                required
-                value={ruleForm.maxRenewals}
-                onChange={(e) => setRuleForm((f) => ({ ...f, maxRenewals: Number(e.target.value) }))}
-              />
-            </div>
-            <div>
-              <label className="label" htmlFor="maxLoans">Max books *</label>
-              <input
-                id="maxLoans"
-                type="number"
-                min="1"
-                max="20"
-                className="field"
-                required
-                value={ruleForm.maxLoans}
-                onChange={(e) => setRuleForm((f) => ({ ...f, maxLoans: Number(e.target.value) }))}
-              />
-            </div>
-            <div>
-              <label className="label" htmlFor="finePerDay">Fine per Day (₱) *</label>
-              <input
-                id="finePerDay"
-                type="number"
-                min="0"
-                max="100"
-                step="0.01"
-                className="field"
-                required
-                value={ruleForm.finePerDay}
-                onChange={(e) => setRuleForm((f) => ({ ...f, finePerDay: Number(e.target.value) }))}
-              />
-            </div>
+            <FormField label="Days to borrow" required>
+              <input id="loanDays" type="number" min={1} max={365} className="field" required value={ruleForm.loanDays} onChange={ruleNumber("loanDays")} />
+            </FormField>
+            <FormField label="Days per extension" required>
+              <input id="renewalDays" type="number" min={1} max={60} className="field" required value={ruleForm.renewalDays} onChange={ruleNumber("renewalDays")} />
+            </FormField>
+            <FormField label="Extensions allowed" hint="0 means no extensions." required>
+              <input id="maxRenewals" type="number" min={0} max={10} className="field" required value={ruleForm.maxRenewals} onChange={ruleNumber("maxRenewals")} />
+            </FormField>
+            <FormField label="Most books at once" required>
+              <input id="maxLoans" type="number" min={1} max={20} className="field" required value={ruleForm.maxLoans} onChange={ruleNumber("maxLoans")} />
+            </FormField>
+            <FormField label="Fine per day late (₱)" required>
+              <input id="finePerDay" type="number" min={0} max={100} step={0.01} className="field" required value={ruleForm.finePerDay} onChange={ruleNumber("finePerDay")} />
+            </FormField>
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="ghost" onClick={() => setRuleModalOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" variant="primary" disabled={ruleBusy}>
-              {ruleBusy ? "Saving…" : editingRule ? "Update Rule" : "Create Rule"}
+            <Button type="submit" variant="primary" busy={ruleBusy} busyLabel="Saving…">
+              {editingRule ? "Save rule" : "Add rule"}
             </Button>
           </div>
         </form>

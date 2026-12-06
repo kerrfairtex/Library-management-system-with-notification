@@ -5,6 +5,7 @@ export {
   CIRCULATION_DEFAULTS,
   parseCirculationSetting,
   resolveCirculationSettings,
+  settingsConflict,
   type CirculationSettings,
 } from "./circulation-settings";
 

@@ -6,6 +6,8 @@ import {
   getCirculationSettings,
   invalidateCirculationSettings,
   parseCirculationSetting,
+  settingsConflict,
+  type CirculationSettings,
 } from "@/lib/settings";
 
 export async function GET() {
@@ -36,11 +38,13 @@ export async function PATCH(request: NextRequest) {
   }
 
   const updates = [];
+  const changed: Partial<Record<keyof CirculationSettings, number | number[]>> = {};
   for (const [key, value] of Object.entries(body)) {
     const parsed = parseCirculationSetting(key, value);
     if (!parsed.ok) {
       return NextResponse.json({ error: parsed.error }, { status: 400 });
     }
+    changed[parsed.key] = parsed.value;
     updates.push({
       key: `circulation.${parsed.key}`,
       value: parsed.value,
@@ -53,6 +57,11 @@ export async function PATCH(request: NextRequest) {
   }
 
   try {
+    // The saved settings must agree with each other, e.g. the usual loan
+    // can't be longer than the longest loan allowed.
+    const conflict = settingsConflict({ ...(await getCirculationSettings()), ...changed } as CirculationSettings);
+    if (conflict) return NextResponse.json({ error: conflict }, { status: 400 });
+
     const { error } = await db(supabase).from("settings").upsert(updates);
     if (error) throw new Error(error.message);
     invalidateCirculationSettings();
