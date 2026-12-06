@@ -76,6 +76,7 @@ test("shell: no emoji, no More menu, drawer closes on Esc and navigation, booksh
   assert.match(shell, /const drawerOpen = drawerPath === pathname;/, "navigation closes the drawer");
   assert.equal(/Bookshelf not configured/.test(shell), false);
   assert.equal(/Daluddin/.test(shell), false, "developer names live on the About page");
-  assert.match(read("src/app/(desk)/settings/page.tsx"), /Not configured/);
+  // The bookshelf is part of this app now; Settings has no stale setup notice.
+  assert.equal(/NEXT_PUBLIC_SHELF_ORIGIN|Not configured/.test(read("src/app/(desk)/settings/page.tsx")), false);
   assert.match(read("src/app/(desk)/about/page.tsx"), /Daluddin/);
 });
