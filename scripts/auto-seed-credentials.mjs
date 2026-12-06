@@ -72,7 +72,7 @@ async function upsertUser(user) {
       const { error: updateError } = await supabase
         .from("users")
         .update({
-          name: `Demo ${user.role.charAt(0).toUpperCase() + user.role.slice(1)}`,
+          name: `${user.role.charAt(0).toUpperCase() + user.role.slice(1)}`,
           password_hash: passwordHash,
           role: user.role,
           status: 'active'
@@ -90,7 +90,7 @@ async function upsertUser(user) {
     // Create new user
     const { error: insertError } = await supabase.from("users").insert({
       id: randomUUID(),
-      name: `Demo ${user.role.charAt(0).toUpperCase() + user.role.slice(1)}`,
+      name: `${user.role.charAt(0).toUpperCase() + user.role.slice(1)}`,
       email: user.email,
       password_hash: passwordHash,
       role: user.role,

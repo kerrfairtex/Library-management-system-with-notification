@@ -75,13 +75,7 @@ npm run seed:users
 
 > **Development only.** These passwords are published in this repository. Never create them in production. If they already exist there, change those passwords or delete the accounts. The app now refuses to set any of them as a new password.
 
-This inserts (and updates on re-run):
-
-| Role | Email | Password |
-| --- | --- | --- |
-| Student | `student@gmail.com` | `student123` |
-| Librarian | `librarian@gmail.com` | `librarian123` |
-| Admin | `admin@gmail.com` | `admin123` |
+This inserts (and updates on re-run) one Student, one Librarian and one Admin account for local testing; the emails and passwords are in `scripts/seed-users.mjs`.
 
 The script is safe to re-run — it updates the password hash if the account already exists. If it fails with a "relation \"users\" does not exist" error, run `supabase/schema.sql` first. Note: the script refuses to run when `NODE_ENV=production` (the demo passwords are public in this repository); pass `--allow-demo` only if you truly want demo accounts in a production environment.
 

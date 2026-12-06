@@ -24,6 +24,7 @@ in the Supabase SQL editor. It only reads.
 | 20261126 notification prefs | [`migrations/20261126_notification_prefs.sql`](../supabase/migrations/20261126_notification_prefs.sql) | 2026-11-22 | Directly, on project `wapnzuawqhekgkqpgphj` |
 | 20261206 remove community | [`migrations/20261206_remove_community.sql`](../supabase/migrations/20261206_remove_community.sql) | 2026-12-06 | Directly, on project `wapnzuawqhekgkqpgphj` |
 | 20261207 plain notice wording | [`migrations/20261207_plain_notice_wording.sql`](../supabase/migrations/20261207_plain_notice_wording.sql) | 2026-12-06 | Directly, on project `wapnzuawqhekgkqpgphj` |
+| 20261208 plain account names | [`migrations/20261208_plain_account_names.sql`](../supabase/migrations/20261208_plain_account_names.sql) | 2026-12-06 | Directly, on project `wapnzuawqhekgkqpgphj` ("Success. No rows returned") |
 
 ## Do not re-run
 

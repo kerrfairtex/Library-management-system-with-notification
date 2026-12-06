@@ -1,4 +1,5 @@
 import { randomUUID } from "crypto";
+import { plainName } from "./display-name";
 import { supabase, db } from "./supabase";
 import { hashPassword, toPublicUser, verifyPassword } from "./auth";
 import { revokeAllSessions } from "./session-store";
@@ -142,7 +143,7 @@ function mapMember(row: MemberRow): Member {
   }
   return {
     id: row.id,
-    name: row.name,
+    name: plainName(row.name, row.member_type),
     email: row.email,
     phone: row.phone,
     memberType,
@@ -311,7 +312,7 @@ function mapNotification(row: NotificationRow): Notification {
 function mapUser(row: UserRow): User {
   return {
     id: row.id,
-    name: row.name,
+    name: plainName(row.name, row.role),
     email: row.email,
     passwordHash: row.password_hash,
     role: row.role,
@@ -1671,7 +1672,7 @@ export async function getBorrowRequests(memberId?: string) {
     isbn: h.books?.isbn ?? null,
     bookTitle: h.books?.title ?? "Unknown title",
     bookAuthor: h.books?.author ?? null,
-    memberName: h.members?.name ?? "Unknown",
+    memberName: h.members?.name ? plainName(h.members.name, null) : "Unknown",
     memberEmail: h.members?.email ?? null,
   }));
 }

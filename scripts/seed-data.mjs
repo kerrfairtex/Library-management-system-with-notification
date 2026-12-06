@@ -30,9 +30,9 @@ function hashPassword(password, salt = null) {
 // 1. DEMO USERS (auth accounts)
 // ─────────────────────────────────────────────────────────────────────────────
 const DEMO_USERS = [
-  { name: "Demo Student",   email: "student@gmail.com",   password: "student123",   role: "student" },
-  { name: "Demo Librarian", email: "librarian@gmail.com", password: "librarian123",  role: "librarian" },
-  { name: "Demo Admin",     email: "admin@gmail.com",     password: "admin123",     role: "admin" },
+  { name: "Student",        email: "student@gmail.com",   password: "student123",   role: "student" },
+  { name: "Librarian",      email: "librarian@gmail.com", password: "librarian123",  role: "librarian" },
+  { name: "Admin",          email: "admin@gmail.com",     password: "admin123",     role: "admin" },
   { name: "Admin User",     email: "admin@library.com",   password: "admin123",     role: "admin" },
   { name: "Librarian User", email: "librarian@library.com", password: "librarian123", role: "librarian" },
   { name: "Student User",   email: "student@library.com", password: "student123",   role: "student" },
@@ -42,9 +42,9 @@ const DEMO_USERS = [
 // 2. MEMBERS (library patrons) - linked to users via userId
 // ─────────────────────────────────────────────────────────────────────────────
 const DEMO_MEMBERS = [
-  { name: "Demo Student",   email: "student@gmail.com",   phone: "09123456789", memberType: "student", studentId: "STU002", grade: "Grade 10", userEmail: "student@gmail.com" },
-  { name: "Demo Librarian", email: "librarian@gmail.com", phone: "09123456789", memberType: "staff",   studentId: null,     grade: null,     userEmail: "librarian@gmail.com" },
-  { name: "Demo Admin",     email: "admin@gmail.com",     phone: "09123456789", memberType: "staff",   studentId: null,     grade: null,     userEmail: "admin@gmail.com" },
+  { name: "Student",        email: "student@gmail.com",   phone: "09123456789", memberType: "student", studentId: "STU002", grade: "Grade 10", userEmail: "student@gmail.com" },
+  { name: "Librarian",      email: "librarian@gmail.com", phone: "09123456789", memberType: "staff",   studentId: null,     grade: null,     userEmail: "librarian@gmail.com" },
+  { name: "Admin",          email: "admin@gmail.com",     phone: "09123456789", memberType: "staff",   studentId: null,     grade: null,     userEmail: "admin@gmail.com" },
   { name: "Student User",   email: "student@library.com", phone: "09123456789", memberType: "student", studentId: "STU001", grade: "Grade 10", userEmail: "student@library.com" },
 ];
 
@@ -240,7 +240,7 @@ async function clearStaleBorrowRequests() {
     await upsertCirculationRule(r);
   }
 
-  console.log('\n✅ ALL DONE! Demo data seeded successfully.');
+  console.log('\n✅ ALL DONE! Sample data seeded successfully.');
   console.log('\nLogin credentials:');
   DEMO_USERS.forEach(u => console.log(`  ${u.role.padEnd(10)} ${u.email} / ${u.password}`));
 })().catch(err => {
