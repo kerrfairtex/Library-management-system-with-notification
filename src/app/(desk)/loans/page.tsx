@@ -1,17 +1,24 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { canAccess, roleLabel } from "@/lib/permissions";
-import type { Book, Member, PublicUser } from "@/lib/types";
 import type { EnrichedLoan } from "@/lib/utils";
 import { apiJson, useApi } from "@/lib/hooks";
 import { useDeskSession } from "@/components/DeskSessionProvider";
 import { daysUntil, formatDate, overdueFine } from "@/lib/utils";
-import { Badge, Button, Card, EmptyState, ErrorState, FormField, Modal, PageHeader, Table } from "@/components/ui";
+import { dueHint, loanFilterFromQuery, matchesQuery, type LoanFilter } from "@/lib/loan-list";
+import { Badge, Button, ButtonLink, Card, EmptyState, ErrorState, PageHeader, Table } from "@/components/ui";
 import { statusLabel } from "@/lib/status-tone";
 
 // Force dynamic rendering - this page needs session and database access
 export const dynamic = "force-dynamic";
+
+const FILTERS: readonly (readonly [LoanFilter, string])[] = [
+  ["all", "All"],
+  ["active", "Borrowed"],
+  ["overdue", "Overdue"],
+  ["returned", "Returned"],
+];
 
 export default function LoansPage() {
   const { session: me } = useDeskSession();
@@ -21,69 +28,50 @@ export default function LoansPage() {
     error,
     reload,
   } = useApi<{ data: EnrichedLoan[]; total: number; hasMore: boolean }>("/api/loans?pageSize=1000");
-  const loans = loansPage?.data;
-  // GET /api/books returns { books }; GET /api/members returns an array.
-  const { data: booksData } = useApi<{ books: Book[] }>("/api/books");
-  const books = booksData?.books;
-  const { data: members } = useApi<Member[]>("/api/members");
+  const loans = useMemo(() => loansPage?.data ?? [], [loansPage]);
 
-  const [filter, setFilter] = useState<"all" | "active" | "overdue" | "returned">("all");
-  const [open, setOpen] = useState(false);
-  const [bookId, setBookId] = useState("");
-  const [memberId, setMemberId] = useState("");
-  const [days, setDays] = useState(7);
-  const [busy, setBusy] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<LoanFilter>("all");
+  const [query, setQuery] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
-  const [busyId, setBusyId] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
   const canManageLoans = canAccess(me?.user, "loans.manage");
 
-  // All hooks must run before any conditional return (rules of hooks):
-  // returning early here while useMemo runs below would crash React when
-  // the session loads after first render.
-  const availableBooks = useMemo(
-    () => (books ?? []).filter((b) => b.availableCopies > 0),
-    [books]
-  );
-  const activeMembers = useMemo(
-    () => (members ?? []).filter((m) => m.active),
-    [members]
+  // Links from other pages (e.g. "Overdue books" on Borrow & return) say
+  // which list to open: /loans?filter=overdue.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const wanted = loanFilterFromQuery(new URLSearchParams(window.location.search).get("filter"));
+    let cancelled = false;
+    Promise.resolve().then(() => { if (!cancelled) setFilter(wanted); });
+    return () => { cancelled = true; };
+  }, []);
+
+  const searched = useMemo(
+    () =>
+      loans.filter((loan) =>
+        matchesQuery(query, loan.book?.title, loan.book?.author, loan.member?.name, loan.member?.studentId)
+      ),
+    [loans, query]
   );
 
-  const filtered = useMemo(() => {
-    return (loans ?? []).filter((loan) => {
-      if (filter === "all") return true;
-      return loan.status === filter;
-    });
-  }, [loans, filter]);
+  const counts = useMemo(() => {
+    const c: Record<LoanFilter, number> = { all: searched.length, active: 0, overdue: 0, returned: 0 };
+    for (const loan of searched) {
+      if (loan.status === "active" || loan.status === "overdue" || loan.status === "returned") c[loan.status] += 1;
+    }
+    return c;
+  }, [searched]);
+
+  const filtered = useMemo(
+    () => (filter === "all" ? searched : searched.filter((loan) => loan.status === filter)),
+    [searched, filter]
+  );
 
   const restricted = Boolean(me) && !canManageLoans;
 
-  async function onCheckout(e: FormEvent) {
-    e.preventDefault();
-    if (!canManageLoans) return;
-    setBusy(true);
-    setFormError(null);
-    try {
-      await apiJson("/api/loans", {
-        method: "POST",
-        body: JSON.stringify({ bookId, memberId, days }),
-      });
-      setOpen(false);
-      setBookId("");
-      setMemberId("");
-      setDays(7);
-      await reload();
-    } catch (err) {
-      setFormError(err instanceof Error ? err.message : "Couldn't lend the book");
-    } finally {
-      setBusy(false);
-    }
-  }
-
   async function onAction(id: string, action: "return" | "renew") {
     if (!canManageLoans) return;
-    setBusyId(id);
+    setBusy(`${id}:${action}`);
     setActionError(null);
     try {
       await apiJson(`/api/loans/${id}`, {
@@ -94,16 +82,9 @@ export default function LoansPage() {
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "The borrowed book wasn’t updated. Try again.");
     } finally {
-      setBusyId(null);
+      setBusy(null);
     }
   }
-
-  const FILTERS = [
-    ["all", "All"],
-    ["active", "Borrowed"],
-    ["overdue", "Overdue"],
-    ["returned", "Returned"],
-  ] as const;
 
   return (
     <div>
@@ -116,15 +97,9 @@ export default function LoansPage() {
         }
         action={
           canManageLoans ? (
-            <Button
-              variant="primary"
-              onClick={() => {
-                setFormError(null);
-                setOpen(true);
-              }}
-            >
+            <ButtonLink href="/circulation/checkout" variant="primary">
               Lend a book
-            </Button>
+            </ButtonLink>
           ) : undefined
         }
       />
@@ -137,9 +112,9 @@ export default function LoansPage() {
           />
         </Card>
       ) : (
-        <>
-          <Card>
-            <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Show borrowed books">
+        <Card>
+          <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Show borrowed books">
               {FILTERS.map(([key, label]) => (
                 <Button
                   key={key}
@@ -148,120 +123,110 @@ export default function LoansPage() {
                   onClick={() => setFilter(key)}
                 >
                   {label}
+                  <span className="tabular-nums opacity-80"> {loading ? "" : counts[key].toLocaleString("en-US")}</span>
                 </Button>
               ))}
             </div>
+            <div className="lg:w-80">
+              <label htmlFor="loan-q" className="sr-only">Search borrowed books</label>
+              <input
+                id="loan-q"
+                type="search"
+                className="field"
+                placeholder="Book, author, borrower or ID number"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </div>
+          </div>
 
-            {actionError && <ErrorState message={actionError} />}
+          {actionError && <ErrorState message={actionError} />}
 
-            <Table
-              caption="Borrowed books"
-              columns={["Book", "Borrower", "Borrowed", "Due", "Status", "Fine", { label: "Actions", hideLabel: true }]}
-              loading={loading}
-              error={error}
-              onRetry={reload}
-              isEmpty={filtered.length === 0}
-              empty={{ title: "No borrowed books here", body: "Lend a book or pick another filter." }}
-            >
-              {filtered.map((loan) => {
-                const due = daysUntil(loan.dueAt);
-                const tone =
-                  loan.status === "overdue" ? "danger" : loan.status === "returned" ? "neutral" : due <= 3 ? "warn" : "info";
-                return (
-                  <tr key={loan.id}>
-                    <td className="font-semibold">{loan.book?.title ?? "Unknown title"}</td>
-                    <td>
-                      <p>{loan.member?.name ?? "Unknown borrower"}</p>
-                      {loan.member?.memberType === "student" && loan.member.studentId && (
-                        <p className="text-muted text-xs">
-                          {loan.member.studentId}
-                          {loan.member.grade ? ` · ${loan.member.grade}` : ""}
-                        </p>
-                      )}
-                    </td>
-                    <td>{formatDate(loan.borrowedAt)}</td>
-                    <td>
-                      {formatDate(loan.dueAt)}
-                      {loan.status !== "returned" && (
-                        <p className="text-muted text-xs">
-                          {due < 0 ? `${Math.abs(due)} days overdue` : due === 0 ? "Due today" : `${due} days left`}
-                        </p>
-                      )}
-                    </td>
-                    <td>
-                      <Badge tone={tone}>{statusLabel(loan.status)}</Badge>
-                    </td>
-                    <td>
-                      {loan.status === "overdue" ? (
-                        <span className="font-semibold tabular-nums">₱{overdueFine(loan.dueAt)}</span>
-                      ) : (
-                        <span className="text-muted">—</span>
-                      )}
-                    </td>
-                    <td>
-                      {loan.status !== "returned" && (
-                        <div className="flex flex-wrap justify-end gap-2">
-                          <Button variant="ghost" busy={busyId === loan.id} onClick={() => onAction(loan.id, "renew")}>
-                            Extend
-                          </Button>
-                          <Button variant="primary" busy={busyId === loan.id} onClick={() => onAction(loan.id, "return")}>
-                            Return
-                          </Button>
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </Table>
-          </Card>
-
-          <Modal open={open && canManageLoans} title="Lend a book" onClose={() => setOpen(false)}>
-            <form className="space-y-3" onSubmit={onCheckout}>
-              {formError && <ErrorState message={formError} />}
-              <FormField label="Book" required>
-                <select className="field" value={bookId} onChange={(e) => setBookId(e.target.value)}>
-                  <option value="">Select an available title</option>
-                  {availableBooks.map((book) => (
-                    <option key={book.id} value={book.id}>
-                      {book.title} ({book.availableCopies} left)
-                    </option>
-                  ))}
-                </select>
-              </FormField>
-              <FormField label="Borrower" required>
-                <select className="field" value={memberId} onChange={(e) => setMemberId(e.target.value)}>
-                  <option value="">Choose a borrower</option>
-                  {activeMembers.map((member) => (
-                    <option key={member.id} value={member.id}>
-                      {member.memberType === "student"
-                        ? `${member.name}${member.studentId ? ` (${member.studentId})` : ""}`
-                        : `${member.name} · ${member.memberType}`}
-                    </option>
-                  ))}
-                </select>
-              </FormField>
-              <FormField label="Days to borrow" required>
-                <input
-                  className="field"
-                  type="number"
-                  min={1}
-                  max={60}
-                  value={days}
-                  onChange={(e) => setDays(Number(e.target.value))}
-                />
-              </FormField>
-              <div className="flex justify-end gap-2 pt-2">
-                <Button variant="ghost" onClick={() => setOpen(false)}>
-                  Cancel
-                </Button>
-                <Button type="submit" variant="primary" busy={busy} busyLabel="Checking out…">
-                  Lend book
-                </Button>
-              </div>
-            </form>
-          </Modal>
-        </>
+          <Table
+            caption="Borrowed books"
+            columns={["Book", "Borrower", "Borrowed", "Due", "Status", "Fine so far", { label: "Actions", hideLabel: true }]}
+            loading={loading}
+            error={error}
+            onRetry={reload}
+            isEmpty={filtered.length === 0}
+            empty={
+              query.trim()
+                ? { title: "No matches", body: "Try another book title, borrower name or ID number." }
+                : { title: "No borrowed books here", body: "Lend a book or pick another filter." }
+            }
+          >
+            {filtered.map((loan) => {
+              const due = daysUntil(loan.dueAt);
+              const tone =
+                loan.status === "overdue" ? "danger" : loan.status === "returned" ? "neutral" : due <= 3 ? "warn" : "info";
+              const title = loan.book?.title ?? "this book";
+              return (
+                <tr key={loan.id}>
+                  <td>
+                    <p className="font-semibold">{loan.book?.title ?? "Unknown title"}</p>
+                    {loan.book?.author && <p className="text-muted text-xs">{loan.book.author}</p>}
+                  </td>
+                  <td>
+                    <p>{loan.member?.name ?? "Unknown borrower"}</p>
+                    {loan.member?.studentId && (
+                      <p className="text-muted text-xs">
+                        {loan.member.studentId}
+                        {loan.member.grade ? ` · ${loan.member.grade}` : ""}
+                      </p>
+                    )}
+                  </td>
+                  <td className="whitespace-nowrap">{formatDate(loan.borrowedAt)}</td>
+                  <td className="whitespace-nowrap">
+                    {formatDate(loan.dueAt)}
+                    {loan.status !== "returned" && <p className="text-muted text-xs">{dueHint(due)}</p>}
+                  </td>
+                  <td>
+                    <Badge tone={tone}>{statusLabel(loan.status)}</Badge>
+                  </td>
+                  <td>
+                    {loan.status === "overdue" ? (
+                      <span className="font-semibold tabular-nums" title="Estimate. The final fine follows the borrower’s rules and is set when the book comes back.">
+                        ₱{overdueFine(loan.dueAt)}
+                      </span>
+                    ) : (
+                      <span className="text-muted">—</span>
+                    )}
+                  </td>
+                  <td>
+                    {loan.status !== "returned" && (
+                      <div className="flex flex-wrap justify-end gap-2">
+                        <Button
+                          variant="ghost"
+                          busy={busy === `${loan.id}:renew`}
+                          busyLabel="Extending…"
+                          disabled={busy !== null && busy !== `${loan.id}:renew`}
+                          onClick={() => onAction(loan.id, "renew")}
+                          aria-label={`Extend ${title}`}
+                        >
+                          Extend
+                        </Button>
+                        <Button
+                          variant="primary"
+                          busy={busy === `${loan.id}:return`}
+                          busyLabel="Returning…"
+                          disabled={busy !== null && busy !== `${loan.id}:return`}
+                          onClick={() => onAction(loan.id, "return")}
+                          aria-label={`Return ${title}`}
+                        >
+                          Return
+                        </Button>
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </Table>
+          <p className="text-muted mt-3 text-xs">
+            “Fine so far” is an estimate. The final fine follows the borrower’s rules and is set when the book comes back.
+            {loansPage?.hasMore ? " Showing the latest 1,000 borrowed books." : ""}
+          </p>
+        </Card>
       )}
     </div>
   );

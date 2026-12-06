@@ -10,7 +10,8 @@
 import { useState } from "react";
 import { csrfHeaders, useApi } from "@/lib/hooks";
 import { LIBRARY_PHONE } from "@/lib/site";
-import { formatDate } from "@/lib/utils";
+import { daysUntil, formatDate } from "@/lib/utils";
+import { dueHint } from "@/lib/loan-list";
 import { deriveLoanStatus } from "@/lib/loan-status";
 import { statusLabel, statusTone } from "@/lib/status-tone";
 import { holdView } from "@/lib/hold-queue";
@@ -96,6 +97,9 @@ export default function MyLoansPage() {
   const borrowRequests = data?.borrowRequests ?? [];
   const fines = data?.fines ?? [];
   const open = loans.filter((l) => !l.returned_at);
+  const returned = loans
+    .filter((l) => l.returned_at)
+    .sort((x, y) => (y.returned_at ?? "").localeCompare(x.returned_at ?? ""));
   const totalOwed = fines.reduce((s, f) => s + Number(f.amount_outstanding), 0);
   // While loading or after an error the sections show that state instead
   // of their "nothing here" message.
@@ -128,7 +132,7 @@ export default function MyLoansPage() {
         title: "Cancel this reservation?",
         message:
           hold.status === "ready"
-            ? "The copy set aside for you goes to the next member in line."
+            ? "The copy set aside for you goes to the next borrower in line."
             : "You lose your place in line. To keep it, pause the reservation instead.",
         confirmLabel: "Cancel reservation",
         danger: true,
@@ -209,23 +213,26 @@ export default function MyLoansPage() {
           caption="Books I have"
           columns={["Title", "Borrowed", "Due", "Status", "Extend"]}
           {...state}
-          isEmpty={loans.length === 0}
+          isEmpty={open.length === 0}
           empty={{
-            title: "No borrowed books yet",
+            title: "No borrowed books right now",
             body: "Books you borrow show here with their due dates.",
-            action: <ButtonLink href="/books" variant="primary">Browse books</ButtonLink>,
+            action: <ButtonLink href="/books" variant="primary">Find books</ButtonLink>,
           }}
         >
-          {loans.map((l) => {
-            const status = l.returned_at ? "returned" : deriveLoanStatus({ status: l.status as never, due_at: l.due_at });
+          {open.map((l) => {
+            const status = deriveLoanStatus({ status: l.status as never, due_at: l.due_at });
             return (
               <tr key={l.id}>
                 <td>
                   <p className="font-semibold">{l.books?.title ?? "Unknown title"}</p>
                   {l.books?.author && <p className="text-muted text-sm">{l.books.author}</p>}
                 </td>
-                <td>{formatDate(l.borrowed_at)}</td>
-                <td>{formatDate(l.due_at)}</td>
+                <td className="whitespace-nowrap">{formatDate(l.borrowed_at)}</td>
+                <td className="whitespace-nowrap">
+                  {formatDate(l.due_at)}
+                  <p className="text-muted text-xs">{dueHint(daysUntil(l.due_at))}</p>
+                </td>
                 <td>
                   <Badge tone={statusTone(status)}>{statusLabel(status)}</Badge>
                 </td>
@@ -371,6 +378,25 @@ export default function MyLoansPage() {
           </p>
         )}
       </Card>
+      {returned.length > 0 && (
+        <Card title="Returned books" anchorId="returned">
+          <Table caption="Returned books" columns={["Title", "Borrowed", "Returned"]}>
+            {returned.slice(0, 10).map((l) => (
+              <tr key={l.id}>
+                <td>
+                  <p className="font-semibold">{l.books?.title ?? "Unknown title"}</p>
+                  {l.books?.author && <p className="text-muted text-sm">{l.books.author}</p>}
+                </td>
+                <td className="whitespace-nowrap">{formatDate(l.borrowed_at)}</td>
+                <td className="whitespace-nowrap">{formatDate(l.returned_at ?? "")}</td>
+              </tr>
+            ))}
+          </Table>
+          {returned.length > 10 && (
+            <p className="text-muted mt-3 text-sm">Showing your 10 most recent returns.</p>
+          )}
+        </Card>
+      )}
     </div>
   );
 }
