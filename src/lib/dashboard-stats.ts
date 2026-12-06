@@ -99,7 +99,7 @@ export function holdCounts(holds: readonly { status: string }[]): { waiting: num
   };
 }
 
-export type ActivityItem = { id: string; at: string; verb: "Borrowed" | "Returned" | "Placed a hold on"; title: string };
+export type ActivityItem = { id: string; at: string; verb: "Borrowed" | "Returned" | "Reserved"; title: string };
 
 /** The patron's own recent events, newest first. */
 export function recentActivity(
@@ -114,7 +114,7 @@ export function recentActivity(
     if (l.returned_at) items.push({ id: `r-${l.id}`, at: l.returned_at, verb: "Returned", title });
   }
   for (const h of holds) {
-    items.push({ id: `h-${h.id}`, at: h.placed_at, verb: "Placed a hold on", title: h.books?.title ?? "Unknown title" });
+    items.push({ id: `h-${h.id}`, at: h.placed_at, verb: "Reserved", title: h.books?.title ?? "Unknown title" });
   }
   return items
     .filter((i) => i.at)
@@ -199,7 +199,6 @@ export function roleCounts(stats: UserStatistics): { role: UserRole; count: numb
     { role: "student", count: stats.students },
     { role: "faculty", count: stats.faculty },
     { role: "teacher", count: stats.teachers },
-    { role: "community", count: stats.community },
     { role: "librarian", count: stats.librarians },
     { role: "admin", count: stats.admins },
   ];

@@ -74,7 +74,7 @@ export default function CheckoutPage() {
   async function checkout(bookId: string) {
     if (!selectedMember) return;
     if (memberLoans.length >= loanCap) {
-      setMessage({ tone: "danger", text: `Patron already has the maximum of ${loanCap} active loans.` });
+      setMessage({ tone: "danger", text: `This borrower already has the most books allowed (${loanCap}).` });
       return;
     }
     setBusy(true);
@@ -86,15 +86,15 @@ export default function CheckoutPage() {
         body: JSON.stringify({ bookId, memberId: selectedMember.id, days }),
       });
       const body = await res.json();
-      if (!res.ok) throw new Error(body.error ?? "Checkout failed.");
+      if (!res.ok) throw new Error(body.error ?? "Couldn't lend the book.");
       setMessage({
         tone: "ok",
-        text: `Checked out "${body.title ?? "the item"}". Due ${formatDate(body.dueAt)}.`,
+        text: `Lent "${body.title ?? "the book"}". Due ${formatDate(body.dueAt)}.`,
       });
       setQuery("");
       reload();
     } catch (error) {
-      setMessage({ tone: "danger", text: error instanceof Error ? error.message : "Checkout failed." });
+      setMessage({ tone: "danger", text: error instanceof Error ? error.message : "Couldn't lend the book." });
     } finally {
       setBusy(false);
     }
@@ -103,7 +103,7 @@ export default function CheckoutPage() {
   if (!canManage) {
     return (
       <div>
-        <PageHeader title="Check out" />
+        <PageHeader title="Lend a book" />
         <Card>
           <EmptyState title="Librarians and admins only" body="This page is only available to library staff." />
         </Card>
@@ -114,18 +114,18 @@ export default function CheckoutPage() {
   return (
     <div>
       <PageHeader
-        title="Check out"
-        subtitle={selectedMember ? "Now search for the title to lend." : "Start with the patron: scan their card or type a name or ID."}
-        action={<ButtonLink href="/circulation/checkin">Switch to check in</ButtonLink>}
+        title="Lend a book"
+        subtitle={selectedMember ? "Now search for the title to lend." : "Start with the borrower: scan their card or type a name or ID."}
+        action={<ButtonLink href="/circulation/checkin">Switch to Return a book</ButtonLink>}
       />
 
       <Card className="mb-4">
         <form className="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end" onSubmit={(e) => e.preventDefault()}>
-          <FormField label={selectedMember ? "Title, author or ISBN" : "Patron or title"} className="min-w-0">
+          <FormField label={selectedMember ? "Title, author or ISBN" : "Borrower or book title"} className="min-w-0">
             <input
               id="circ-query"
               className="field"
-              placeholder={selectedMember ? "Type a title, author or ISBN" : "Scan patron card / student ID, or type a name"}
+              placeholder={selectedMember ? "Type a title, author or ISBN" : "Scan the library card or student ID, or type a name"}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               autoComplete="off"
@@ -135,7 +135,7 @@ export default function CheckoutPage() {
               autoFocus
             />
           </FormField>
-          <FormField label="Loan days">
+          <FormField label="Days to borrow">
             <select id="days" className="field" value={days} onChange={(e) => setDays(Number(e.target.value))}>
               {loanPeriodOptions.map((d) => (
                 <option key={d} value={d}>
@@ -152,7 +152,7 @@ export default function CheckoutPage() {
                 setQuery("");
               }}
             >
-              Clear patron
+              Change borrower
             </Button>
           )}
         </form>
@@ -161,8 +161,8 @@ export default function CheckoutPage() {
       {message && <Notice tone={message.tone}>{message.text}</Notice>}
 
       {!selectedMember && memberMatches.length > 0 && (
-        <Card title="Patron matches" className="mb-4">
-          <Table caption="Patron matches" columns={["Patron", "Type", { label: "Select", hideLabel: true }]}>
+        <Card title="Matching borrowers" className="mb-4">
+          <Table caption="Matching borrowers" columns={["Borrower", "Type", { label: "Select", hideLabel: true }]}>
             {memberMatches.map((m) => (
               <tr key={m.id}>
                 <td>
@@ -187,13 +187,13 @@ export default function CheckoutPage() {
             <p className="eyebrow">Checking out to</p>
             <p className="display mt-1 text-2xl">{selectedMember.name}</p>
             <p className="text-muted mt-1 text-sm">
-              {statusLabel(selectedMember.memberType)} · {memberLoans.length} of {loanCap} loans in use
+              {statusLabel(selectedMember.memberType)} · {memberLoans.length} of {loanCap} books borrowed
             </p>
           </Card>
 
           {bookMatches.length > 0 && (
             <Card title="Matching titles" className="mb-4">
-              <Table caption="Matching titles" columns={["Title", "Author", "Barcode/ISBN", "Available", { label: "Check out", hideLabel: true }]}>
+              <Table caption="Matching titles" columns={["Title", "Author", "Barcode/ISBN", "Available", { label: "Lend", hideLabel: true }]}>
                 {bookMatches.map((b) => (
                   <tr key={b.id}>
                     <td className="font-semibold">{b.title}</td>
@@ -204,7 +204,7 @@ export default function CheckoutPage() {
                     </td>
                     <td>
                       <Button variant="primary" disabled={busy || b.availableCopies < 1} onClick={() => checkout(b.id)}>
-                        Check out
+                        Lend
                       </Button>
                     </td>
                   </tr>
@@ -213,12 +213,12 @@ export default function CheckoutPage() {
             </Card>
           )}
 
-          <Card title="Current loans">
+          <Card title="Books they have now">
             <Table
-              caption={`Current loans for ${selectedMember.name}`}
+              caption={`Books ${selectedMember.name} has now`}
               columns={["Title", "Barcode", "Due date", "Status"]}
               isEmpty={memberLoans.length === 0}
-              empty={{ title: "No current loans", body: "This patron has nothing checked out." }}
+              empty={{ title: "No borrowed books", body: "This person has no books right now." }}
             >
               {memberLoans.map((l) => {
                 const status = deriveLoanStatus({ status: l.status, due_at: l.dueAt });

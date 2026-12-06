@@ -122,7 +122,7 @@ export default function FinesPage() {
       <Card title="Fines">
         <Table
           caption="Fines"
-          columns={["Patron", "Type", "Description", "Date", "Amount", "Outstanding", "Status", { label: "Actions", hideLabel: true }]}
+          columns={["Borrower", "Type", "Description", "Date", "Amount", "Outstanding", "Status", { label: "Actions", hideLabel: true }]}
           loading={loading}
           error={error}
           onRetry={reload}
@@ -131,7 +131,7 @@ export default function FinesPage() {
         >
           {fines.map((f) => (
             <tr key={f.id}>
-              <td>{members.find((m) => m.id === f.memberId)?.name ?? "Unknown patron"}</td>
+              <td>{members.find((m) => m.id === f.memberId)?.name ?? "Unknown borrower"}</td>
               <td><Badge tone="info">{statusLabel(f.type)}</Badge></td>
               <td>{f.description ?? "—"}</td>
               <td>{formatDate(f.createdAt)}</td>

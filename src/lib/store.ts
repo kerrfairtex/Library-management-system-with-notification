@@ -137,7 +137,7 @@ function mapBook(row: BookRow): Book {
 
 function mapMember(row: MemberRow): Member {
   const memberType: MemberType = row.member_type as MemberType;
-  if (memberType !== "student" && memberType !== "faculty" && memberType !== "teacher" && memberType !== "community" && memberType !== "staff") {
+  if (memberType !== "student" && memberType !== "faculty" && memberType !== "teacher" && memberType !== "staff") {
     console.error(`Unknown member type: ${row.member_type}`);
   }
   return {
@@ -159,7 +159,7 @@ function mapMember(row: MemberRow): Member {
 }
 
 function normalizeMemberType(value: unknown): MemberType {
-  if (value === "staff" || value === "community" || value === "student" || value === "faculty" || value === "teacher") {
+  if (value === "staff" || value === "student" || value === "faculty" || value === "teacher") {
     return value;
   }
   return "student";
@@ -256,7 +256,7 @@ export async function countOpenLoansForMember(memberId: string): Promise<number>
     .select("id", { count: "exact", head: true })
     .eq("member_id", memberId)
     .neq("status", "returned");
-  throwIfError(error, "Failed to count open loans.");
+  throwIfError(error, "Couldn't count borrowed books.");
   return count ?? 0;
 }
 
@@ -470,7 +470,7 @@ export async function expireStaleHolds(now = new Date()): Promise<number> {
     const { error: notifyError } = await db(supabase).from("notifications").insert(
       rows.map((h) => ({
         type: "hold_expired",
-        title: "Hold expired",
+        title: "Reservation expired",
         message: "Your reserved book was not picked up in time and has been released. You can request it again.",
         related_id: h.book_id,
         recipient_member_id: h.member_id,
@@ -540,7 +540,7 @@ export async function trapAllHolds(): Promise<number> {
       .eq("status", "pending")
       .order("id")
   );
-  throwIfError(error, "Failed to load the hold queue.");
+  throwIfError(error, "Couldn't load the reservation list.");
   let promoted = 0;
   for (const bookId of new Set(data.map((h) => h.book_id))) {
     promoted += await trapHolds(bookId);
@@ -573,7 +573,7 @@ export async function listPendingQueue(bookIds: string[]): Promise<QueueHold[]> 
       .eq("status", "pending")
       .order("id")
   );
-  throwIfError(error, "Failed to load the hold queue.");
+  throwIfError(error, "Couldn't load the reservation list.");
   return data;
 }
 
@@ -589,9 +589,9 @@ export async function setHoldPaused(holdId: string, memberId: string, paused: bo
     .select("id, book_id");
   if (error) {
     if (error.code === "PGRST204" || error.code === "42703") {
-      throw new InputError("Pausing holds isn't available yet. Ask the library desk.", 409);
+      throw new InputError("Pausing reservations isn't available yet. Ask the library desk.", 409);
     }
-    throw new Error(error.message || "Failed to update the hold.");
+    throw new Error(error.message || "Couldn't update the reservation.");
   }
   const rows = (data ?? []) as { book_id: string }[];
   // Resuming may let this hold take a copy that is already waiting.
@@ -706,7 +706,7 @@ export async function remindExpiringHolds(now = new Date()): Promise<number> {
     if ((count ?? 0) > 0) continue;
     const { error: insErr } = await db(supabase).from("notifications").insert({
       type: "hold_expiring",
-      title: "Pick up your hold by tomorrow",
+      title: "Pick up your reserved book by tomorrow",
       message: holdExpiringMessage(h.books?.title ?? "Your reserved book", h.expires_at),
       related_id: h.book_id,
       recipient_member_id: h.member_id,
@@ -863,7 +863,7 @@ export async function getLoansData(): Promise<{
     fetchAllRows(() => db(supabase).from("books").select("*").order("id")),
     fetchAllRows(() => db(supabase).from("members").select("*").order("id")),
   ]);
-  throwIfError(loansRes.error, "Failed to load loans.");
+  throwIfError(loansRes.error, "Couldn't load borrowed books.");
   throwIfError(booksRes.error, "Failed to load books.");
   throwIfError(membersRes.error, "Failed to load members.");
   return {
@@ -921,7 +921,7 @@ export async function createBook(
   await insertNotification(
     "book_added",
     "New book added",
-    `"${book.title}" by ${book.author} was added to the catalog.`,
+    `"${book.title}" by ${book.author} was added to the book list.`,
     book.id
   );
   return book;
@@ -993,10 +993,10 @@ function assertNoLoanHistory(
   if (!loans || loans.length === 0) return;
   const active = loans.filter((loan) => loan.status !== "returned").length;
   if (active > 0) {
-    throw new Error(`Cannot delete a ${subject} with active loans.`);
+    throw new Error(`Can't delete a ${subject} that is borrowed right now.`);
   }
   throw new Error(
-    `Cannot delete a ${subject} with loan history. ` +
+    `Can't delete a ${subject} that has been borrowed before. ` +
       `${loans.length} past loan${loans.length === 1 ? "" : "s"} reference${
         loans.length === 1 ? "s" : ""
       } it.`
@@ -1259,7 +1259,7 @@ export async function checkoutBook(
     p_issued_by: issuedBy ?? null,
   });
   if (error) {
-    throw new Error(error.message || "Failed to checkout book.");
+    throw new Error(error.message || "Couldn't lend the book.");
   }
   return mapLoan(data as LoanRow);
 }
@@ -1288,7 +1288,7 @@ export async function renewLoan(loanId: string, extraDays = 7): Promise<Loan> {
     p_extra_days: extraDays,
   });
   if (error) {
-    throw new Error(error.message || "Failed to renew loan.");
+    throw new Error(error.message || "Couldn't extend the due date.");
   }
   return mapLoan(data as LoanRow);
 }
@@ -2137,7 +2137,7 @@ export async function listHolds(): Promise<Hold[]> {
   const { data, error } = await fetchAllRows(() =>
     db(supabase).from("holds").select("*").order("placed_at", { ascending: false }).order("id")
   );
-  throwIfError(error, "Failed to load holds.");
+  throwIfError(error, "Couldn't load reservations.");
   return ((data as HoldRow[] | null) ?? []).map(mapHold);
 }
 
@@ -2157,7 +2157,7 @@ export async function createHold(input: Omit<Hold, "id" | "placedAt">): Promise<
   };
 
   const { data, error } = await db(supabase).from("holds").insert(row).select("*").single();
-  throwIfError(error, "Failed to create hold.");
+  throwIfError(error, "Couldn't reserve the book.");
   return mapHold(data as HoldRow);
 }
 
@@ -2240,7 +2240,7 @@ export async function getRenewalContext(
     ),
     db(supabase).from("books").select("id, available_copies").in("id", ids),
   ]);
-  throwIfError(holdsRes.error, "Failed to load holds.");
+  throwIfError(holdsRes.error, "Couldn't load reservations.");
   throwIfError(booksRes.error, "Failed to load titles.");
   for (const h of holdsRes.data) context[h.book_id].waitingHolds += 1;
   for (const b of (booksRes.data ?? []) as { id: string; available_copies: number }[]) {
@@ -2258,7 +2258,7 @@ export async function getLoanOwner(
     .select("member_id, book_id, status, returned_at, renewals_count")
     .eq("id", loanId)
     .maybeSingle();
-  throwIfError(error, "Failed to load the loan.");
+  throwIfError(error, "Couldn't load the borrowed book.");
   if (!data) return null;
   const row = data as {
     member_id: string;
@@ -2279,7 +2279,7 @@ export async function listCirculationRules(): Promise<CirculationRule[]> {
   const { data, error } = await fetchAllRows(() =>
     db(supabase).from("circulation_rules").select("*").order("member_type", { ascending: true }).order("id")
   );
-  throwIfError(error, "Failed to load circulation rules.");
+  throwIfError(error, "Couldn't load the borrowing rules.");
   return ((data as CirculationRuleRow[] | null) ?? []).map(mapCirculationRule);
 }
 
@@ -2300,7 +2300,7 @@ export async function getLibraryData(): Promise<LibraryData> {
 
   throwIfError(booksRes.error, "Failed to load books.");
   throwIfError(membersRes.error, "Failed to load members.");
-  throwIfError(loansRes.error, "Failed to load loans.");
+  throwIfError(loansRes.error, "Couldn't load borrowed books.");
   throwIfError(notificationsRes.error, "Failed to load notifications.");
   // users table is optional for deployments that only store library data
   const users =
@@ -2500,7 +2500,6 @@ export async function getUserStatistics(): Promise<UserStatistics> {
     students: count((u) => u.role === "student"),
     faculty: count((u) => u.role === "faculty"),
     teachers: count((u) => u.role === "teacher"),
-    community: count((u) => u.role === "community"),
     librarians: count((u) => u.role === "librarian"),
     admins: count((u) => u.role === "admin"),
     totalMemberProfiles: membersRes.count ?? 0,
@@ -2541,8 +2540,7 @@ export async function getFilteredUserStatistics(filters: {
       students: count((u) => u.role === "student"),
       faculty: count((u) => u.role === "faculty"),
       teachers: count((u) => u.role === "teacher"),
-      community: count((u) => u.role === "community"),
-      librarians: count((u) => u.role === "librarian"),
+        librarians: count((u) => u.role === "librarian"),
       admins: count((u) => u.role === "admin"),
     };
   }
@@ -2679,7 +2677,7 @@ export async function upsertCirculationRule(
     .select("*")
     .eq("member_type", input.memberType)
     .maybeSingle();
-  throwIfError(fetchError, "Failed to check existing circulation rule.");
+  throwIfError(fetchError, "Couldn't check the borrowing rules.");
 
   const row = {
     member_type: input.memberType,
@@ -2697,7 +2695,7 @@ export async function upsertCirculationRule(
       .eq("member_type", input.memberType)
       .select("*")
       .single();
-    throwIfError(error, "Failed to update circulation rule.");
+    throwIfError(error, "Couldn't save the borrowing rule.");
     return mapCirculationRule(data as CirculationRuleRow);
   } else {
     const { data, error } = await db(supabase)
@@ -2705,7 +2703,7 @@ export async function upsertCirculationRule(
       .insert(row)
       .select("*")
       .single();
-    throwIfError(error, "Failed to create circulation rule.");
+    throwIfError(error, "Couldn't save the borrowing rule.");
     return mapCirculationRule(data as CirculationRuleRow);
   }
 }
@@ -2716,7 +2714,7 @@ export async function deleteCirculationRule(memberType: MemberType): Promise<boo
     .delete()
     .eq("member_type", memberType)
     .select("id");
-  throwIfError(error, "Failed to delete circulation rule.");
+  throwIfError(error, "Couldn't delete the borrowing rule.");
   return Boolean(data && data.length > 0);
 }
 

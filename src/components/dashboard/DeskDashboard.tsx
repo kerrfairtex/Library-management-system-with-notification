@@ -74,17 +74,17 @@ export function DeskDashboard({
       <KpiRow
         loading={kpiLoading}
         items={[
-          { label: "Checked out today", value: today.checkouts, hint: `${today.returns} returned today` },
+          { label: "Lent today", value: today.checkouts, hint: `${today.returns} returned today` },
           {
             label: "Overdue",
             value: overdue.length,
-            hint: overdue.length ? "Loans past due" : "Nothing past due",
+            hint: overdue.length ? "Books past their due date" : "Nothing past due",
             tone: overdue.length ? "danger" : undefined,
           },
           {
             label: "Awaiting pickup",
             value: queues.pickups.length,
-            hint: `${queues.waiting.length} holds waiting for a copy`,
+            hint: `${queues.waiting.length} reservations waiting for a copy`,
             tone: queues.pickups.length ? "ok" : undefined,
           },
           {
@@ -101,17 +101,17 @@ export function DeskDashboard({
           className="lg:col-span-2"
           title="Overdue"
           href="/loans"
-          linkLabel="All loans"
+          linkLabel="All borrowed books"
           loading={loans.loading}
           error={loans.error}
           onRetry={loans.reload}
-          empty={overdue.length === 0 ? { title: "Nothing overdue", body: "Every open loan is within its due date." } : null}
+          empty={overdue.length === 0 ? { title: "Nothing overdue", body: "Every borrowed book is still within its due date." } : null}
         >
-          <Table compact caption="Overdue loans" columns={["Book", "Patron", "Due", "Late"]}>
+          <Table compact caption="Overdue books" columns={["Book", "Borrower", "Due", "Late"]}>
             {overdue.slice(0, 8).map((l) => (
               <tr key={l.id}>
                 <td className="max-w-[16rem] truncate font-semibold" title={l.book?.title}>{l.book?.title ?? "Unknown book"}</td>
-                <td className="max-w-[12rem] truncate">{l.member?.name ?? "Unknown patron"}</td>
+                <td className="max-w-[12rem] truncate">{l.member?.name ?? "Unknown borrower"}</td>
                 <td className="whitespace-nowrap">{formatDate(l.dueAt)}</td>
                 <td>
                   <Badge tone="danger">
@@ -125,20 +125,20 @@ export function DeskDashboard({
             <p className={`mt-2 text-xs ${muted}`}>Showing the 8 most overdue of {overdue.length}.</p>
           )}
           {loans.data?.hasMore && (
-            <p className={`mt-1 text-xs ${muted}`}>Counts cover the latest 1,000 loans.</p>
+            <p className={`mt-1 text-xs ${muted}`}>Counts cover the latest 1,000 borrowed books.</p>
           )}
         </Panel>
 
         <Panel
-          title="Holds"
+          title="Reservations"
           href="/holds"
-          linkLabel="Holds queue"
+          linkLabel="Reservation list"
           loading={holds.loading}
           error={holds.error}
           onRetry={holds.reload}
           empty={
             queues.pickups.length + queues.waiting.length === 0
-              ? { title: "No open holds", body: "Nothing to shelve for pickup." }
+              ? { title: "No reservations", body: "Nothing to shelve for pickup." }
               : null
           }
         >
@@ -150,7 +150,7 @@ export function DeskDashboard({
                   <li key={h.id} className="rounded-xl border border-[var(--line)] px-3 py-2">
                     <p className="truncate font-semibold">{bookTitle.get(h.book_id) ?? "Unknown book"}</p>
                     <p className={`text-xs ${muted}`}>
-                      {memberName.get(h.member_id) ?? "Unknown patron"}
+                      {memberName.get(h.member_id) ?? "Unknown borrower"}
                       {h.expires_at ? ` · pick up by ${formatDate(h.expires_at)}` : ""}
                     </p>
                   </li>
@@ -166,7 +166,7 @@ export function DeskDashboard({
                   <li key={h.id} className="rounded-xl border border-[var(--line)] px-3 py-2">
                     <p className="truncate font-semibold">{bookTitle.get(h.book_id) ?? "Unknown book"}</p>
                     <p className={`text-xs ${muted}`}>
-                      {memberName.get(h.member_id) ?? "Unknown patron"} · since {formatDate(h.placed_at)}
+                      {memberName.get(h.member_id) ?? "Unknown borrower"} · since {formatDate(h.placed_at)}
                     </p>
                   </li>
                 ))}
@@ -185,7 +185,7 @@ export function DeskDashboard({
         <Panel
           title="Sign-ups to approve"
           href="/staff"
-          linkLabel={user.role === "admin" ? "User accounts" : "Patron accounts"}
+          linkLabel={user.role === "admin" ? "User accounts" : "Borrower accounts"}
           loading={accounts.loading}
           error={accounts.error}
           onRetry={accounts.reload}
@@ -242,9 +242,9 @@ export function DeskDashboard({
 
       <QuickActions
         actions={[
-          { href: "/circulation/checkout", label: "Check out", primary: true },
+          { href: "/circulation/checkout", label: "Lend a book", primary: true },
           { href: "/circulation/checkin", label: "Return" },
-          { href: "/members", label: "Find or add a patron" },
+          { href: "/members", label: "Find or add a borrower" },
           ...extraActions,
         ]}
       />

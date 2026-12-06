@@ -60,7 +60,7 @@ export default function DashboardPage() {
   }
 
   const { notifications, user } = data;
-  // Patron home (student, faculty, teacher, community); the API returns no
+  // Patron home (student, faculty, teacher); the API returns no
   // member registry or loan history to these roles.
   const isStudent = isPatron(user);
 

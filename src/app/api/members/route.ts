@@ -6,7 +6,7 @@ import type { MemberType } from "@/lib/types";
 import { InputError, validateAcademicInput } from "@/lib/academic";
 
 function parseMemberType(value: unknown): MemberType {
-  if (value === "staff" || value === "community" || value === "student" || value === "faculty" || value === "teacher") {
+  if (value === "staff" || value === "student" || value === "faculty" || value === "teacher") {
     return value;
   }
   throw new Error("Invalid member category.");

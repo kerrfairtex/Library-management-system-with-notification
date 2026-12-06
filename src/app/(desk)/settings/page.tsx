@@ -167,7 +167,7 @@ export default function SettingsPage() {
   async function deleteRule(memberType: MemberType) {
     const ok = await dialogs.confirm({
       title: `Delete the ${statusLabel(memberType).toLowerCase()} rule?`,
-      message: "Loans for this patron type fall back to the global policies below.",
+      message: "This account type will use the general rules below.",
       confirmLabel: "Delete rule",
       danger: true,
     });
@@ -188,10 +188,10 @@ export default function SettingsPage() {
     <div>
       <PageHeader
         title="System settings"
-        subtitle="Circulation policies, per-type loan rules and the 3D bookshelf link."
+        subtitle="Borrowing rules for each account type, and the 3D bookshelf link."
         action={
           <Button variant="primary" onClick={openCreateRule}>
-            Add circulation rule
+            Add borrowing rule
           </Button>
         }
       />
@@ -203,7 +203,7 @@ export default function SettingsPage() {
         </div>
         {SHELF_CONFIG.ok ? (
           <p className="mt-2 text-sm">
-            Patrons and staff see a &ldquo;3D bookshelf&rdquo; link in the menu that opens{" "}
+            Borrowers and staff see a &ldquo;3D bookshelf&rdquo; link in the menu that opens{" "}
             <a className="link break-all" href={SHELF_CONFIG.value} target="_blank" rel="noreferrer noopener">
               {SHELF_CONFIG.value}
             </a>.
@@ -225,13 +225,13 @@ export default function SettingsPage() {
 
         {/* Circulation Rules Section */}
         <section className="space-y-4 mb-8">
-          <h2 className="text-lg font-semibold">Circulation rules by patron type</h2>
+          <h2 className="text-lg font-semibold">Borrowing rules by account type</h2>
           <Table
-            caption="Circulation rules by patron type"
-            columns={["Patron type", "Loan days", "Renewal days", "Max renewals", "Max loans", "Fine/day (₱)", { label: "Actions", hideLabel: true }]}
+            caption="Borrowing rules by account type"
+            columns={["Account type", "Days to borrow", "Days per extension", "Max extensions", "Max books", "Fine/day (₱)", { label: "Actions", hideLabel: true }]}
             loading={loading}
             isEmpty={!rulesData?.circulationRules || rulesData.circulationRules.length === 0}
-            empty={{ title: "No rules yet", body: "Every patron type uses the global policies below. Add a rule to override them." }}
+            empty={{ title: "No rules yet", body: "Every account type uses the general rules below. Add a rule to override them." }}
           >
                 {rulesData?.circulationRules?.map((rule) => (
                   <tr key={rule.memberType}>
@@ -258,16 +258,16 @@ export default function SettingsPage() {
 
         {/* Global Settings Section */}
         <section className="space-y-4">
-          <h2 className="text-lg font-semibold">Global circulation policies</h2>
+          <h2 className="text-lg font-semibold">General borrowing rules</h2>
           <p className="text-sm text-gray-500">
-            Loan limits and fines per day are set per member type in the circulation rules above.
+            The most books and the fine per day are set for each account type in the rules above.
           </p>
 
           <form onSubmit={onSubmit} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="label" htmlFor="loan_period_days">
-                  Default Loan Period (days)
+                  Usual days to borrow
                 </label>
                 <input
                   id="loan_period_days"
@@ -290,7 +290,7 @@ export default function SettingsPage() {
 
               <div>
                 <label className="label" htmlFor="loan_period_options">
-                  Loan Period Options (JSON array)
+                  Choices for days to borrow (JSON list)
                 </label>
                 <textarea
                   id="loan_period_options"
@@ -300,13 +300,13 @@ export default function SettingsPage() {
                   onChange={handleOptionsChange}
                 />
                 <p className="text-sm text-gray-500 mt-1">
-                  Available loan period options shown to librarians. Format: [7, 14, 21, 30]
+                  Day choices librarians can pick when lending. Format: [7, 14, 21, 30]
                 </p>
               </div>
 
               <div>
                 <label className="label" htmlFor="max_loan_days">
-                  Maximum Loan Period (days)
+                  Most days a book can be borrowed
                 </label>
                 <input
                   id="max_loan_days"
@@ -323,7 +323,7 @@ export default function SettingsPage() {
                   }
                 />
                 <p className="text-sm text-gray-500 mt-1">
-                  Maximum allowed loan period (also limits renewals).
+                  The longest a book can be borrowed, extensions included.
                 </p>
               </div>
 
@@ -398,7 +398,7 @@ export default function SettingsPage() {
 
               <div>
                 <label className="label" htmlFor="max_renewal_days">
-                  Max Renewal Days
+                  Most days per extension
                 </label>
                 <input
                   id="max_renewal_days"
@@ -415,7 +415,7 @@ export default function SettingsPage() {
                   }
                 />
                 <p className="text-sm text-gray-500 mt-1">
-                  Maximum additional days allowed per renewal.
+                  The most extra days one extension can add.
                 </p>
               </div>
             </div>
@@ -434,7 +434,7 @@ export default function SettingsPage() {
       {/* Rule Modal */}
       <Modal
         open={ruleModalOpen}
-        title={editingRule ? "Edit Circulation Rule" : "Add Circulation Rule"}
+        title={editingRule ? "Edit borrowing rule" : "Add borrowing rule"}
         onClose={() => setRuleModalOpen(false)}
       >
         <form onSubmit={saveRule} className="space-y-3">
@@ -454,13 +454,12 @@ export default function SettingsPage() {
               <option value="faculty">Faculty</option>
               <option value="teacher">Teacher</option>
               <option value="staff">Staff</option>
-              <option value="community">Community</option>
-            </select>
+                          </select>
             {editingRule && <p className="text-xs text-gray-500 mt-1">Member type cannot be changed for existing rules.</p>}
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="label" htmlFor="loanDays">Loan Days *</label>
+              <label className="label" htmlFor="loanDays">Days to borrow *</label>
               <input
                 id="loanDays"
                 type="number"
@@ -473,7 +472,7 @@ export default function SettingsPage() {
               />
             </div>
             <div>
-              <label className="label" htmlFor="renewalDays">Renewal Days *</label>
+              <label className="label" htmlFor="renewalDays">Days per extension *</label>
               <input
                 id="renewalDays"
                 type="number"
@@ -486,7 +485,7 @@ export default function SettingsPage() {
               />
             </div>
             <div>
-              <label className="label" htmlFor="maxRenewals">Max Renewals *</label>
+              <label className="label" htmlFor="maxRenewals">Max extensions *</label>
               <input
                 id="maxRenewals"
                 type="number"
@@ -499,7 +498,7 @@ export default function SettingsPage() {
               />
             </div>
             <div>
-              <label className="label" htmlFor="maxLoans">Max Loans *</label>
+              <label className="label" htmlFor="maxLoans">Max books *</label>
               <input
                 id="maxLoans"
                 type="number"

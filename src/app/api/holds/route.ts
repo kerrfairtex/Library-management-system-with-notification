@@ -19,7 +19,7 @@ import { db, supabase } from "@/lib/supabase";
  * to the next member in line after a return, cancel or expiry (see
  * src/lib/store.ts trapHolds). "fulfill" stays as a manual override.
  *
- * Patron = student, faculty, teacher or community (isPatron). Anyone who is
+ * Patron = student, faculty or teacher (isPatron). Anyone who is
  * neither a patron nor holds loans.manage is refused.
  */
 
@@ -46,7 +46,7 @@ export async function GET(request: NextRequest) {
     if (error) throw new Error(error.message);
     return NextResponse.json({ holds: data ?? [] });
   } catch (error) {
-    return serverError("GET /api/holds", error, { error: error instanceof Error ? error.message : "Failed to load holds." }, 500);
+    return serverError("GET /api/holds", error, { error: error instanceof Error ? error.message : "Couldn't load reservations." }, 500);
   }
 }
 
@@ -137,7 +137,7 @@ export async function POST(request: NextRequest) {
     if (error) {
       if ((error as { code?: string }).code === "23505") {
         return NextResponse.json(
-          { error: "You already have an open hold on this title." },
+          { error: "You have already reserved this book." },
           { status: 409 }
         );
       }
@@ -148,7 +148,7 @@ export async function POST(request: NextRequest) {
     await trapHoldsQuietly(bookId);
     return NextResponse.json({ hold: data }, { status: 201 });
   } catch (error) {
-    return serverError("POST /api/holds", error, { error: error instanceof Error ? error.message : "Failed to place hold." }, 500);
+    return serverError("POST /api/holds", error, { error: error instanceof Error ? error.message : "Couldn't reserve the book." }, 500);
   }
 }
 
@@ -169,7 +169,7 @@ export async function PATCH(request: NextRequest) {
     if (isPatron(user)) {
       if (!["cancel", "pause", "resume"].includes(action)) {
         return NextResponse.json(
-          { error: "You can cancel, pause or resume your own holds." },
+          { error: "You can only cancel, pause or resume your own reservations." },
           { status: 403 }
         );
       }
@@ -182,7 +182,7 @@ export async function PATCH(request: NextRequest) {
           const changed = await setHoldPaused(id, memberId, action === "pause");
           if (!changed) {
             return NextResponse.json(
-              { error: "Only a hold that is still waiting in line can be paused or resumed." },
+              { error: "Only a reservation that is still waiting in line can be paused or resumed." },
               { status: 409 }
             );
           }
@@ -211,7 +211,7 @@ export async function PATCH(request: NextRequest) {
     // ── Staff (loans.manage): cancel or fulfill. ──
     const { user: staff, response: staffResponse } = await requireCapability(
       "loans.manage",
-      "Only librarians and admins can manage the holds queue."
+      "Only librarians and admins can manage the reservation list."
     );
     if (!staff) return staffResponse;
 
@@ -256,7 +256,7 @@ export async function PATCH(request: NextRequest) {
     const memberName = (member as { name?: string } | null)?.name ?? "";
     await db(supabase).from("notifications").insert({
       type: "hold_ready",
-      title: "Hold ready for pickup",
+      title: "Your reserved book is ready",
       message:
         `${memberName ? memberName + ": " : ""}"${title}" is ready at the ` +
         `library desk. Please pick it up within ${pickup_window_days} day${pickup_window_days === 1 ? "" : "s"} (by ` +
@@ -269,6 +269,6 @@ export async function PATCH(request: NextRequest) {
 
     return NextResponse.json(hold);
   } catch (error) {
-    return serverError("PATCH /api/holds", error, { error: error instanceof Error ? error.message : "Failed to update hold." }, 500);
+    return serverError("PATCH /api/holds", error, { error: error instanceof Error ? error.message : "Couldn't update the reservation." }, 500);
   }
 }

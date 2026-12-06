@@ -43,8 +43,8 @@ export default function AboutPage() {
           <strong>TRAC Library</strong> is the web-based Library Management
           System of the <strong>Tawi-Tawi Regional Agricultural College</strong> in
           Bongao, Tawi-Tawi, Philippines. It digitizes the library&apos;s day-to-day
-          work — cataloging, circulation, reservations, fines, and patron
-          notifications — and gives students a modern way to discover and borrow
+          work: listing books, lending and returning them, reservations, fines,
+          and reminders. It also gives students a modern way to discover and borrow
           books, including an interactive 3D bookshelf they can browse from any
           device.
         </p>
@@ -58,12 +58,12 @@ export default function AboutPage() {
 
       <Section title="Features">
         <ul>
-          <li><strong>Catalog</strong> — search titles by keyword, ISBN, author, or category; see live availability per copy.</li>
-          <li><strong>Circulation</strong> — librarian check-out and check-in desk with barcode-style scanning flow, renewals, and due-date tracking.</li>
-          <li><strong>Reservations (holds)</strong> — reserve a title; when a copy returns it moves through the holds queue.</li>
-          <li><strong>Fines</strong> — overdue charges accrue per circulation rules; balances are tracked per member.</li>
-          <li><strong>Notifications</strong> — due-soon, overdue, checked-out, returned, renewed, and low-stock alerts inside the app.</li>
-          <li><strong>Reports</strong> — top circulated titles, top borrowers, catalogue statistics, and overdue summaries.</li>
+          <li><strong>Find books</strong>: search by title, author, ISBN or subject, and see how many copies are on the shelf.</li>
+          <li><strong>Borrow and return</strong>: librarians lend and take back books at the desk by scanning them, extend due dates, and track what is due.</li>
+          <li><strong>Reservations</strong>: if every copy is borrowed, reserve the book and get in line for the next copy.</li>
+          <li><strong>Fines</strong>: books returned late add a fine for each day late. Each borrower can see what they owe.</li>
+          <li><strong>Notifications</strong>: reminders when a book is almost due or late, and notices when a book is lent, returned or extended.</li>
+          <li><strong>Reports</strong>: the most borrowed books, the most active borrowers, and late books.</li>
           <li><strong>3D Bookshelf</strong> — drag to browse the collection, pull a book forward for details, and borrow directly.</li>
           <li><strong>Member accounts</strong> — students sign in with Google or school credentials; librarians manage the collection.</li>
         </ul>
@@ -71,23 +71,23 @@ export default function AboutPage() {
 
       <Section title="Who can use it">
         <p>
-          <strong>Students and members</strong> can search the catalog, browse
-          the 3D bookshelf, view their loans and notifications, and request
-          books at the library desk.
+          Only TRAC <strong>students, faculty and teachers</strong> can borrow
+          books. People from outside the school can&apos;t have an account. Borrowers
+          can search for books, browse the 3D bookshelf, see the books they
+          have and their notifications, and ask to borrow books.
         </p>
         <p>
           <strong>Librarians and administrators</strong> manage the collection,
-          circulate items, resolve holds, assess fines, and run reports.
+          lend and take back books, handle reservations, record fines, and run reports.
           Accounts are provisioned by the library administrator.
         </p>
       </Section>
 
-      <Section title="Circulation rules at a glance">
+      <Section title="Borrowing rules at a glance">
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-          <dt><strong>Student loan period</strong></dt><dd>14 days, up to 2 renewals, max 3 books out</dd>
-          <dt><strong>Staff loan period</strong></dt><dd>30 days, up to 3 renewals, max 10 books out</dd>
-          <dt><strong>Community members</strong></dt><dd>14 days, 1 renewal, max 2 books out</dd>
-          <dt><strong>Overdue fine</strong></dt><dd>₱1.00 per day for students and community members</dd>
+          <dt><strong>Students</strong></dt><dd>Keep a book 14 days, extend up to 2 times, have up to 3 books at once</dd>
+          <dt><strong>School staff</strong></dt><dd>Keep a book 30 days, extend up to 3 times, have up to 10 books at once</dd>
+          <dt><strong>Late fine</strong></dt><dd>₱1.00 for each day late, for students</dd>
         </dl>
       </Section>
 
@@ -106,7 +106,7 @@ export default function AboutPage() {
           <li>Adzlina A. Sahidjuan</li>
         </ul>
         <p className="mt-3">
-          Ready to explore? <Link href="/books">Search the catalog</Link>.
+          Ready to explore? <Link href="/books">Search for books</Link>.
         </p>
       </Section>
 
@@ -120,7 +120,7 @@ export default function AboutPage() {
       <Section level={3} id="privacy-collect" title="1. Information we collect">
         <ul>
           <li><strong>Account information</strong> — your name, email address, role (student/librarian/admin), and, if you sign in with Google, your Google account identifier and display name.</li>
-          <li><strong>Library activity</strong> — which books you borrow, return, renew, or reserve; associated dates; and any fines accrued. This is the core record of the library itself.</li>
+          <li><strong>Library activity</strong> — which books you borrow, return, extend or reserve; associated dates; and any fines accrued. This is the core record of the library itself.</li>
           <li><strong>Contact preferences</strong> — phone/email if you provide them for notifications.</li>
           <li><strong>Technical data</strong> — standard server logs (IP address, user agent, timestamps) used for security rate-limiting and abuse prevention.</li>
         </ul>
@@ -129,8 +129,8 @@ export default function AboutPage() {
 
       <Section level={3} title="2. How we use your information">
         <ul>
-          <li>To operate the library: track loans, enforce circulation limits, compute due dates and fines.</li>
-          <li>To notify you about due dates, overdues, holds becoming available, and account status changes.</li>
+          <li>To run the library: keep track of borrowed books, apply the borrowing limits, and work out due dates and fines.</li>
+          <li>To notify you about due dates, late books, reserved books that are ready, and account status changes.</li>
           <li>To authenticate you and keep the system secure (session cookies, rate limiting).</li>
           <li>To produce anonymized or aggregate statistics (e.g., most-borrowed titles) that help the library improve its collection. These reports never expose individual reading histories outside authorized library staff.</li>
         </ul>
@@ -180,7 +180,7 @@ export default function AboutPage() {
           Passwords are stored as salted scrypt hashes and are never readable by
           staff. All traffic runs over HTTPS. Database access uses scoped keys;
           the public bookshelf feed exposes only anonymous copy counts — never
-          patron identities or borrowing history.
+          who borrowed what.
         </p>
       </Section>
 

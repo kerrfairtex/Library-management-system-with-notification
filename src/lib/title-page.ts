@@ -63,7 +63,7 @@ export function availabilitySummary(input: {
     };
   }
 
-  const holdsText = holds > 0 ? `${plural(holds, "hold")} on ${plural(total, "copy", "copies")}` : "";
+  const holdsText = holds > 0 ? `${plural(holds, "reservation")} on ${plural(total, "copy", "copies")}` : "";
 
   if (available > 0) {
     return {
@@ -78,7 +78,7 @@ export function availabilitySummary(input: {
 
   return {
     headline: "All copies in use",
-    detail: holdsText || `${plural(total, "copy", "copies")}, all on loan. Place a hold to join the queue.`,
+    detail: holdsText || `${plural(total, "copy", "copies")}, all borrowed right now. Reserve it to get in line.`,
     tone: "warn",
     action: "hold",
   };

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { canAccess } from "./permissions.ts";
 import { describeAccountManagementProblem, describeRoleAssignmentProblem, isUserRole } from "./staff-rules.ts";
 
-const ALL_ROLES = ["student", "faculty", "teacher", "community", "librarian", "admin"] as const;
+const ALL_ROLES = ["student", "faculty", "teacher", "librarian", "admin"] as const;
 
 test("students cannot access administrative functions", () => {
   const forbidden = ["members.write", "staff.manage", "books.write", "loans.manage"] as const;
@@ -25,13 +25,11 @@ test("teachers cannot acquire administrator privileges", () => {
   }
 });
 
-test("community accounts receive only patron functionality", () => {
-  for (const capability of ["dashboard.read", "books.read", "notifications.read", "holds.place", "loans.request"] as const) {
-    assert.equal(canAccess("community", capability), true, `community should have ${capability}`);
+test("community accounts are gone; a leftover one gets no access at all", () => {
+  for (const capability of ["dashboard.read", "books.read", "notifications.read", "holds.place", "loans.request", "books.write", "members.read", "members.write", "loans.manage", "staff.manage"] as const) {
+    assert.equal(canAccess("community" as never, capability), false, `community must not have ${capability}`);
   }
-  for (const capability of ["books.write", "members.read", "members.write", "loans.manage", "staff.manage"] as const) {
-    assert.equal(canAccess("community", capability), false, `community must not have ${capability}`);
-  }
+  assert.equal(isUserRole("community"), false);
 });
 
 test("librarians run the desk and register patrons but not staff management", () => {
@@ -42,7 +40,7 @@ test("librarians run the desk and register patrons but not staff management", ()
   assert.equal(canAccess("librarian", "staff.manage"), false);
 });
 
-const PATRONS = ["student", "faculty", "teacher", "community"] as const;
+const PATRONS = ["student", "faculty", "teacher"] as const;
 
 test("librarian may create and edit every patron account type", () => {
   for (const role of PATRONS) {
@@ -120,7 +118,7 @@ test("privileged role assignment guard rejects every non-admin actor", () => {
 });
 
 test("guard does not block non-privileged role assignment by non-admin", () => {
-  for (const next of ["student", "faculty", "teacher", "community"] as const) {
+  for (const next of ["student", "faculty", "teacher"] as const) {
     assert.equal(describeRoleAssignmentProblem({ actorRole: "librarian", nextRole: next }), null);
   }
 });

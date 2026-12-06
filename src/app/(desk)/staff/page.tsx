@@ -28,16 +28,15 @@ const emptyForm = {
   section: "",
 };
 
-const academicRoles: UserRole[] = ["student", "faculty", "teacher", "community"];
+const academicRoles: UserRole[] = ["student", "faculty", "teacher"];
 const allRoles: UserRole[] = [...academicRoles, "librarian", "admin"];
 
 const roleBlurbs: Record<UserRole, string> = {
   admin: "Full control, including staff accounts, roles and settings.",
-  librarian: "Runs the desk and registers patrons. Cannot manage staff accounts.",
+  librarian: "Runs the library desk and adds borrowers. Cannot manage staff accounts.",
   student: "Borrows books. Needs a Student ID, department, course, year and section.",
   faculty: "Borrows books. Needs an Employee/Faculty ID.",
   teacher: "Borrows books. Needs an Employee/Faculty ID.",
-  community: "Borrows books. ID presented is optional.",
 };
 
 function roleBlurb(role: UserRole): string {
@@ -171,7 +170,7 @@ export default function StaffPage() {
             yearLevel: form.yearLevel, section: form.section,
           });
         } else if (academicRoles.includes(form.role)) {
-          // Faculty/teacher need an Employee/Faculty ID; community's is optional.
+          // Faculty/teacher need an Employee/Faculty ID.
           if (form.studentId.trim()) body.studentId = form.studentId;
           if ((form.role === "faculty" || form.role === "teacher") && form.departmentId) {
             body.departmentId = form.departmentId;
@@ -253,11 +252,11 @@ export default function StaffPage() {
   return (
     <div>
       <PageHeader
-      title={isAdmin ? "User accounts" : "Patron accounts"}
+      title={isAdmin ? "User accounts" : "Borrower accounts"}
       subtitle={
         isAdmin
           ? "Create accounts, assign roles, and control sign-in access."
-          : "Create and edit patron accounts: students, faculty, teachers and community members."
+          : "Create and edit borrower accounts for students, faculty and teachers."
       }
         action={
           <Button variant="primary" onClick={openCreate}>
@@ -311,13 +310,13 @@ export default function StaffPage() {
         )}
 
         <Table
-          caption={isAdmin ? "User accounts" : "Patron accounts"}
+          caption={isAdmin ? "User accounts" : "Borrower accounts"}
           columns={["Name", "Email", "Role", { label: "Actions", hideLabel: true }]}
           loading={loading}
           error={error}
           onRetry={reload}
           isEmpty={staff.length === 0}
-          empty={{ title: "No accounts yet", body: "Add a student, faculty member, teacher or community member to get started." }}
+          empty={{ title: "No accounts yet", body: "Add a student, faculty member or teacher to get started." }}
         >
                 {staff.map((person) => {
                   const isSelf = person.id === me?.user?.id;
@@ -546,10 +545,6 @@ export default function StaffPage() {
               <AcademicFields mode="department" master={master} value={form}
                 onChange={(patch) => setForm((f) => ({ ...f, ...patch }))} />
             </div>
-          )}
-          {form.role === "community" && !editing && (
-            <StudentIdField memberType="community" value={form.studentId}
-              onChange={(studentId) => setForm((f) => ({ ...f, studentId }))} />
           )}
 
           <div className="flex justify-end gap-2 pt-2">

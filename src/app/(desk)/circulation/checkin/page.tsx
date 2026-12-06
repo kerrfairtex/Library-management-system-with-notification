@@ -54,7 +54,7 @@ export default function CheckinPage() {
       );
       if (!book) throw new Error(`No item matches "${q}".`);
       const loan = loans.find((l) => l.bookId === book.id && l.status !== "returned");
-      if (!loan) throw new Error(`"${book.title}" is not currently checked out.`);
+      if (!loan) throw new Error(`"${book.title}" is not borrowed right now.`);
 
       const res = await fetch(`/api/loans/${loan.id}`, {
         method: "PATCH",
@@ -62,7 +62,7 @@ export default function CheckinPage() {
         body: JSON.stringify({ action: "return" }),
       });
       const body = await res.json();
-      if (!res.ok) throw new Error(body.error ?? "Check-in failed.");
+      if (!res.ok) throw new Error(body.error ?? "Couldn't return the book.");
 
       const member = members.find((m) => m.id === loan.memberId);
       setResults((prev) => [
@@ -75,11 +75,11 @@ export default function CheckinPage() {
         },
         ...prev,
       ]);
-      setMessage({ tone: "ok", text: `Checked in "${book.title}" from ${member?.name ?? "the patron"}.` });
+      setMessage({ tone: "ok", text: `Returned "${book.title}" from ${member?.name ?? "the borrower"}.` });
       setBarcode("");
       reload();
     } catch (error) {
-      setMessage({ tone: "danger", text: error instanceof Error ? error.message : "Check-in failed." });
+      setMessage({ tone: "danger", text: error instanceof Error ? error.message : "Couldn't return the book." });
     } finally {
       setBusy(false);
     }
@@ -88,7 +88,7 @@ export default function CheckinPage() {
   if (!canManage) {
     return (
       <div>
-        <PageHeader title="Check in" />
+        <PageHeader title="Return a book" />
         <Card>
           <EmptyState title="Librarians and admins only" body="This page is only available to library staff." />
         </Card>
@@ -99,9 +99,9 @@ export default function CheckinPage() {
   return (
     <div>
       <PageHeader
-        title="Check in"
+        title="Return a book"
         subtitle="Scan or type each returned book."
-        action={<ButtonLink href="/circulation/checkout">Switch to check out</ButtonLink>}
+        action={<ButtonLink href="/circulation/checkout">Switch to Lend a book</ButtonLink>}
       />
 
       <Card className="mb-4">
@@ -121,19 +121,19 @@ export default function CheckinPage() {
             />
           </FormField>
           <Button type="submit" variant="primary" busy={busy} busyLabel="Checking in…">
-            Check in
+            Return
           </Button>
         </form>
       </Card>
 
       {message && <Notice tone={message.tone}>{message.text}</Notice>}
 
-      <Card title="Checked in this visit">
+      <Card title="Returned just now">
         <Table
-          caption="Checked in this visit"
+          caption="Returned just now"
           columns={["Title", "Author", "Barcode", "Status", "Returned"]}
           isEmpty={results.length === 0}
-          empty={{ title: "Nothing checked in yet", body: "Returned books appear here as you scan them." }}
+          empty={{ title: "Nothing returned yet", body: "Returned books appear here as you scan them." }}
         >
           {results.map((r, i) => (
             <tr key={i}>

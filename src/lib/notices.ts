@@ -16,22 +16,22 @@ export function noticeLink(type: string, audience: NoticeAudience | null | undef
   switch (type) {
     case "due_soon":
       return member
-        ? { href: "/my-loans#checkouts", label: "Renew or view your loans" }
-        : { href: "/circulation/checkin", label: "Open check-in" };
+        ? { href: "/my-loans#checkouts", label: "See or extend your borrowed books" }
+        : { href: "/circulation/checkin", label: "Go to Return a book" };
     case "overdue":
       return member
-        ? { href: "/my-loans#checkouts", label: "View your loans" }
-        : { href: "/circulation/checkin", label: "Open check-in" };
+        ? { href: "/my-loans#checkouts", label: "See your borrowed books" }
+        : { href: "/circulation/checkin", label: "Go to Return a book" };
     case "renewed":
     case "checked_out":
     case "returned":
-      return member ? { href: "/my-loans#checkouts", label: "View your loans" } : null;
+      return member ? { href: "/my-loans#checkouts", label: "See your borrowed books" } : null;
     case "hold_ready":
     case "hold_expiring":
     case "hold_expired":
       return member
-        ? { href: "/my-loans#holds", label: "View your holds" }
-        : { href: "/holds", label: "Open the holds queue" };
+        ? { href: "/my-loans#holds", label: "See your reservations" }
+        : { href: "/holds", label: "Open the reservation list" };
     case "borrow_request_submitted":
       return member ? { href: "/my-loans#requests", label: "View your requests" } : { href: "/holds", label: "Review requests" };
     case "borrow_request_approved":

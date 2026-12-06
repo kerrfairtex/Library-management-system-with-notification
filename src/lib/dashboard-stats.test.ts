@@ -81,7 +81,7 @@ test("recentActivity merges borrows, returns and holds newest first", () => {
     [{ id: "h", status: "pending", placed_at: at(12), books: { title: "Held" } }],
     5
   );
-  assert.deepEqual(items.map((i) => i.verb), ["Returned", "Placed a hold on", "Borrowed"]);
+  assert.deepEqual(items.map((i) => i.verb), ["Returned", "Reserved", "Borrowed"]);
   assert.equal(recentActivity([loan("x", {}), loan("y", {})], [], 1).length, 1);
 });
 
@@ -160,17 +160,17 @@ test("pendingSignups keeps only accounts awaiting approval", () => {
 });
 
 // ── Admin ───────────────────────────────────────────────────────────────────
-test("roleCounts lists all six roles with whole-percent shares", () => {
+test("roleCounts lists all five roles with whole-percent shares", () => {
   const rows = roleCounts({
     totalAccounts: 10, activeAccounts: 9, pendingAccounts: 1,
-    students: 6, faculty: 1, teachers: 1, community: 0, librarians: 1, admins: 1,
+    students: 6, faculty: 1, teachers: 1, librarians: 1, admins: 1,
     totalMemberProfiles: 8, incompleteStudentProfiles: 2,
   });
-  assert.deepEqual(rows.map((r) => r.role), ["student", "faculty", "teacher", "community", "librarian", "admin"]);
-  assert.deepEqual(rows.map((r) => r.share), [60, 10, 10, 0, 10, 10]);
+  assert.deepEqual(rows.map((r) => r.role), ["student", "faculty", "teacher", "librarian", "admin"]);
+  assert.deepEqual(rows.map((r) => r.share), [60, 10, 10, 10, 10]);
   assert.equal(roleCounts({
     totalAccounts: 0, activeAccounts: 0, pendingAccounts: 0, students: 0, faculty: 0, teachers: 0,
-    community: 0, librarians: 0, admins: 0, totalMemberProfiles: 0, incompleteStudentProfiles: 0,
+    librarians: 0, admins: 0, totalMemberProfiles: 0, incompleteStudentProfiles: 0,
   })[0].share, 0);
 });
 

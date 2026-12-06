@@ -11,7 +11,7 @@ import type { MemberType, UserRole } from "./types";
 const ACADEMIC_FIELDS = [
   "student_id", "department_id", "course_id", "year_level", "section",
 ] as const;
-const PATRON_ROLES: readonly UserRole[] = ["student", "faculty", "teacher", "community"];
+const PATRON_ROLES: readonly UserRole[] = ["student", "faculty", "teacher"];
 
 /** The member category an account role maps to (librarian/admin -> staff). */
 export function memberTypeForRole(role: UserRole): MemberType {

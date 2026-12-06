@@ -125,12 +125,12 @@ export default function MyLoansPage() {
   async function holdAction(hold: MyHold, action: "pause" | "resume" | "cancel") {
     if (action === "cancel") {
       const ok = await dialogs.confirm({
-        title: "Cancel this hold?",
+        title: "Cancel this reservation?",
         message:
           hold.status === "ready"
             ? "The copy set aside for you goes to the next member in line."
-            : "You lose your place in line. To keep it, pause the hold instead.",
-        confirmLabel: "Cancel hold",
+            : "You lose your place in line. To keep it, pause the reservation instead.",
+        confirmLabel: "Cancel reservation",
         danger: true,
       });
       if (!ok) return;
@@ -146,11 +146,11 @@ export default function MyLoansPage() {
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        throw new Error(body.error ?? "The hold wasn’t changed. Try again.");
+        throw new Error(body.error ?? "The reservation wasn’t changed. Try again.");
       }
       await reload();
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "The hold wasn’t changed. Try again.");
+      setActionError(err instanceof Error ? err.message : "The reservation wasn’t changed. Try again.");
     } finally {
       setHoldBusy(null);
     }
@@ -166,16 +166,16 @@ export default function MyLoansPage() {
         headers: { "Content-Type": "application/json", ...csrfHeaders() },
       });
       const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body.error ?? "The loan wasn’t renewed. Try again.");
+      if (!res.ok) throw new Error(body.error ?? "The due date wasn’t extended. Try again.");
       const title = loan.books?.title ?? "Your book";
       const left = typeof body.renewalsLeft === "number" ? body.renewalsLeft : null;
       setRenewed(
-        `Renewed “${title}”. It’s now due ${formatDate(body.loan?.dueAt)}.` +
-          (left === null ? "" : left === 0 ? " That was your last renewal for this loan." : ` ${left} renewal${left === 1 ? "" : "s"} left.`)
+        `Extended “${title}”. It’s now due ${formatDate(body.loan?.dueAt)}.` +
+          (left === null ? "" : left === 0 ? " You can’t extend this book again." : ` You can extend it ${left} more time${left === 1 ? "" : "s"}.`)
       );
       await reload();
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "The loan wasn’t renewed. Try again.");
+      setActionError(err instanceof Error ? err.message : "The due date wasn’t extended. Try again.");
     } finally {
       setRenewing(null);
     }
@@ -184,9 +184,9 @@ export default function MyLoansPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="My loans"
-        subtitle="Books you have, holds, borrow requests and fines."
-        action={<ButtonLink href="/books">Search catalog</ButtonLink>}
+        title="My borrowed books"
+        subtitle="Books you have, reservations, borrow requests and fines."
+        action={<ButtonLink href="/books">Find books</ButtonLink>}
       />
 
       <KpiRow
@@ -194,7 +194,7 @@ export default function MyLoansPage() {
         loading={loading}
         items={[
           { label: "Books out", value: open.length },
-          { label: "Holds waiting", value: holds.length },
+          { label: "Reservations waiting", value: holds.length },
           { label: "Fines owed", value: peso(totalOwed), tone: totalOwed > 0 ? "danger" : undefined },
           { label: "Borrow requests", value: borrowRequests.length },
         ]}
@@ -204,16 +204,16 @@ export default function MyLoansPage() {
       {renewed && <Notice>{renewed}</Notice>}
       {dialogs.element}
 
-      <Card title="Checkouts" anchorId="checkouts">
+      <Card title="Books I have" anchorId="checkouts">
         <Table
-          caption="Checkouts"
-          columns={["Title", "Borrowed", "Due", "Status", "Renew"]}
+          caption="Books I have"
+          columns={["Title", "Borrowed", "Due", "Status", "Extend"]}
           {...state}
           isEmpty={loans.length === 0}
           empty={{
-            title: "No checkouts yet",
+            title: "No borrowed books yet",
             body: "Books you borrow show here with their due dates.",
-            action: <ButtonLink href="/books" variant="primary">Browse the catalog</ButtonLink>,
+            action: <ButtonLink href="/books" variant="primary">Browse books</ButtonLink>,
           }}
         >
           {loans.map((l) => {
@@ -235,18 +235,18 @@ export default function MyLoansPage() {
                       {l.renewal.canRenew ? (
                         <Button
                           busy={renewing === l.id}
-                          busyLabel="Renewing…"
+                          busyLabel="Extending…"
                           onClick={() => renew(l)}
-                          aria-label={`Renew ${l.books?.title ?? "this book"} for ${l.renewal.extraDays} days`}
+                          aria-label={`Extend ${l.books?.title ?? "this book"} by ${l.renewal.extraDays} days`}
                         >
-                          Renew
+                          Extend
                         </Button>
                       ) : (
                         <p className="text-muted text-sm">{l.renewal.reason}</p>
                       )}
                       {l.renewal.maxRenewals > 0 && (
                         <p className="text-muted mt-1 text-xs">
-                          {l.renewal.renewalsLeft} of {l.renewal.maxRenewals} renewals left
+                          {l.renewal.renewalsLeft} of {l.renewal.maxRenewals} extensions left
                         </p>
                       )}
                     </div>
@@ -258,13 +258,13 @@ export default function MyLoansPage() {
         </Table>
       </Card>
 
-      <Card title="Holds" anchorId="holds">
+      <Card title="Reservations" anchorId="holds">
         <Table
-          caption="Holds"
+          caption="Reservations"
           columns={["Title", "Placed on", "Status", { label: "Actions", hideLabel: true }]}
           {...state}
           isEmpty={holds.length === 0}
-          empty={{ title: "No open holds", body: "Place a hold on a book that’s out and we’ll tell you when it’s ready." }}
+          empty={{ title: "No reservations", body: "If someone else has the book, reserve it. We’ll tell you when it’s ready." }}
         >
           {holds.map((h) => {
             const view = holdView(h, h.position ?? undefined, formatDate);
@@ -283,7 +283,7 @@ export default function MyLoansPage() {
                         busy={holdBusy === `${h.id}:pause`}
                         busyLabel="Pausing…"
                         onClick={() => holdAction(h, "pause")}
-                        aria-label={`Pause hold on ${title}`}
+                        aria-label={`Pause reservation for ${title}`}
                       >
                         Pause
                       </Button>
@@ -293,7 +293,7 @@ export default function MyLoansPage() {
                         busy={holdBusy === `${h.id}:resume`}
                         busyLabel="Resuming…"
                         onClick={() => holdAction(h, "resume")}
-                        aria-label={`Resume hold on ${title}`}
+                        aria-label={`Resume reservation for ${title}`}
                       >
                         Resume
                       </Button>
@@ -304,7 +304,7 @@ export default function MyLoansPage() {
                         busy={holdBusy === `${h.id}:cancel`}
                         busyLabel="Cancelling…"
                         onClick={() => holdAction(h, "cancel")}
-                        aria-label={`Cancel hold on ${title}`}
+                        aria-label={`Cancel reservation for ${title}`}
                       >
                         Cancel
                       </Button>

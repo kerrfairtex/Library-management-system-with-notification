@@ -26,8 +26,8 @@ begin
     drop constraint if exists users_role_check;
   alter table public.users
     add constraint users_role_check
-    -- All six account roles (kept in sync with migration 20261117).
-    check (role in ('student', 'faculty', 'teacher', 'community', 'librarian', 'admin'));
+    -- The five account roles (community was removed in migration 20261206).
+    check (role in ('student', 'faculty', 'teacher', 'librarian', 'admin'));
 exception
   when others then
     raise notice 'Could not apply users_role_check: %', sqlerrm;
@@ -135,7 +135,7 @@ create table if not exists public.members (
   name text not null,
   email text not null,
   phone text,
-  member_type text not null default 'student' check (member_type in ('student', 'faculty', 'teacher', 'community', 'staff')),
+  member_type text not null default 'student' check (member_type in ('student', 'faculty', 'teacher', 'staff')),
   student_id text,
   grade text,
   joined_at timestamptz not null default now(),
@@ -171,7 +171,7 @@ begin
     drop constraint if exists members_member_type_check;
   alter table public.members
     add constraint members_member_type_check
-    check (member_type in ('student', 'faculty', 'teacher', 'community', 'staff'));
+    check (member_type in ('student', 'faculty', 'teacher', 'staff'));
 exception
   when others then
     raise notice 'Could not apply members_member_type_check: %', sqlerrm;

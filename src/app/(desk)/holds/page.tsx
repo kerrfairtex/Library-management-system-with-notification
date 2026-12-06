@@ -59,7 +59,7 @@ export default function HoldsPage() {
   const requests = requestsApi.data?.requests ?? [];
   const books = booksData?.books ?? [];
   const members = Array.isArray(membersData) ? membersData : [];
-  const memberName = (id: string) => members.find((m) => m.id === id)?.name ?? "Unknown patron";
+  const memberName = (id: string) => members.find((m) => m.id === id)?.name ?? "Unknown borrower";
   const bookTitle = (id: string) => books.find((b) => b.id === id)?.title ?? "Unknown title";
   // /api/holds also returns open borrow requests; they're listed once, from
   // /api/borrow-requests, so drop them here to avoid duplicate rows.
@@ -98,7 +98,7 @@ export default function HoldsPage() {
   async function reject(id: string) {
     const reason = await dialogs.prompt({
       title: "Reject this request?",
-      message: "The patron is notified. A reason helps them understand.",
+      message: "The borrower gets a notice. Adding a reason helps them understand.",
       label: "Reason (optional)",
       multiline: true,
       confirmLabel: "Reject request",
@@ -114,7 +114,7 @@ export default function HoldsPage() {
       ...myHolds.map((h) => ({
         id: h.id,
         title: bookTitle(h.book_id),
-        type: "Hold",
+        type: "Reservation",
         placed: h.placed_at,
         status: h.status,
         isRequest: false,
@@ -131,23 +131,23 @@ export default function HoldsPage() {
     return (
       <div>
         <PageHeader
-          title="My holds & requests"
+          title="My reservations & requests"
           subtitle="Books you’re waiting for and requests waiting for a librarian."
-          action={<ButtonLink href="/books">Search catalog</ButtonLink>}
+          action={<ButtonLink href="/books">Find books</ButtonLink>}
         />
         {actionError && <ErrorState message={actionError} />}
         <Card>
           <Table
-            caption="My holds and borrow requests"
+            caption="My reservations and borrow requests"
             columns={["Title", "Type", "Placed on", "Status", { label: "Actions", hideLabel: true }]}
             loading={isLoading}
             error={loadError}
             onRetry={reloadAll}
             isEmpty={rows.length === 0}
             empty={{
-              title: "No holds or requests",
-              body: "Place a hold on a book that’s out, or request one that’s on the shelf.",
-              action: <ButtonLink href="/books" variant="primary">Browse the catalog</ButtonLink>,
+              title: "No reservations or requests",
+              body: "Reserve a book someone else has, or ask to borrow one that’s on the shelf.",
+              action: <ButtonLink href="/books" variant="primary">Browse books</ButtonLink>,
             }}
           >
             {rows.map((r) => (
@@ -176,20 +176,20 @@ export default function HoldsPage() {
   return (
     <div>
       <PageHeader
-        title="Holds & requests"
-        subtitle="Approve a borrow request to mark it ready for pickup, then check it out to create the loan."
-        action={<ButtonLink href="/circulation">Back to circulation</ButtonLink>}
+        title="Reservations & requests"
+        subtitle="Approve a borrow request so it's ready for pickup. When the borrower comes, lend them the book."
+        action={<ButtonLink href="/circulation">Back to Borrow & return</ButtonLink>}
       />
       {actionError && <ErrorState message={actionError} />}
       <Card>
         <Table
-          caption="Holds and borrow requests"
-          columns={["Priority", "Title", "Patron", "Placed on", "Type", "Status", { label: "Actions", hideLabel: true }]}
+          caption="Reservations and borrow requests"
+          columns={["Place in line", "Title", "Borrower", "Placed on", "Type", "Status", { label: "Actions", hideLabel: true }]}
           loading={isLoading}
           error={loadError}
           onRetry={reloadAll}
           isEmpty={staffHolds.length === 0 && requests.length === 0}
-          empty={{ title: "No holds or requests", body: "New holds and borrow requests appear here." }}
+          empty={{ title: "No reservations or requests", body: "New reservations and borrow requests appear here." }}
         >
           {staffHolds.map((h) => (
             <tr key={h.id}>
@@ -197,7 +197,7 @@ export default function HoldsPage() {
               <td className="font-semibold">{bookTitle(h.book_id)}</td>
               <td>{memberName(h.member_id)}</td>
               <td>{formatDate(h.placed_at)}</td>
-              <td>Hold</td>
+              <td>Reservation</td>
               <td>
                 <Badge tone={statusTone(h.status)}>{statusLabel(h.status)}</Badge>
               </td>
@@ -239,7 +239,7 @@ export default function HoldsPage() {
                     )}
                     {r.status === "ready" && (
                       <Button variant="primary" disabled={isBusy} onClick={() => checkoutRequest(r.id)}>
-                        Check out
+                        Lend
                       </Button>
                     )}
                     {["pending", "ready"].includes(r.status) && (

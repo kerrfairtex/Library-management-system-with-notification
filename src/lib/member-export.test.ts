@@ -27,13 +27,13 @@ test("csvCell neutralises formula injection", () => {
 
 test("membersToCsv writes the header, codes and yes/no, keeping leading zeros", () => {
   const csv = membersToCsv(
-    [member({ studentId: "00125" }), member({ name: "Ben", memberType: "community", studentId: null, departmentId: null, courseId: null, yearLevel: null, section: null, active: false })],
+    [member({ studentId: "00125" }), member({ name: "Ben", memberType: "teacher", studentId: null, departmentId: null, courseId: null, yearLevel: null, section: null, active: false })],
     { departments: [{ id: "d1", code: "ICS" }], courses: [{ id: "c1", code: "BSIT" }] }
   );
   const lines = csv.trimEnd().split("\r\n");
   assert.equal(lines[0], "Name,Email,Phone,Type,ID number,Department,Course,Year level,Section,Active");
   assert.equal(lines[1], "Ana Cruz,ana@x.edu,0917,student,00125,ICS,BSIT,1st Year,A,yes");
-  assert.equal(lines[2], "Ben,ana@x.edu,0917,community,,,,,,no");
+  assert.equal(lines[2], "Ben,ana@x.edu,0917,teacher,,,,,,no");
 });
 
 test("filterMembers combines type, department, course, year and text (incl. ID)", () => {

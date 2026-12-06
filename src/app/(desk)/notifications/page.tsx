@@ -43,7 +43,7 @@ export default function NotificationsPage() {
     <div>
       <PageHeader
         title="Notifications"
-        subtitle="Due dates, holds, requests and library activity. Each notice links to where you can act on it."
+        subtitle="Due dates, reservations, requests and library activity. Each notice links to where you can act on it."
         action={
           <div className="flex flex-wrap gap-2">
           {isPatron(session?.user) && (
@@ -85,7 +85,7 @@ export default function NotificationsPage() {
         ) : notifications.length === 0 ? (
           <EmptyState
             title={filter === "unread" ? "No unread notifications" : "No notifications yet"}
-            body="New activity on your loans, holds and the catalog shows up here."
+            body="New activity on your borrowed books, reservations and the book list shows up here."
           />
         ) : (
           <ul className="space-y-3">

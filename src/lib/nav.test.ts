@@ -15,7 +15,7 @@ const headings = (role: UserRole) => navSectionsFor(as(role)).map((s) => s.headi
 test("admin-only links are admin-only", () => {
   for (const href of ["/admin-insights", "/settings"]) {
     assert.ok(hrefs("admin").includes(href), `admin sees ${href}`);
-    for (const role of ["librarian", "student", "faculty", "teacher", "community"] as const) {
+    for (const role of ["librarian", "student", "faculty", "teacher"] as const) {
       assert.equal(hrefs(role).includes(href), false, `${role} must not see ${href}`);
     }
   }
@@ -23,7 +23,7 @@ test("admin-only links are admin-only", () => {
 });
 
 test("patrons get self-service links only", () => {
-  for (const role of ["student", "faculty", "teacher", "community"] as const) {
+  for (const role of ["student", "faculty", "teacher"] as const) {
     const links = hrefs(role);
     for (const staffOnly of ["/circulation", "/loans", "/members", "/staff", "/reports"]) {
       assert.equal(links.includes(staffOnly), false, `${role} must not see ${staffOnly}`);
@@ -36,7 +36,7 @@ test("patrons get self-service links only", () => {
 test("librarians manage patron accounts; admins manage all accounts", () => {
   const label = (role: UserRole) =>
     navSectionsFor(as(role)).flatMap((s) => s.links).find((l) => l.href === "/staff")?.label;
-  assert.equal(label("librarian"), "Patron accounts");
+  assert.equal(label("librarian"), "Borrower accounts");
   assert.equal(label("admin"), "User accounts");
 });
 

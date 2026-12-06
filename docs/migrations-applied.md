@@ -22,6 +22,8 @@ in the Supabase SQL editor. It only reads.
 | 20261124 hold queue | [`migrations/20261124_hold_queue.sql`](../supabase/migrations/20261124_hold_queue.sql) | 2026-11-22 | Directly, on project `wapnzuawqhekgkqpgphj` |
 | 20261125 patron notices | [`migrations/20261125_patron_notices.sql`](../supabase/migrations/20261125_patron_notices.sql) | 2026-11-22 | Directly, on project `wapnzuawqhekgkqpgphj` |
 | 20261126 notification prefs | [`migrations/20261126_notification_prefs.sql`](../supabase/migrations/20261126_notification_prefs.sql) | 2026-11-22 | Directly, on project `wapnzuawqhekgkqpgphj` |
+| 20261206 remove community | [`migrations/20261206_remove_community.sql`](../supabase/migrations/20261206_remove_community.sql) | 2026-12-06 | Directly, on project `wapnzuawqhekgkqpgphj` |
+| 20261207 plain notice wording | [`migrations/20261207_plain_notice_wording.sql`](../supabase/migrations/20261207_plain_notice_wording.sql) | 2026-12-06 | Directly, on project `wapnzuawqhekgkqpgphj` |
 
 ## Do not re-run
 

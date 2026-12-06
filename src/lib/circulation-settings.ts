@@ -77,7 +77,7 @@ export function parseCirculationSetting(
     const list = toIntList(value);
     return list
       ? { ok: true, key, value: list }
-      : { ok: false, error: "Loan period options must be 1–12 whole numbers of days between 1 and 365." };
+      : { ok: false, error: "Borrowing period options must be 1–12 whole numbers of days between 1 and 365." };
   }
   if (!(key in BOUNDS)) {
     return { ok: false, error: `Unknown setting "${key}".` };

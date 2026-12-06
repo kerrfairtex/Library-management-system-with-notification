@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     template: "%s · TRAC Library",
   },
   description:
-    "TRAC Library Management System — Tawi-Tawi Regional Agricultural College, Bongao, Tawi-Tawi. Catalog search, circulation, holds, fines, notifications, and an interactive 3D bookshelf.",
+    "TRAC Library Management System — Tawi-Tawi Regional Agricultural College, Bongao, Tawi-Tawi. Book search, borrowing and returns, reservations, fines, notifications, and an interactive 3D bookshelf.",
   openGraph: {
     title: "TRAC Library",
     description:

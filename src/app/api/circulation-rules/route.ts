@@ -6,7 +6,7 @@ import { listCirculationRules, upsertCirculationRule } from "@/lib/store";
 export async function GET() {
   const { user, response } = await requireCapability(
     "staff.manage",
-    "Only admins can manage circulation rules."
+    "Only admins can change the borrowing rules."
   );
   if (!user) return response;
 
@@ -14,14 +14,14 @@ export async function GET() {
     const rules = await listCirculationRules();
     return NextResponse.json({ circulationRules: rules });
   } catch (error) {
-    return serverError("GET /api/circulation-rules", error, { error: error instanceof Error ? error.message : "Failed to load circulation rules." }, 500);
+    return serverError("GET /api/circulation-rules", error, { error: error instanceof Error ? error.message : "Couldn't load the borrowing rules." }, 500);
   }
 }
 
 export async function POST(request: Request) {
   const { user, response } = await requireCapability(
     "staff.manage",
-    "Only admins can manage circulation rules."
+    "Only admins can change the borrowing rules."
   );
   if (!user) return response;
 
@@ -41,6 +41,6 @@ export async function POST(request: Request) {
     });
     return NextResponse.json(rule, { status: 201 });
   } catch (error) {
-    return serverError("POST /api/circulation-rules", error, { error: error instanceof Error ? error.message : "Failed to create circulation rule." }, 500);
+    return serverError("POST /api/circulation-rules", error, { error: error instanceof Error ? error.message : "Couldn't save the borrowing rule." }, 500);
   }
 }

@@ -51,7 +51,7 @@ export default function CirculationHomePage() {
   if (!canManage) {
     return (
       <div>
-        <PageHeader title="Circulation" />
+        <PageHeader title="Borrow & return" />
         <Card>
           <EmptyState title="Librarians and admins only" body="This page is only available to library staff." />
         </Card>
@@ -61,7 +61,7 @@ export default function CirculationHomePage() {
 
   return (
     <div>
-      <PageHeader title="Circulation" subtitle="Check books out and in, renew loans, and add new titles." />
+      <PageHeader title="Borrow & return" subtitle="Lend books, take returns, extend due dates, and add new books." />
 
       {error && <ErrorState message={error} onRetry={reload} />}
 
@@ -69,32 +69,32 @@ export default function CirculationHomePage() {
         <Card title="Desk actions">
           <div className="grid gap-2">
             <ButtonLink href="/circulation/checkout" variant="primary" className="justify-start">
-              <ArrowUpFromLine size={18} aria-hidden /> Check out
+              <ArrowUpFromLine size={18} aria-hidden /> Lend a book
             </ButtonLink>
             <ButtonLink href="/circulation/checkin" variant="primary" className="justify-start">
-              <ArrowDownToLine size={18} aria-hidden /> Check in
+              <ArrowDownToLine size={18} aria-hidden /> Return a book
             </ButtonLink>
             <ButtonLink href="/loans?filter=renew" className="justify-start">
-              <RefreshCw size={18} aria-hidden /> Renew
+              <RefreshCw size={18} aria-hidden /> Extend due date
             </ButtonLink>
             <Link href="/books?add=1" className="btn btn-secondary justify-start">
-              <BookPlus size={18} aria-hidden /> Fast cataloging
+              <BookPlus size={18} aria-hidden /> Quick add book
             </Link>
           </div>
         </Card>
 
         <Card title="Desk shortcuts">
           <ul className="space-y-1">
-            <Shortcut href="/loans?filter=active" label="Active loans" count={count(open.length)} />
-            <Shortcut href="/holds" label="Holds & requests" />
+            <Shortcut href="/loans?filter=active" label="Books out now" count={count(open.length)} />
+            <Shortcut href="/holds" label="Reservations & requests" />
             <Shortcut href="/fines" label="Fines" />
-            <Shortcut href="/members" label="Patrons" />
+            <Shortcut href="/members" label="Borrowers" />
           </ul>
         </Card>
 
         <Card title="Overdue & reports">
           <ul className="space-y-1">
-            <Shortcut href="/loans?filter=overdue" label="Overdue loans" count={count(overdue.length)} danger={overdue.length > 0} />
+            <Shortcut href="/loans?filter=overdue" label="Overdue books" count={count(overdue.length)} danger={overdue.length > 0} />
             <Shortcut href="/reports" label="Reports" />
             <Shortcut href="/notifications" label="Notifications" />
           </ul>

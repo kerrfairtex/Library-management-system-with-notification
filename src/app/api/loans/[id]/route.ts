@@ -8,7 +8,7 @@ type Params = { params: Promise<{ id: string }> };
 export async function PATCH(request: Request, { params }: Params) {
   const { user, response } = await requireCapability(
     "loans.manage",
-    "Only librarians and admins can update loans."
+    "Only librarians and admins can update borrowed books."
   );
   if (!user) return response;
 
@@ -42,7 +42,7 @@ export async function PATCH(request: Request, { params }: Params) {
     return NextResponse.json({ error: "Unknown action." }, { status: 400 });
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Failed to update loan." },
+      { error: error instanceof Error ? error.message : "Couldn't update the borrowed book." },
       { status: 400 }
     );
   }

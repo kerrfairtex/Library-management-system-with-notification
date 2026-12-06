@@ -102,8 +102,8 @@ function BorrowInner() {
         <Card>
           <EmptyState
             title="No book chosen"
-            body="Open this page from a book in the catalog or the 3D bookshelf."
-            action={<ButtonLink href="/books" variant="primary">Search the catalog</ButtonLink>}
+            body="Open this page from a book in the book list or the 3D bookshelf."
+            action={<ButtonLink href="/books" variant="primary">Search for books</ButtonLink>}
           />
         </Card>
       </div>
@@ -138,15 +138,15 @@ function BorrowInner() {
         <PageHeader title="Borrow a book" />
         <Card>
           <EmptyState
-            title="Not in the catalog"
-            body={<>No book in the catalog matches <strong>{isbn}</strong>.</>}
+            title="Book not found"
+            body={<>No book in the library matches <strong>{isbn}</strong>.</>}
             action={
               canManage ? (
                 <Link href="/books?add=1" className="btn btn-primary">
                   Fast cataloging: add it
                 </Link>
               ) : (
-                <ButtonLink href="/books">Search the catalog</ButtonLink>
+                <ButtonLink href="/books">Search for books</ButtonLink>
               )
             }
           />
@@ -161,7 +161,7 @@ function BorrowInner() {
     <div>
       <PageHeader
         title="Borrow a book"
-        action={canManage ? <ButtonLink href="/circulation/checkout">Full check-out desk</ButtonLink> : undefined}
+        action={canManage ? <ButtonLink href="/circulation/checkout">Go to Lend a book</ButtonLink> : undefined}
       />
 
       <Card title={book.title} className="mb-4">
@@ -182,7 +182,7 @@ function BorrowInner() {
             <>
               <dt className="text-muted">Currently out</dt>
               <dd>
-                {activeLoans.length} active loan{activeLoans.length === 1 ? "" : "s"}
+                {activeLoans.length} {activeLoans.length === 1 ? "copy" : "copies"} borrowed
               </dd>
             </>
           )}
@@ -193,14 +193,14 @@ function BorrowInner() {
         <StudentBorrowPanel bookId={book.id} available={available} />
       ) : !available ? (
         <Card>
-          <EmptyState title="All copies are checked out" body="Place a hold from the circulation desk once a copy is returned." />
+          <EmptyState title="All copies are borrowed" body="Reserve it at the library desk. We'll hold the next copy that comes back." />
         </Card>
       ) : (
-        <Card title="Check out to a patron">
+        <Card title="Lend to a borrower">
           <form onSubmit={borrow} className="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
-            <FormField label="Patron" required className="min-w-0">
+            <FormField label="Borrower" required className="min-w-0">
               <select id="borrow-member" className="field" value={memberId} onChange={(e) => setMemberId(e.target.value)}>
-                <option value="">Select patron…</option>
+                <option value="">Choose a borrower…</option>
                 {members.map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.name}
@@ -209,7 +209,7 @@ function BorrowInner() {
                 ))}
               </select>
             </FormField>
-            <FormField label="Loan days">
+            <FormField label="Days to borrow">
               <select id="borrow-days" className="field" value={days} onChange={(e) => setDays(Number(e.target.value))}>
                 {[7, 14, 21, 30].map((d) => (
                   <option key={d} value={d}>
@@ -224,7 +224,7 @@ function BorrowInner() {
           </form>
           {memberId && (
             <p className="text-muted mt-3 text-sm">
-              {memberLoans.length} of {loanCap} active loans for this patron.
+              {memberLoans.length} of {loanCap} books borrowed by this person.
             </p>
           )}
         </Card>
@@ -279,12 +279,12 @@ function StudentBorrowPanel({ bookId, available }: { bookId: string; available: 
         body: JSON.stringify({ bookId }),
       });
       const body = await res.json();
-      if (!res.ok) throw new Error(body.error ?? "Could not place hold.");
+      if (!res.ok) throw new Error(body.error ?? "Couldn't reserve the book.");
       setState("done");
-      setMessage(`Hold placed. You are #${body.hold.priority} in the queue; we’ll notify you when it’s ready.`);
+      setMessage(`Reserved. You are #${body.hold.priority} in line. We’ll tell you when it’s ready.`);
     } catch (err) {
       setState("error");
-      setMessage(err instanceof Error ? err.message : "Could not place hold.");
+      setMessage(err instanceof Error ? err.message : "Couldn't reserve the book.");
     }
   }
 
@@ -293,7 +293,7 @@ function StudentBorrowPanel({ bookId, available }: { bookId: string; available: 
       <Card>
         <Notice tone="ok">{message}</Notice>
         <ButtonLink href="/my-loans" variant="primary">
-          View my loans
+          See my borrowed books
         </ButtonLink>
       </Card>
     );
@@ -310,15 +310,15 @@ function StudentBorrowPanel({ bookId, available }: { bookId: string; available: 
               Request to borrow
             </Button>
             <Button onClick={placeHold} disabled={state === "busy"}>
-              Place a hold for later
+              Reserve it for later
             </Button>
           </div>
         </>
       ) : (
         <>
-          <p>All copies are out. Place a hold and we’ll keep your place in the queue.</p>
+          <p>All copies are borrowed. Reserve it and we’ll keep your place in line.</p>
           <Button variant="primary" className="mt-3" onClick={placeHold} busy={state === "busy"} busyLabel="Placing…">
-            Place a hold
+            Reserve this book
           </Button>
         </>
       )}

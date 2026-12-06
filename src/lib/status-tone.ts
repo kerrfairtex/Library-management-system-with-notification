@@ -39,13 +39,13 @@ export function statusTone(status: string | null | undefined): Tone {
 }
 
 const LABELS: Record<string, string> = {
-  on_loan: "On loan",
-  not_for_loan: "Not for loan",
+  on_loan: "Borrowed",
+  not_for_loan: "Library use only",
   in_transit: "In transit",
-  active: "On loan",
+  active: "Borrowed",
 };
 
-/** "not_for_loan" → "Not for loan", "pending" → "Pending". */
+/** "not_for_loan" → "Library use only", "pending" → "Pending". */
 export function statusLabel(status: string | null | undefined): string {
   const key = (status ?? "").toLowerCase();
   if (!key) return "Unknown";

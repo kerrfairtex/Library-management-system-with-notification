@@ -81,8 +81,8 @@ export async function requireCapability(
 
 /** Admin-only privileged-role assignment (never self-service). */
 export function assertPrivilegedRoleAssignment(
-  actorRole: "student" | "faculty" | "teacher" | "community" | "librarian" | "admin",
-  nextRole: "student" | "faculty" | "teacher" | "community" | "librarian" | "admin"
+  actorRole: "student" | "faculty" | "teacher" | "librarian" | "admin",
+  nextRole: "student" | "faculty" | "teacher" | "librarian" | "admin"
 ): NextResponse | null {
   const problem = describeRoleAssignmentProblem({ actorRole, nextRole });
   return problem
