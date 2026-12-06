@@ -195,7 +195,7 @@ export default function MyLoansPage() {
         items={[
           { label: "Books out", value: open.length },
           { label: "Reservations waiting", value: holds.length },
-          { label: "Fines owed", value: peso(totalOwed), tone: totalOwed > 0 ? "danger" : undefined },
+          { label: "Fines owed", value: peso(totalOwed), tone: totalOwed > 0 ? "danger" : undefined, status: "Unpaid" },
           { label: "Borrow requests", value: borrowRequests.length },
         ]}
       />

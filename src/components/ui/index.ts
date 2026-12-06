@@ -7,6 +7,7 @@ export { Button, ButtonLink, ButtonAnchor, buttonClass, type ButtonVariant } fro
 export { Card } from "./Card";
 export { Badge } from "./Badge";
 export { StatCard, StatGrid, KpiRow, type Kpi } from "./StatCard";
+export { RankedBars, InlineBar } from "./RankedBars";
 export { Table, type Column } from "./Table";
 export { FormField } from "./FormField";
 export { Modal, useDialogs } from "./Modal";

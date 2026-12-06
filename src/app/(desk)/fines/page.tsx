@@ -68,7 +68,7 @@ export default function FinesPage() {
         <StatGrid wide={2}
           loading={loading}
           items={[
-            { label: "Total you owe", value: peso(owed), tone: owed > 0 ? "danger" : undefined, hint: owed > 0 ? "Pay at the library desk" : "You’re all clear" },
+            { label: "Total you owe", value: peso(owed), tone: owed > 0 ? "danger" : undefined, status: "Unpaid", hint: owed > 0 ? "Pay at the library desk" : "You’re all clear" },
           ]}
         />
         <Card title="Charges">
@@ -113,7 +113,7 @@ export default function FinesPage() {
       <StatGrid wide={2}
         loading={loading}
         items={[
-          { label: "Total outstanding", value: peso(totalOutstanding), tone: totalOutstanding > 0 ? "danger" : undefined },
+          { label: "Total outstanding", value: peso(totalOutstanding), tone: totalOutstanding > 0 ? "danger" : undefined, status: "Unpaid" },
         ]}
       />
 

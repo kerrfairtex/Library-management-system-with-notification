@@ -193,7 +193,7 @@ export default function LoansPage() {
                     </td>
                     <td>
                       {loan.status === "overdue" ? (
-                        <span className="font-semibold text-[var(--danger)]">₱{overdueFine(loan.dueAt)}</span>
+                        <span className="font-semibold tabular-nums">₱{overdueFine(loan.dueAt)}</span>
                       ) : (
                         <span className="text-muted">—</span>
                       )}

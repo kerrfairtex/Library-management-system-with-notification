@@ -10,6 +10,7 @@ import { useApi } from "@/lib/hooks";
 import { roleLabel } from "@/lib/permissions";
 import type { UserStatistics } from "@/lib/types";
 import { roleCounts } from "@/lib/dashboard-stats";
+import { RankedBars } from "@/components/ui";
 import { Panel } from "./DashboardKit";
 
 const muted = "text-muted";
@@ -30,21 +31,11 @@ export function AdminPanels() {
         onRetry={stats.reload}
         empty={stats.data && stats.data.totalAccounts === 0 ? { title: "No accounts yet", body: "Create the first accounts in User accounts." } : null}
       >
-        <ul className="space-y-2.5">
-          {rows.map((r) => (
-            <li key={r.role}>
-              <div className="flex items-baseline justify-between text-sm">
-                <span className="font-semibold">{roleLabel(r.role)}</span>
-                <span className={muted}>
-                  {r.count} <span className="text-xs">({r.share}%)</span>
-                </span>
-              </div>
-              <div className="mt-1 h-2 overflow-hidden rounded-full bg-[var(--sand)]" aria-hidden="true">
-                <div className="h-full rounded-full bg-[var(--jade)]" style={{ width: `${r.share}%` }} />
-              </div>
-            </li>
-          ))}
-        </ul>
+        <RankedBars
+          caption="Accounts by role"
+          unit="of accounts"
+          rows={rows.map((r) => ({ key: r.role, label: roleLabel(r.role), value: r.count }))}
+        />
         {stats.data && (
           <p className={`mt-3 text-xs ${muted}`}>
             {stats.data.totalAccounts} accounts · {stats.data.pendingAccounts} pending approval ·{" "}
