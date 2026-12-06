@@ -110,24 +110,11 @@ export default function UserGuidelinesPage() {
             2. Getting Started
           </h2>
           <p style={{ lineHeight: 1.7 }}>
-            Open <Link href="https://trac-library-bookshelf.vercel.app" style={{ color: "var(--jade-deep)", fontWeight: 600 }}>trac-library-bookshelf.vercel.app</Link> in a browser. The <strong>3D Bookshelf</strong> (<Link href="/shelf" style={{ color: "var(--jade-deep)" }}>/shelf</Link>) is accessible without signing in. The <strong>Library Desk</strong> (all other pages) requires sign-in.
+            Open <Link href="https://trac-library-bookshelf.vercel.app" style={{ color: "var(--jade-deep)", fontWeight: 600 }}>trac-library-bookshelf.vercel.app</Link> in a browser. The <strong>3D Bookshelf</strong> is the home page and needs no sign-in. The <strong>Library Desk</strong> (all other pages) requires sign-in.
           </p>
           <p style={{ marginTop: "0.75rem", lineHeight: 1.7 }}>
-            <strong>Default credentials:</strong>
+            <strong>Getting an account:</strong> students, faculty and teachers click <strong>Request an account</strong> on the sign-in page, then show their school ID at the library desk. Librarian and admin accounts are created by an admin. Nobody shares a login.
           </p>
-          <div style={{ background: "#fff", border: "1px solid rgba(18,36,31,0.1)", borderRadius: 12, padding: "1rem 1.25rem", marginTop: "0.5rem", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-            {[
-              ["Student", "student@gmail.com", "student123"],
-              ["Librarian", "librarian@gmail.com", "librarian123"],
-              ["Admin", "admin@gmail.com", "admin123"],
-            ].map(([role, email, pw]) => (
-              <div key={role} style={{ display: "flex", gap: "1rem", alignItems: "center", flexWrap: "wrap" }}>
-                <span style={{ fontWeight: 700, minWidth: 90, color: "var(--jade-deep)" }}>{role}:</span>
-                <code style={{ background: "var(--mist)", padding: "0.2rem 0.6rem", borderRadius: 6, fontSize: "0.88rem" }}>{email}</code>
-                <code style={{ background: "var(--mist)", padding: "0.2rem 0.6rem", borderRadius: 6, fontSize: "0.88rem" }}>{pw}</code>
-              </div>
-            ))}
-          </div>
         </section>
 
         {/* ─ Section 3: Authentication ─ */}
