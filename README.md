@@ -103,7 +103,7 @@ There is no self sign-up and no Google sign-in, so nobody off campus can make an
 2. `POST /api/account-requests` saves a `pending` account (its borrower record is inactive) and notifies the librarians. It is rate-limited per IP and has a hidden bot field.
 3. The person brings their school ID to the desk. A librarian compares it with the request and clicks **Approve** under **Account requests** on the User accounts page. That turns on the account and the borrower record. An admin can **Reject** a request instead.
 
-A pending account can't sign in: it gets *"Your account is awaiting librarian approval."*
+A pending account can't sign in: it gets *"Your account is waiting for a librarian to approve it. Bring your school ID to the library desk."*
 
 ## Scripts
 

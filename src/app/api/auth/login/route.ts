@@ -6,7 +6,7 @@ import {
   sessionCookieOptions,
 } from "@/lib/auth";
 import { clientIp, rateLimitAsync as rateLimit } from "@/lib/rate-limit";
-import { authenticateUser, isAccountPending } from "@/lib/store";
+import { authenticateUser } from "@/lib/store";
 
 const LOGIN_MAX_PER_IP = 40;
 const LOGIN_MAX_PER_EMAIL = 10;
@@ -55,18 +55,22 @@ export async function POST(request: Request) {
       );
     }
 
-    if (await isAccountPending(email)) {
-      return NextResponse.json(
-        { error: "Your account is awaiting librarian approval. Please visit the library desk." },
-        { status: 403 }
-      );
-    }
-
+    // Password first: an unknown email or wrong password always gets the same
+    // answer, so nobody learns which emails have an account or a request.
     const user = await authenticateUser(email, password);
     if (!user) {
       return NextResponse.json(
         { error: "Invalid email or password." },
         { status: 401 }
+      );
+    }
+
+    // Fail closed: only an approved (active) account may sign in. A request
+    // waits until a librarian checks the school ID (src/lib/account-request.ts).
+    if (user.status !== "active") {
+      return NextResponse.json(
+        { error: "Your account is waiting for a librarian to approve it. Bring your school ID to the library desk." },
+        { status: 403 }
       );
     }
 

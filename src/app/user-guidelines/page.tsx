@@ -592,7 +592,7 @@ export default function UserGuidelinesPage() {
               <tbody>
                 {[
                   ["Login", "Invalid credentials", "Invalid email or password."],
-                  ["Login", "Account request not yet approved", "Your account is awaiting librarian approval."],
+                  ["Login", "Account request not yet approved", "Your account is waiting for a librarian to approve it. Bring your school ID to the library desk."],
                   ["Login", "Rate limited", "Too many login attempts. Try again later."],
                   ["Lend", "Success", "Lent \"Title\" — due [date]."],
                   ["Lend", "Too many books", "Borrower already has the maximum of 3 borrowed books."],

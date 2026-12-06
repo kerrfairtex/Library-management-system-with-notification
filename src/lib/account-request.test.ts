@@ -94,3 +94,11 @@ test("a request is saved as a pending account, never active", () => {
   assert.match(route, /status:\s*"pending"/);
   assert.doesNotMatch(route, /status:\s*"active"/);
 });
+
+test("sign-in checks the password before saying an account is waiting", () => {
+  const route = read("src/app/api/auth/login/route.ts");
+  const password = route.indexOf("authenticateUser(email, password)");
+  const waiting = route.indexOf('user.status !== "active"');
+  assert.ok(password > 0 && waiting > password, "approval is checked only after a correct password");
+  assert.doesNotMatch(route, /isAccountPending/, "no approval answer for an unknown email");
+});
