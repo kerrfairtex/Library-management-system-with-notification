@@ -32,10 +32,13 @@ export function LoginShell({
   children,
   headline = "Library desk access",
   support = "Find books, borrow and return, and get due date reminders.",
+  wide = false,
 }: {
   children: ReactNode;
   headline?: string;
   support?: string;
+  /** A wider form column, for long forms such as Request an account. */
+  wide?: boolean;
 }) {
   return (
     <>
@@ -49,7 +52,7 @@ export function LoginShell({
           <div className="login-atmosphere-grain" />
         </div>
 
-        <section className="login-stage">
+        <section className={`login-stage${wide ? " login-stage--wide" : ""}`}>
           <LoginBrand headline={headline} support={support} />
           <div className="login-panel">{children}</div>
         </section>

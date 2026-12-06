@@ -654,12 +654,49 @@ a {
   font-size: 0.9rem;
   color: var(--ink-soft);
 }
+/* Long form: a wider form column, brand copy pinned at the top. */
+@media (min-width: 900px) {
+  .login-stage--wide {
+    width: min(100%, 1120px);
+    grid-template-columns: 0.8fr 1.2fr;
+    align-items: start;
+  }
+  .login-stage--wide .login-copy {
+    position: sticky;
+    top: 2rem;
+  }
+}
+.login-stage--wide .login-panel {
+  container-type: inline-size;
+}
 .request-grid {
   display: grid;
   gap: 0.85rem;
 }
-@media (min-width: 520px) {
+/* Two fields side by side only when the form itself is wide enough. */
+@container (min-width: 440px) {
   .request-grid-2 { grid-template-columns: 1fr 1fr; }
+}
+.request-section {
+  display: grid;
+  gap: 0.85rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.request-section:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.request-section-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.request-required-note {
+  margin: 0.35rem 0 0;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
 }
 .request-types {
   display: grid;
