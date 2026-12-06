@@ -94,7 +94,7 @@ export default function UserGuidelinesPage() {
               ["Roles", "Student · Librarian · Admin"],
               ["Stack", "Next.js · React 19 · TypeScript"],
               ["Database", "Supabase PostgreSQL"],
-              ["Auth", "Email/password + Google OAuth"],
+              ["Sign in", "Email and password; new borrowers request an account"],
             ].map(([k, v]) => (
               <div key={k}>
                 <p style={{ fontSize: "0.72rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--ink-soft)", margin: "0 0 0.2rem" }}>{k}</p>
@@ -137,13 +137,13 @@ export default function UserGuidelinesPage() {
           </h2>
 
           <h3 id="login-email" style={{ fontSize: "1.05rem", fontWeight: 700, margin: "1.25rem 0 0.5rem" }}>3.1 Sign In — Email &amp; Password</h3>
-          <p style={{ lineHeight: 1.7 }}>Open <Link href="/login" style={{ color: "var(--jade-deep)" }}>/login</Link>. Enter your email and password, then click <strong>Sign in to desk</strong>. The page shows accessible error messages if sign-in fails.</p>
+          <p style={{ lineHeight: 1.7 }}>Open <Link href="/login" style={{ color: "var(--jade-deep)" }}>/login</Link>. Enter your email and password, then click <strong>Sign in</strong>. The page shows accessible error messages if sign-in fails.</p>
 
-          <h3 id="login-google" style={{ fontSize: "1.05rem", fontWeight: 700, margin: "1.25rem 0 0.5rem" }}>3.2 Sign In — Google OAuth</h3>
-          <p style={{ lineHeight: 1.7 }}>Click <strong>Continue with Google</strong>. After selecting your Google account, you are redirected back to the desk. If your account was newly created via Google, a librarian must approve it before first use (it shows as {"\u201cpending\u201d"}).</p>
+          <h3 id="request-account" style={{ fontSize: "1.05rem", fontWeight: 700, margin: "1.25rem 0 0.5rem" }}>3.2 Request an Account</h3>
+          <p style={{ lineHeight: 1.7 }}>New students, faculty and teachers click <strong>Request an account</strong> on the sign-in page (<Link href="/request-account" style={{ color: "var(--jade-deep)" }}>/request-account</Link>). They fill in their name, email, ID number, department (and course, year and section for students) and choose a password. There is no Google sign-in, so only people the library has checked get an account.</p>
 
-          <h3 id="pending-account" style={{ fontSize: "1.05rem", fontWeight: 700, margin: "1.25rem 0 0.5rem" }}>3.3 Pending Google Account</h3>
-          <p style={{ lineHeight: 1.7 }}>New Google-sign-up accounts start with <code style={{ background: "var(--mist)", padding: "0.15rem 0.4rem", borderRadius: 4 }}>status: pending</code>. They cannot sign in. A librarian or admin must approve at <Link href="/staff" style={{ color: "var(--jade-deep)" }}>/staff</Link> before access is granted.</p>
+          <h3 id="pending-account" style={{ fontSize: "1.05rem", fontWeight: 700, margin: "1.25rem 0 0.5rem" }}>3.3 Waiting for Approval</h3>
+          <p style={{ lineHeight: 1.7 }}>A request can&apos;t sign in yet. The borrower brings their school ID to the library desk; a librarian compares it with the request and clicks <strong>Approve</strong> under <strong>Account requests</strong> at <Link href="/staff" style={{ color: "var(--jade-deep)" }}>/staff</Link>. Their borrower record turns on at the same time. An admin can <strong>Reject</strong> a request that can&apos;t be checked.</p>
 
           <h3 id="logout" style={{ fontSize: "1.05rem", fontWeight: 700, margin: "1.25rem 0 0.5rem" }}>3.4 Logging Out</h3>
           <p style={{ lineHeight: 1.7 }}>Click <strong>Log out</strong> in the sidebar footer or account dropdown. The session cookie is cleared and you are redirected to <Link href="/login" style={{ color: "var(--jade-deep)" }}>/login</Link>.</p>
@@ -229,7 +229,7 @@ export default function UserGuidelinesPage() {
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: "0.6rem", marginTop: "0.5rem" }}>
             {[
               ["Create user account", "/staff → Add user"],
-              ["Approve pending Google account", "/staff → Approve"],
+              ["Approve an account request", "/staff → Approve"],
               ["Change user role", "/staff → Edit, Make librarian or Make admin"],
               ["Delete user account", "/staff → Delete"],
               ["Add borrower", "/members → Add borrower"],
@@ -409,7 +409,7 @@ export default function UserGuidelinesPage() {
           <p style={{ lineHeight: 1.7 }}>
             <strong>Route:</strong> <Link href="/staff" style={{ color: "var(--jade-deep)" }}>/staff</Link> <span style={{ opacity: 0.6 }}>(admin only)</span>
           </p>
-          <p style={{ lineHeight: 1.7, marginTop: "0.5rem" }}><strong>Pending Verifications</strong> section shows new Google accounts awaiting approval. Each has <strong>Approve</strong> (activates) and <strong>Reject</strong> (deletes) buttons. The users table shows role badges, role descriptions, and context-sensitive action buttons. Protections: cannot delete yourself; cannot demote the last admin; cannot delete the last admin. Email is immutable when editing.</p>
+          <p style={{ lineHeight: 1.7, marginTop: "0.5rem" }}><strong>Account requests</strong> section lists people who asked for an account. Check their school ID first. Each has <strong>Approve</strong> (activates) and <strong>Reject</strong> (deletes) buttons. The users table shows role badges, role descriptions, and context-sensitive action buttons. Protections: cannot delete yourself; cannot demote the last admin; cannot delete the last admin. Email is immutable when editing.</p>
         </section>
 
         {/* ─ Section 20: Profile ─ */}
@@ -506,7 +506,7 @@ export default function UserGuidelinesPage() {
               </thead>
               <tbody>
                 {[
-                  ["Continue with Google", "/login", "All", "Starts Google OAuth"],
+                  ["Request an account", "/login", "All", "Opens the account request form"],
                   ["Sign in to desk", "/login", "All", "Authenticates account"],
                   ["Add book", "/books", "Librarian/Admin", "Opens Add Book modal"],
                   ["Edit (book)", "/books", "Librarian/Admin", "Opens Edit Book modal"],
@@ -592,7 +592,7 @@ export default function UserGuidelinesPage() {
               <tbody>
                 {[
                   ["Login", "Invalid credentials", "Invalid email or password."],
-                  ["Login", "Pending Google account", "Your account is awaiting librarian approval."],
+                  ["Login", "Account request not yet approved", "Your account is awaiting librarian approval."],
                   ["Login", "Rate limited", "Too many login attempts. Try again later."],
                   ["Lend", "Success", "Lent \"Title\" — due [date]."],
                   ["Lend", "Too many books", "Borrower already has the maximum of 3 borrowed books."],
@@ -639,7 +639,7 @@ export default function UserGuidelinesPage() {
           <p style={{ lineHeight: 1.7 }}>Click <strong>Try again</strong> to re-render. If it persists, use <strong>Back to dashboard</strong> or navigate to <Link href="/about" style={{ color: "var(--jade-deep)" }}>/about</Link> to contact the developer. No error ID is displayed — describe the problem in your message.</p>
 
           <h3 style={{ fontSize: "1rem", fontWeight: 700, margin: "1rem 0 0.5rem" }}>Login fails repeatedly</h3>
-          <p style={{ lineHeight: 1.7 }}>Wait a few minutes — the rate limiter resets. If you have a pending Google account, visit the library desk or <a href={`tel:${LIBRARY_PHONE}`} style={{ color: "var(--jade-deep)" }}>call the library desk</a>.</p>
+          <p style={{ lineHeight: 1.7 }}>Wait a few minutes — the rate limiter resets. If your account request is still waiting, bring your school ID to the library desk or <a href={`tel:${LIBRARY_PHONE}`} style={{ color: "var(--jade-deep)" }}>call the library desk</a>.</p>
 
           <h3 style={{ fontSize: "1rem", fontWeight: 700, margin: "1rem 0 0.5rem" }}>Can&apos;t lend — {"\u201cmost books allowed\u201d"}</h3>
           <p style={{ lineHeight: 1.7 }}>Return one of the existing borrowed books first, then lend the new one.</p>

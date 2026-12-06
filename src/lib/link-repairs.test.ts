@@ -18,8 +18,10 @@ test("sitemap has no hardcoded production origin fallback", () => {
 });
 
 test("login page bookshelf links are configuration-driven", () => {
+  const shell = src("src/components/LoginShell.tsx");
+  assert.match(shell, /NEXT_PUBLIC_SHELF_ORIGIN/);
+  assert.equal(shell.includes("trac-library-bookshelf.vercel.app"), false);
   const text = src("src/app/login/page.tsx");
-  assert.match(text, /NEXT_PUBLIC_SHELF_ORIGIN/);
   assert.equal(text.includes("trac-library-bookshelf.vercel.app"), false);
   assert.equal(text.includes("{shelfOrigin &&"), true);
 });

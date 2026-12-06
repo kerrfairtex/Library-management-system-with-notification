@@ -7,10 +7,12 @@ import { csrfTokensMatch } from "@/lib/csrf";
 const PUBLIC_PATHS = [
   "/user-guidelines",
   // About & Privacy: linked from the login page and required to be public for
-  // the Google OAuth consent screen. Static content only.
+  // anyone reading the privacy policy. Static content only.
   "/about",
   "/login",
-  "/auth/callback",
+  // Request an account: saves a PENDING account only (src/lib/account-request.ts).
+  "/request-account",
+  "/api/account-requests",
   // The 3D bookshelf must be publicly browsable — only the desk (login,
   // /api/*) requires authentication.
   "/shelf",
@@ -20,7 +22,6 @@ const PUBLIC_PATHS = [
   // Public read-only feed for the 3D bookshelf app (copy counts only).
   "/api/shelf-availability",
   "/api/auth/logout",
-  "/api/auth/google",
   // Scheduled invocations carry no session cookie. These routes authenticate
   // themselves with CRON_SECRET instead.
   "/api/cron",
@@ -83,8 +84,8 @@ export async function proxy(request: NextRequest) {
   }
 
   // CSRF double-submit cookie validation for mutating API requests
-  // Exempt login/logout/google endpoints - they need to work without prior CSRF token
-  const csrfExemptPaths = ["/api/auth/login", "/api/auth/logout", "/api/auth/google"];
+  // Exempt login/logout endpoints - they need to work without prior CSRF token
+  const csrfExemptPaths = ["/api/auth/login", "/api/auth/logout"];
   const isCsrfExempt = csrfExemptPaths.some((p) => pathname === p || pathname.startsWith(p + "/"));
 
   if (

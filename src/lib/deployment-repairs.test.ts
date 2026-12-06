@@ -23,7 +23,6 @@ test("logout redirects to the visitor's own host via a relative /login, never a 
 test("no auth error response returns raw database error text", () => {
   for (const rel of [
     "src/app/api/auth/login/route.ts",
-    "src/app/api/auth/google/route.ts",
     "src/app/api/auth/reset-password/route.ts",
   ]) {
     const text = src(rel);

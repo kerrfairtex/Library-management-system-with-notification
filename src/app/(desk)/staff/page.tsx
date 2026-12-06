@@ -271,10 +271,10 @@ export default function StaffPage() {
         {!loading && pending.length > 0 && (
           <section className="mb-6 space-y-3">
             <div>
-              <h2 className="display text-xl">Pending verifications</h2>
+              <h2 className="display text-xl">Account requests</h2>
               <p className="mt-1 text-sm text-muted">
-                These accounts signed up with Google and are waiting for
-                librarian review before they can use the desk.
+                These people asked for an account and can&apos;t sign in yet.
+                Check their school ID at the desk, then approve.
               </p>
             </div>
             {pending.map((person) => (

@@ -1393,6 +1393,8 @@ export async function createStaff(input: {
   email: string;
   password: string;
   role: UserRole;
+  /** "pending" for a borrower's own account request: it can't sign in until approved. */
+  status?: "active" | "pending";
   /** Optional; saved to members.phone for patron accounts. */
   phone?: string | null;
   academic?: {
@@ -1454,7 +1456,7 @@ export async function createStaff(input: {
     email,
     password_hash: hashPassword(input.password),
     role: input.role,
-    status: "active" as const,
+    status: input.status ?? "active",
     created_at: new Date().toISOString(),
   };
 
@@ -1477,7 +1479,9 @@ export async function createStaff(input: {
     course_id: academic.courseId,
     year_level: academic.yearLevel,
     section: academic.section,
-    active: true,
+    // A requested account's borrower record stays inactive until approval,
+    // so nobody can lend to an unchecked person at the desk.
+    active: row.status === "active",
     user_id: row.id,
     // Only set when entered, so linking never blanks a phone already on file.
     ...(input.phone ? { phone: input.phone } : {}),
@@ -1537,6 +1541,9 @@ export async function updateStaff(
     return getPublicUserById(id);
   }
 
+  // Approving a pending request also turns on its borrower record.
+  const approving = updates.status === "active" && (await getUserById(id))?.status === "pending";
+
   const { data, error } = await db(supabase)
     .from("users")
     .update(patch)
@@ -1545,6 +1552,10 @@ export async function updateStaff(
     .maybeSingle();
   throwIfError(error, "Failed to update staff account.");
   if (!data) return null;
+  if (approving) {
+    const { error: memberError } = await db(supabase).from("members").update({ active: true }).eq("user_id", id);
+    throwIfError(memberError, "The account was approved, but its borrower record wasn't turned on. Turn it on in Borrowers.");
+  }
   // A changed password ends every session signed in with the old one.
   if (patch.password_hash !== undefined) await revokeAllSessions(id);
   return toPublicUser(mapUser(data as UserRow));

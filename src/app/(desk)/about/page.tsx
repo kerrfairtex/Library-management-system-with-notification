@@ -65,7 +65,7 @@ export default function AboutPage() {
           <li><strong>Notifications</strong>: reminders when a book is almost due or late, and notices when a book is lent, returned or extended.</li>
           <li><strong>Reports</strong>: the most borrowed books, the most active borrowers, and late books.</li>
           <li><strong>3D Bookshelf</strong> — drag to browse the collection, pull a book forward for details, and borrow directly.</li>
-          <li><strong>Member accounts</strong> — students sign in with Google or school credentials; librarians manage the collection.</li>
+          <li><strong>Member accounts</strong> — borrowers request an account and a librarian checks their school ID before it works; librarians manage the collection.</li>
         </ul>
       </Section>
 
@@ -119,7 +119,7 @@ export default function AboutPage() {
 
       <Section level={3} id="privacy-collect" title="1. Information we collect">
         <ul>
-          <li><strong>Account information</strong> — your name, email address, role (student/librarian/admin), and, if you sign in with Google, your Google account identifier and display name.</li>
+          <li><strong>Account information</strong> — your name, email address, role (student/faculty/teacher/librarian/admin), ID number and, for students, department, course, year and section.</li>
           <li><strong>Library activity</strong> — which books you borrow, return, extend or reserve; associated dates; and any fines accrued. This is the core record of the library itself.</li>
           <li><strong>Contact preferences</strong> — phone/email if you provide them for notifications.</li>
           <li><strong>Technical data</strong> — standard server logs (IP address, user agent, timestamps) used for security rate-limiting and abuse prevention.</li>
@@ -171,7 +171,6 @@ export default function AboutPage() {
         <ul>
           <li><strong>Borrowing records</strong> are retained for as long as your membership remains active plus one academic year, then reviewed for deletion.</li>
           <li>You may <strong>request access</strong>, <strong>correction</strong>, or <strong>deletion</strong> of your personal information at any time by contacting the library desk or the developer using the contact details below. Deletion of borrowing history may be limited where records are needed for outstanding fines or audit purposes.</li>
-          <li>Google sign-in users can revoke the app&apos;s access anytime from their Google Account security settings.</li>
         </ul>
       </Section>
 
