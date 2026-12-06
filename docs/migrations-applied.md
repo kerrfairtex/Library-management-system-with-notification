@@ -25,6 +25,7 @@ in the Supabase SQL editor. It only reads.
 | 20261206 remove community | [`migrations/20261206_remove_community.sql`](../supabase/migrations/20261206_remove_community.sql) | 2026-12-06 | Directly, on project `wapnzuawqhekgkqpgphj` |
 | 20261207 plain notice wording | [`migrations/20261207_plain_notice_wording.sql`](../supabase/migrations/20261207_plain_notice_wording.sql) | 2026-12-06 | Directly, on project `wapnzuawqhekgkqpgphj` |
 | 20261208 plain account names | [`migrations/20261208_plain_account_names.sql`](../supabase/migrations/20261208_plain_account_names.sql) | 2026-12-06 | Directly, on project `wapnzuawqhekgkqpgphj` ("Success. No rows returned") |
+| 20261209 fine waivers | [`migrations/20261209_fine_waivers.sql`](../supabase/migrations/20261209_fine_waivers.sql) | 2026-12-06 | Directly, on project `wapnzuawqhekgkqpgphj` (success) |
 
 ## Do not re-run
 
