@@ -72,3 +72,8 @@ test("header logos are large but fit inside the bar", () => {
   assert.match(css, /\.site-header__seal \{\s*width: 64px;/, "64px from 761px, like a university site header");
   assert.match(css, /--shelf-header-h: 80px;/, "desktop bar fits the 64px seal");
 });
+
+test("sign-in card seals are a normal size: 52px phones, at most 72px", () => {
+  const site = readFileSync(join(ROOT, "src/app/globals.css"), "utf8");
+  assert.match(site, /\.login-seals \.login-seal \{ width: clamp\(3\.25rem, 8vw, 4\.5rem\);/);
+});
