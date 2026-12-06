@@ -1,4 +1,5 @@
--- Remove the "community" account type. NOT EXECUTED: run it in the Supabase
+-- Remove the "community" account type. NOT EXECUTED. Run it on project
+-- wapnzuawqhekgkqpgphj ONLY (check the dashboard first), in the Supabase
 -- SQL editor on the TRAC project when ready, then record it in
 -- docs/migrations-applied.md.
 --
@@ -14,6 +15,37 @@
 --   select id, name, email from public.members where member_type = 'community';
 
 begin;
+
+-- SHARED PROJECT GUARD: this Supabase account also has a project with
+-- look-alike tables. Every table changed here must carry TRAC's own columns,
+-- or the script stops before changing anything.
+do $$
+declare
+  r record;
+  v_missing text := '';
+begin
+  for r in
+    select * from (values
+      ('users',             array['password_hash', 'role', 'status', 'auth_user_id']),
+      ('members',           array['member_type', 'user_id', 'active']),
+      ('circulation_rules', array['member_type', 'max_renewals', 'max_loans'])
+    ) as t(tbl, cols)
+  loop
+    if to_regclass(format('public.%I', r.tbl)) is null
+       or exists (
+         select 1 from unnest(r.cols) c
+          where not exists (
+            select 1 from information_schema.columns ic
+             where ic.table_schema = 'public' and ic.table_name = r.tbl and ic.column_name = c
+          )
+       ) then
+      v_missing := v_missing || ' ' || r.tbl;
+    end if;
+  end loop;
+  if v_missing <> '' then
+    raise exception 'Stopped, nothing changed: public.% do not look like TRAC tables (wrong project?).', v_missing;
+  end if;
+end $$;
 
 do $$
 declare

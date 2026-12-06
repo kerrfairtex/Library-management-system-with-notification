@@ -65,11 +65,15 @@ test("defaults match Koha's (7 days, 2 renewals)", () => {
   assert.deepEqual({ ...DEFAULT_RENEWAL_RULE }, { renewalDays: 7, maxRenewals: 2 });
 });
 
-test("database refusals pass through; anything else becomes a safe sentence", () => {
+test("database refusals are reworded in plain words; anything else becomes a safe sentence", () => {
   const limit = "Renewal limit reached: this loan has been renewed 2 times, the most allowed for student.";
-  assert.equal(renewalErrorForPatron(limit), limit);
-  assert.match(renewalErrorForPatron("Cannot renew: another member is waiting for this title. Please return it by the due date."), /another member is waiting/);
+  assert.match(renewalErrorForPatron(limit), /used all your extensions/);
+  assert.match(renewalErrorForPatron("Cannot renew: another member is waiting for this title. Please return it by the due date."), /Someone else has reserved this book/);
+  assert.equal(renewalErrorForPatron("Cannot renew a returned loan."), "This book was already returned.");
   assert.match(renewalErrorForPatron("Member is inactive."), /membership is inactive/);
+  for (const db of [limit, "Cannot renew a returned loan."]) {
+    assert.doesNotMatch(renewalErrorForPatron(db), /\b(loan|renew)/i, "no library jargon reaches borrowers");
+  }
   const generic = renewalErrorForPatron('relation "loans" does not exist');
   assert.doesNotMatch(generic, /relation|loans/);
   assert.equal(renewalErrorForPatron(undefined), generic);

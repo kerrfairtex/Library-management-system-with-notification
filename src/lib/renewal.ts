@@ -59,24 +59,21 @@ export function renewalFineBlock(outstanding: number, threshold: number | null):
 }
 
 /**
- * renew_loan() raises plain exceptions. Its own messages are already written
- * for people; anything else (a connection error, a bug) gets a safe generic
- * sentence instead of database text.
+ * renew_loan() raises plain exceptions. Their database text stays as it is
+ * (scripts/verify-loan-guards.sh checks it); each known one is reworded here
+ * in the words the app uses. Anything else (a connection error, a bug) gets a
+ * safe generic sentence instead of database text.
  */
-const KNOWN_REFUSALS = [
-  /^Renewal limit reached/,
-  /^Cannot renew: another member is waiting/,
-  /^Cannot renew a returned loan/,
-  /^Member is inactive/,
+const KNOWN_REFUSALS: ReadonlyArray<[RegExp, string]> = [
+  [/^Renewal limit reached/, "You've used all your extensions for this book. Please return it by the due date."],
+  [/^Cannot renew: another member is waiting/, "Someone else has reserved this book, so it can't be extended. Please return it by the due date."],
+  [/^Cannot renew a returned loan/, "This book was already returned."],
+  [/^Member is inactive/, "Your library membership is inactive. Please contact the library desk."],
 ];
 
 export function renewalErrorForPatron(message: string | null | undefined): string {
   const text = (message ?? "").trim();
-  if (KNOWN_REFUSALS.some((re) => re.test(text))) {
-    if (text.startsWith("Member is inactive")) {
-      return "Your library membership is inactive. Please contact the library desk.";
-    }
-    return text;
-  }
+  const known = KNOWN_REFUSALS.find(([re]) => re.test(text));
+  if (known) return known[1];
   return "The due date wasn't extended. Please try again, or ask at the library desk.";
 }
