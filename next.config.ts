@@ -32,6 +32,10 @@ const shelfCSP =
   "worker-src 'self' blob:";
 
 const nextConfig: NextConfig = {
+  // Serve images straight from /public. Every image the pages use is small
+  // (under 65 KB), and Vercel's resizing service answered 402 "payment
+  // required" once the free quota ran out, which broke the login logos.
+  images: { unoptimized: true },
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },

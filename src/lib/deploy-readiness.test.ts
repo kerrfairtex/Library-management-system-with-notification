@@ -66,3 +66,7 @@ test("no UI link points at repository files that are not served", () => {
     assert.equal(read(file).includes('href="/docs/'), false, `${file} links to /docs/*`);
   }
 });
+
+test("images are served as-is, not through Vercel's paid resizing service", () => {
+  assert.match(read("next.config.ts"), /images:\s*\{\s*unoptimized:\s*true\s*\}/);
+});
