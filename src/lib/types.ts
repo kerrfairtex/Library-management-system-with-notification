@@ -205,6 +205,10 @@ export type Fine = {
   issuedBy: string | null;         // staff user who issued
   createdAt: string;
   paidAt: string | null;
+  /** Part of the fine a librarian waived (not paid). 0 when none. */
+  waivedAmount?: number;
+  waivedAt?: string | null;
+  waiveReason?: string | null;
 };
 
 export type CirculationRule = {
