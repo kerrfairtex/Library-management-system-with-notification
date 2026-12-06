@@ -48,7 +48,8 @@ export default function SettingsPage() {
   const isAdmin = me?.user?.role === "admin";
 
   const { data, loading, error, reload } = useApi<CirculationSettings>("/api/settings/circulation");
-  const { data: rulesData, reload: reloadRules } = useApi<{ circulationRules: CirculationRule[] }>("/api/circulation-rules");
+  const { data: rulesData, loading: rulesLoading, error: rulesError, reload: reloadRules } =
+    useApi<{ circulationRules: CirculationRule[] }>("/api/circulation-rules");
 
   const [form, setForm] = useState<CirculationSettings>(defaultSettings);
 
@@ -151,10 +152,11 @@ export default function SettingsPage() {
     setRuleBusy(true);
     setRuleError(null);
     try {
-      await apiJson("/api/circulation-rules", {
-        method: editingRule ? "PATCH" : "POST",
-        body: JSON.stringify({ ...ruleForm }),
-      });
+      // Editing goes to the rule's own address; adding goes to the list.
+      await apiJson(
+        editingRule ? `/api/circulation-rules/${encodeURIComponent(editingRule.memberType)}` : "/api/circulation-rules",
+        { method: editingRule ? "PATCH" : "POST", body: JSON.stringify({ ...ruleForm }) }
+      );
       setRuleModalOpen(false);
       await reloadRules();
     } catch (err) {
@@ -174,10 +176,7 @@ export default function SettingsPage() {
     if (!ok) return;
     setActionError(null);
     try {
-      await apiJson("/api/circulation-rules", {
-        method: "DELETE",
-        body: JSON.stringify({ memberType }),
-      });
+      await apiJson(`/api/circulation-rules/${encodeURIComponent(memberType)}`, { method: "DELETE" });
       await reloadRules();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "The rule wasn’t deleted. Try again.");
@@ -226,10 +225,11 @@ export default function SettingsPage() {
         {/* Circulation Rules Section */}
         <section className="space-y-4 mb-8">
           <h2 className="text-lg font-semibold">Borrowing rules by account type</h2>
+          {rulesError && <ErrorState message={rulesError} onRetry={reloadRules} />}
           <Table
             caption="Borrowing rules by account type"
             columns={["Account type", "Days to borrow", "Days per extension", "Max extensions", "Max books", "Fine/day (₱)", { label: "Actions", hideLabel: true }]}
-            loading={loading}
+            loading={rulesLoading}
             isEmpty={!rulesData?.circulationRules || rulesData.circulationRules.length === 0}
             empty={{ title: "No rules yet", body: "Every account type uses the general rules below. Add a rule to override them." }}
           >

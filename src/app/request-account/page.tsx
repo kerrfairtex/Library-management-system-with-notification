@@ -91,6 +91,7 @@ function RequestForm() {
         <p className="login-form-subtitle">
           For TRAC students, faculty and teachers. A librarian checks your school ID before your account works.
         </p>
+        <p className="request-required-note">* required</p>
       </header>
 
       {error && (
@@ -100,76 +101,85 @@ function RequestForm() {
       )}
 
       <div className="request-grid">
-        <fieldset>
-          <legend className="label">I am a</legend>
-          <div className="request-types">
-            {REQUESTABLE_ROLES.map((role) => (
-              <label key={role} className="request-type">
-                <input
-                  type="radio"
-                  name="role"
-                  value={role}
-                  checked={form.role === role}
-                  onChange={() => set({ role, courseId: "", yearLevel: "", section: "" })}
-                />
-                {TYPE_LABEL[role]}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <section className="request-section" aria-labelledby="about-you">
+          <h3 id="about-you" className="request-section-title">About you</h3>
+          <fieldset>
+            <legend className="label">I am a *</legend>
+            <div className="request-types">
+              {REQUESTABLE_ROLES.map((role) => (
+                <label key={role} className="request-type">
+                  <input
+                    type="radio"
+                    name="role"
+                    value={role}
+                    checked={form.role === role}
+                    onChange={() => set({ role, courseId: "", yearLevel: "", section: "" })}
+                  />
+                  {TYPE_LABEL[role]}
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
-        <div>
-          <label className="label" htmlFor="name">Full name</label>
-          <input id="name" className="field" autoComplete="name" required maxLength={120}
-            value={form.name} onChange={(e) => set({ name: e.target.value })} />
-        </div>
-
-        <div className="request-grid request-grid-2">
           <div>
-            <label className="label" htmlFor="email">Email</label>
-            <input id="email" className="field" type="email" inputMode="email" autoComplete="email" required
-              value={form.email} onChange={(e) => set({ email: e.target.value })} placeholder="name@example.com" />
+            <label className="label" htmlFor="name">Full name *</label>
+            <input id="name" className="field" autoComplete="name" required maxLength={120}
+              value={form.name} onChange={(e) => set({ name: e.target.value })} />
           </div>
-          <div>
-            <label className="label" htmlFor="phone">Phone (optional)</label>
-            <input id="phone" className="field" type="tel" inputMode="tel" autoComplete="tel"
-              value={form.phone} onChange={(e) => set({ phone: e.target.value })} />
-          </div>
-        </div>
 
-        <div>
-          <label className="label" htmlFor="studentId">{idNumberLabel(form.role)}</label>
-          <input id="studentId" className="field" required autoComplete="off" spellCheck={false} maxLength={30}
-            value={form.studentId} onChange={(e) => set({ studentId: e.target.value })} placeholder="2026-00125" />
-          <p className="text-muted mt-1 text-xs">Exactly as printed on your school ID. The librarian compares the two.</p>
-        </div>
-
-        {master.error ? (
-          <p className="text-muted text-sm">
-            The department list didn&apos;t load. You can still send the request; the librarian adds it at the desk.
-          </p>
-        ) : (
-          <AcademicFields
-            mode={form.role === "student" ? "student" : "department"}
-            master={lists}
-            value={form}
-            onChange={(patch) => set(patch)}
-          />
-        )}
-
-        <div className="request-grid request-grid-2">
-          <div>
-            <label className="label" htmlFor="password">Password</label>
-            <input id="password" className="field" type="password" autoComplete="new-password" required
-              minLength={MIN_PASSWORD_LENGTH} value={form.password} onChange={(e) => set({ password: e.target.value })} />
-            <p className="text-muted mt-1 text-xs">At least {MIN_PASSWORD_LENGTH} characters.</p>
+          <div className="request-grid request-grid-2">
+            <div>
+              <label className="label" htmlFor="email">Email *</label>
+              <input id="email" className="field" type="email" inputMode="email" autoComplete="email" required
+                value={form.email} onChange={(e) => set({ email: e.target.value })} placeholder="name@example.com" />
+            </div>
+            <div>
+              <label className="label" htmlFor="phone">Phone (optional)</label>
+              <input id="phone" className="field" type="tel" inputMode="tel" autoComplete="tel"
+                value={form.phone} onChange={(e) => set({ phone: e.target.value })} />
+            </div>
           </div>
+        </section>
+
+        <section className="request-section" aria-labelledby="school-details">
+          <h3 id="school-details" className="request-section-title">School details</h3>
           <div>
-            <label className="label" htmlFor="confirmPassword">Type it again</label>
-            <input id="confirmPassword" className="field" type="password" autoComplete="new-password" required
-              value={form.confirmPassword} onChange={(e) => set({ confirmPassword: e.target.value })} />
+            <label className="label" htmlFor="studentId">{idNumberLabel(form.role)} *</label>
+            <input id="studentId" className="field" required autoComplete="off" spellCheck={false} maxLength={30}
+              value={form.studentId} onChange={(e) => set({ studentId: e.target.value })} placeholder="2026-00125" />
+            <p className="field-hint">Exactly as printed on your school ID. The librarian compares the two.</p>
           </div>
-        </div>
+
+          {master.error ? (
+            <p className="field-hint">
+              The department list didn&apos;t load. You can still send the request; the librarian adds it at the desk.
+            </p>
+          ) : (
+            <AcademicFields
+              mode={form.role === "student" ? "student" : "department"}
+              master={lists}
+              value={form}
+              onChange={(patch) => set(patch)}
+            />
+          )}
+        </section>
+
+        <section className="request-section" aria-labelledby="password-title">
+          <h3 id="password-title" className="request-section-title">Password</h3>
+          <div className="request-grid request-grid-2">
+            <div>
+              <label className="label" htmlFor="password">Password *</label>
+              <input id="password" className="field" type="password" autoComplete="new-password" required
+                minLength={MIN_PASSWORD_LENGTH} value={form.password} onChange={(e) => set({ password: e.target.value })} />
+              <p className="field-hint">At least {MIN_PASSWORD_LENGTH} characters.</p>
+            </div>
+            <div>
+              <label className="label" htmlFor="confirmPassword">Type it again *</label>
+              <input id="confirmPassword" className="field" type="password" autoComplete="new-password" required
+                value={form.confirmPassword} onChange={(e) => set({ confirmPassword: e.target.value })} />
+            </div>
+          </div>
+        </section>
 
         {/* Hidden from people; bots that fill every field are ignored. */}
         <div className="request-hp" aria-hidden="true">
@@ -199,6 +209,7 @@ function RequestForm() {
 export default function RequestAccountPage() {
   return (
     <LoginShell
+      wide
       headline="Get a library account"
       support="Send a request, then show your school ID at the library desk. Only people on campus get access."
     >

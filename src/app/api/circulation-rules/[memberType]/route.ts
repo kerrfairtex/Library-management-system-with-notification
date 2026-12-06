@@ -1,7 +1,8 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { serverError } from "@/lib/server-error";
 import { requireCapability } from "@/lib/authz";
 import { upsertCirculationRule, deleteCirculationRule } from "@/lib/store";
+import { isRuleMemberType, parseRuleInput } from "@/lib/circulation-rule-input";
 
 export async function PATCH(
   request: Request,
@@ -15,22 +16,13 @@ export async function PATCH(
 
   try {
     const { memberType } = await params;
-    const body = await request.json();
-    const { loanDays, renewalDays, maxRenewals, maxLoans, finePerDay } = body;
+    const body = (await request.json()) as Record<string, unknown>;
+    // Every value is required: a missing one used to fall back to a default
+    // silently, so a half-filled form could change the rule unnoticed.
+    const parsed = parseRuleInput(memberType, body ?? {});
+    if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
 
-    const validTypes = ["student", "faculty", "teacher", "staff"];
-    if (!validTypes.includes(memberType)) {
-      return NextResponse.json({ error: "Invalid memberType." }, { status: 400 });
-    }
-
-    const rule = await upsertCirculationRule({
-      memberType: memberType as "student" | "faculty" | "teacher" | "staff",
-      loanDays: loanDays !== undefined ? Number(loanDays) : 14,
-      renewalDays: renewalDays !== undefined ? Number(renewalDays) : 7,
-      maxRenewals: maxRenewals !== undefined ? Number(maxRenewals) : 2,
-      maxLoans: maxLoans !== undefined ? Number(maxLoans) : 3,
-      finePerDay: finePerDay !== undefined ? Number(finePerDay) : 0,
-    });
+    const rule = await upsertCirculationRule(parsed.rule);
 
     return NextResponse.json(rule);
   } catch (error) {
@@ -51,12 +43,11 @@ export async function DELETE(
   try {
     const { memberType } = await params;
 
-    const validTypes = ["student", "faculty", "teacher", "staff"];
-    if (!validTypes.includes(memberType)) {
-      return NextResponse.json({ error: "Invalid memberType." }, { status: 400 });
+    if (!isRuleMemberType(memberType)) {
+      return NextResponse.json({ error: "Choose an account type: student, faculty, teacher or staff." }, { status: 400 });
     }
 
-    const deleted = await deleteCirculationRule(memberType as "student" | "faculty" | "teacher" | "staff");
+    const deleted = await deleteCirculationRule(memberType);
     if (!deleted) return NextResponse.json({ error: "Borrowing rule not found." }, { status: 404 });
 
     return NextResponse.json({ success: true });
