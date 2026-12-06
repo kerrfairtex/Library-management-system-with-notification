@@ -21,7 +21,7 @@ const PATRON: NavSection[] = [
       { href: "/", label: "Home", icon: "home" },
       { href: "/books", label: "Find books", icon: "search", capability: "books.read" },
       { href: "/my-loans", label: "My borrowed books", icon: "book" },
-      { href: "/holds", label: "My reservations", icon: "hourglass" },
+      { href: "/my-loans#holds", label: "My reservations", icon: "hourglass" },
       { href: "/fines", label: "My fines", icon: "wallet" },
     ],
   },

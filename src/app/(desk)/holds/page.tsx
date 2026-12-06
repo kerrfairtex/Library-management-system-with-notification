@@ -1,16 +1,22 @@
 "use client";
 
 /*
- * Holds & borrow requests. Staff approve, reject, check out, fulfil or
- * cancel from one queue; patrons see and cancel their own.
+ * Reservations & borrow requests: the staff queue. Staff approve or reject
+ * requests, set a copy aside for the next reservation, lend what's ready,
+ * and cancel. Borrowers have their reservations (with pause, resume and
+ * their place in line) on My borrowed books, so /holds sends them there.
  */
 
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { csrfHeaders, useApi } from "@/lib/hooks";
 import { useDeskSession } from "@/components/DeskSessionProvider";
 import { formatDate } from "@/lib/utils";
-import { useState } from "react";
 import { canAccess } from "@/lib/permissions";
 import { statusLabel, statusTone } from "@/lib/status-tone";
+import { holdView, queuePositions } from "@/lib/hold-queue";
+import { matchesQuery } from "@/lib/loan-list";
+import { queueRows, type QueueFilter, type QueueRow } from "@/lib/reservation-queue";
 import { Badge, Button, ButtonLink, Card, ErrorState, PageHeader, Table, useDialogs } from "@/components/ui";
 
 // Force dynamic rendering - this page needs session and database access
@@ -24,7 +30,7 @@ type BorrowRequestRow = {
   priority: number;
   placedAt: string;
   kind?: string;
-  expiresAt?: string;
+  expiresAt?: string | null;
   isbn: string | null;
   bookTitle: string;
   bookAuthor: string | null;
@@ -40,50 +46,126 @@ type HoldRow = {
   priority: number;
   placed_at: string;
   kind?: string;
-  expires_at?: string;
+  expires_at?: string | null;
+  suspended_at?: string | null;
 };
 
+const FILTERS: readonly (readonly [QueueFilter, string])[] = [
+  ["all", "All"],
+  ["ready", "Ready for pickup"],
+  ["approve", "To approve"],
+  ["waiting", "Waiting in line"],
+];
+
 export default function HoldsPage() {
-  const { session: me } = useDeskSession();
+  const router = useRouter();
+  const { session: me, loading: sessionLoading } = useDeskSession();
   const canManage = me?.user ? canAccess(me.user, "loans.manage") : false;
-  const { data, loading, error, reload } = useApi<{ holds: HoldRow[] }>("/api/holds");
-  const requestsApi = useApi<{ requests: BorrowRequestRow[] }>("/api/borrow-requests");
-  const { data: booksData } = useApi<{ books: { id: string; title: string }[] }>("/api/books");
-  // /api/members returns a plain array (staff only); patrons never load it.
-  const { data: membersData } = useApi<{ id: string; name: string }[]>(canManage ? "/api/members" : null);
+  const isBorrower = Boolean(me?.user) && !canManage;
+
+  // Borrowers manage their reservations on My borrowed books.
+  useEffect(() => {
+    if (isBorrower) router.replace("/my-loans#holds");
+  }, [isBorrower, router]);
+
+  const { data, loading, error, reload } = useApi<{ holds: HoldRow[] }>(canManage ? "/api/holds" : null);
+  const requestsApi = useApi<{ requests: BorrowRequestRow[] }>(canManage ? "/api/borrow-requests" : null);
+  const { data: booksData } = useApi<{ books: { id: string; title: string; author?: string | null }[] }>(
+    canManage ? "/api/books" : null
+  );
+  // /api/members returns a plain array (staff only).
+  const { data: membersData } = useApi<{ id: string; name: string; studentId?: string | null }[]>(
+    canManage ? "/api/members" : null
+  );
+  const [filter, setFilter] = useState<QueueFilter>("all");
+  const [query, setQuery] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
   const dialogs = useDialogs();
 
-  const holds = data?.holds ?? [];
-  const requests = requestsApi.data?.requests ?? [];
-  const books = booksData?.books ?? [];
-  const members = Array.isArray(membersData) ? membersData : [];
-  const memberName = (id: string) => members.find((m) => m.id === id)?.name ?? "Unknown borrower";
-  const bookTitle = (id: string) => books.find((b) => b.id === id)?.title ?? "Unknown title";
-  // /api/holds also returns open borrow requests; they're listed once, from
-  // /api/borrow-requests, so drop them here to avoid duplicate rows.
-  const staffHolds = holds.filter((h) => h.kind !== "borrow_request");
-  const isLoading = loading || requestsApi.loading;
+  const isLoading = sessionLoading || loading || requestsApi.loading;
   const loadError = error || requestsApi.error;
   const reloadAll = () => {
     void reload();
     void requestsApi.reload();
   };
 
-  async function send(id: string, isRequest: boolean, payload: Record<string, unknown>) {
-    setBusy(id);
+  const rows = useMemo(() => {
+    const books = new Map((booksData?.books ?? []).map((b) => [b.id, b]));
+    const members = new Map((Array.isArray(membersData) ? membersData : []).map((m) => [m.id, m]));
+    // /api/holds also returns open borrow requests; they're listed once,
+    // from /api/borrow-requests.
+    const holds = (data?.holds ?? []).filter((h) => h.kind !== "borrow_request");
+    const positions = queuePositions(holds);
+    return queueRows(
+      holds.map((h) => {
+        const view = holdView(h, positions[h.id], formatDate);
+        return {
+          id: h.id,
+          isRequest: false,
+          status: h.status,
+          paused: Boolean(h.suspended_at),
+          title: books.get(h.book_id)?.title ?? "Unknown title",
+          author: books.get(h.book_id)?.author ?? null,
+          borrower: members.get(h.member_id)?.name ?? "Unknown borrower",
+          borrowerId: members.get(h.member_id)?.studentId ?? null,
+          placedAt: h.placed_at,
+          pickupBy: h.expires_at ?? null,
+          label: view.label,
+          tone: view.tone,
+        };
+      }),
+      (requestsApi.data?.requests ?? []).map((r) => ({
+        id: r.id,
+        isRequest: true,
+        status: r.status,
+        paused: false,
+        title: r.bookTitle || books.get(r.bookId)?.title || "Unknown title",
+        author: r.bookAuthor ?? books.get(r.bookId)?.author ?? null,
+        borrower: r.memberName || members.get(r.memberId)?.name || "Unknown borrower",
+        borrowerId: members.get(r.memberId)?.studentId ?? null,
+        placedAt: r.placedAt,
+        pickupBy: r.expiresAt ?? null,
+        label:
+          r.status === "ready"
+            ? r.expiresAt
+              ? `Ready — pick up by ${formatDate(r.expiresAt)}`
+              : "Ready for pickup"
+            : r.status === "pending"
+              ? "Needs approval"
+              : statusLabel(r.status),
+        tone: r.status === "ready" ? "ok" : r.status === "pending" ? "warn" : statusTone(r.status),
+      }))
+    );
+  }, [data, requestsApi.data, booksData, membersData]);
+
+  const searched = useMemo(
+    () => rows.filter((r) => matchesQuery(query, r.title, r.author, r.borrower, r.borrowerId)),
+    [rows, query]
+  );
+  const counts = useMemo(() => {
+    const c: Record<QueueFilter, number> = { all: searched.length, ready: 0, approve: 0, waiting: 0 };
+    for (const r of searched) c[r.group] += 1;
+    return c;
+  }, [searched]);
+  const shown = filter === "all" ? searched : searched.filter((r) => r.group === filter);
+
+  async function send(row: QueueRow, action: string, extra: Record<string, unknown> = {}, message?: string) {
+    setBusy(`${row.id}:${action}`);
     setActionError(null);
+    setDone(null);
     try {
-      const res = await fetch(isRequest ? "/api/borrow-requests" : "/api/holds", {
+      const res = await fetch(row.isRequest ? "/api/borrow-requests" : "/api/holds", {
         method: "PATCH",
         headers: { "Content-Type": "application/json", ...csrfHeaders() },
-        body: JSON.stringify({ id, ...payload }),
+        body: JSON.stringify({ id: row.id, action, ...extra }),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
         throw new Error(body.error ?? "That didn’t go through. Try again.");
       }
+      if (message) setDone(message);
       reloadAll();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "That didn’t go through. Try again.");
@@ -92,83 +174,44 @@ export default function HoldsPage() {
     }
   }
 
-  const act = (id: string, action: string, isRequest = false) => send(id, isRequest, { action });
-  const checkoutRequest = (id: string) => send(id, true, { action: "checkout", days: 14 });
-
-  async function reject(id: string) {
+  async function reject(row: QueueRow) {
     const reason = await dialogs.prompt({
       title: "Reject this request?",
-      message: "The borrower gets a notice. Adding a reason helps them understand.",
+      message: `${row.borrower} gets a notice. Adding a reason helps them understand.`,
       label: "Reason (optional)",
       multiline: true,
       confirmLabel: "Reject request",
       danger: true,
     });
     if (reason === null) return;
-    await send(id, true, { action: "reject", reason: reason.trim() || undefined });
+    await send(row, "reject", { reason: reason.trim() || undefined }, `Rejected ${row.borrower}’s request for “${row.title}”.`);
+  }
+
+  async function cancel(row: QueueRow) {
+    const ok = await dialogs.confirm({
+      title: row.isRequest ? "Cancel this borrow request?" : "Cancel this reservation?",
+      message:
+        row.status === "ready"
+          ? `The copy set aside for ${row.borrower} goes back on the shelf, or to the next borrower in line.`
+          : `${row.borrower} loses their place for “${row.title}”.`,
+      confirmLabel: row.isRequest ? "Cancel request" : "Cancel reservation",
+      danger: true,
+    });
+    if (!ok) return;
+    await send(row, "cancel", {}, `Cancelled ${row.borrower}’s ${row.isRequest ? "request" : "reservation"} for “${row.title}”.`);
   }
 
   if (!canManage) {
-    const myHolds = holds.filter((h) => h.kind !== "borrow_request");
-    const rows = [
-      ...myHolds.map((h) => ({
-        id: h.id,
-        title: bookTitle(h.book_id),
-        type: "Reservation",
-        placed: h.placed_at,
-        status: h.status,
-        isRequest: false,
-      })),
-      ...requests.map((r) => ({
-        id: r.id,
-        title: r.bookTitle,
-        type: "Borrow request",
-        placed: r.placedAt,
-        status: r.status,
-        isRequest: true,
-      })),
-    ];
     return (
       <div>
-        <PageHeader
-          title="My reservations & requests"
-          subtitle="Books you’re waiting for and requests waiting for a librarian."
-          action={<ButtonLink href="/books">Find books</ButtonLink>}
-        />
-        {actionError && <ErrorState message={actionError} />}
-        <Card>
-          <Table
-            caption="My reservations and borrow requests"
-            columns={["Title", "Type", "Placed on", "Status", { label: "Actions", hideLabel: true }]}
-            loading={isLoading}
-            error={loadError}
-            onRetry={reloadAll}
-            isEmpty={rows.length === 0}
-            empty={{
-              title: "No reservations or requests",
-              body: "Reserve a book someone else has, or ask to borrow one that’s on the shelf.",
-              action: <ButtonLink href="/books" variant="primary">Browse books</ButtonLink>,
-            }}
-          >
-            {rows.map((r) => (
-              <tr key={r.id}>
-                <td className="font-semibold">{r.title}</td>
-                <td>{r.type}</td>
-                <td>{formatDate(r.placed)}</td>
-                <td>
-                  <Badge tone={statusTone(r.status)}>{statusLabel(r.status)}</Badge>
-                </td>
-                <td>
-                  {(r.status === "pending" || r.status === "ready") && (
-                    <Button busy={busy === r.id} busyLabel="Cancelling…" onClick={() => act(r.id, "cancel", r.isRequest)}>
-                      Cancel
-                    </Button>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </Table>
-        </Card>
+        <PageHeader title="Reservations" subtitle={isBorrower ? "Opening your reservations…" : "Loading…"} />
+        {isBorrower && (
+          <Card>
+            <p>
+              Your reservations are on <a className="link" href="/my-loans#holds">My borrowed books</a>.
+            </p>
+          </Card>
+        )}
       </div>
     );
   }
@@ -177,73 +220,140 @@ export default function HoldsPage() {
     <div>
       <PageHeader
         title="Reservations & requests"
-        subtitle="Approve a borrow request so it's ready for pickup. When the borrower comes, lend them the book."
+        subtitle="Approve borrow requests, set a copy aside for the next borrower in line, and lend what’s ready for pickup."
         action={<ButtonLink href="/circulation">Back to Borrow & return</ButtonLink>}
       />
       {actionError && <ErrorState message={actionError} />}
+      {done && (
+        <p role="status" className="mb-3 text-sm font-semibold">
+          {done}
+        </p>
+      )}
       <Card>
+        <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Show reservations and requests">
+            {FILTERS.map(([key, label]) => (
+              <Button
+                key={key}
+                variant={filter === key ? "primary" : "ghost"}
+                aria-pressed={filter === key}
+                onClick={() => setFilter(key)}
+              >
+                {label}
+                <span className="tabular-nums opacity-80"> {isLoading ? "" : counts[key].toLocaleString("en-US")}</span>
+              </Button>
+            ))}
+          </div>
+          <div className="lg:w-80">
+            <label htmlFor="holds-q" className="sr-only">Search reservations and requests</label>
+            <input
+              id="holds-q"
+              type="search"
+              className="field"
+              placeholder="Book, author, borrower or ID number"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+        </div>
+
         <Table
           caption="Reservations and borrow requests"
-          columns={["Place in line", "Title", "Borrower", "Placed on", "Type", "Status", { label: "Actions", hideLabel: true }]}
+          columns={["Book", "Borrower", "Type", "Placed on", "Status", { label: "Actions", hideLabel: true }]}
           loading={isLoading}
           error={loadError}
           onRetry={reloadAll}
-          isEmpty={staffHolds.length === 0 && requests.length === 0}
-          empty={{ title: "No reservations or requests", body: "New reservations and borrow requests appear here." }}
+          isEmpty={shown.length === 0}
+          empty={
+            query.trim()
+              ? { title: "No matches", body: "Try another book title, borrower name or ID number." }
+              : filter === "all"
+                ? { title: "No reservations or requests", body: "New reservations and borrow requests appear here." }
+                : { title: "Nothing here right now", body: "Pick another filter to see the rest." }
+          }
         >
-          {staffHolds.map((h) => (
-            <tr key={h.id}>
-              <td>#{h.priority}</td>
-              <td className="font-semibold">{bookTitle(h.book_id)}</td>
-              <td>{memberName(h.member_id)}</td>
-              <td>{formatDate(h.placed_at)}</td>
-              <td>Reservation</td>
-              <td>
-                <Badge tone={statusTone(h.status)}>{statusLabel(h.status)}</Badge>
-              </td>
-              <td>
-                <div className="flex flex-wrap justify-end gap-2">
-                  <Button variant="primary" disabled={busy === h.id} onClick={() => act(h.id, "fulfill")}>
-                    Fulfill
-                  </Button>
-                  <Button disabled={busy === h.id} onClick={() => act(h.id, "cancel")}>
-                    Cancel
-                  </Button>
-                </div>
-              </td>
-            </tr>
-          ))}
-          {requests.map((r) => {
-            const isBusy = busy === r.id;
+          {shown.map((row) => {
+            const rowBusy = busy?.startsWith(`${row.id}:`) ?? false;
+            const is = (action: string) => busy === `${row.id}:${action}`;
+            const off = (action: string) => rowBusy && !is(action);
             return (
-              <tr key={r.id}>
-                <td>#{r.priority}</td>
-                <td className="font-semibold">{r.bookTitle || bookTitle(r.bookId)}</td>
-                <td>{r.memberName || memberName(r.memberId)}</td>
-                <td>{formatDate(r.placedAt)}</td>
-                <td>Request</td>
+              <tr key={`${row.isRequest ? "r" : "h"}-${row.id}`}>
                 <td>
-                  <Badge tone={statusTone(r.status)}>{statusLabel(r.status)}</Badge>
+                  <p className="font-semibold">{row.title}</p>
+                  {row.author && <p className="text-muted text-xs">{row.author}</p>}
+                </td>
+                <td>
+                  <p>{row.borrower}</p>
+                  {row.borrowerId && <p className="text-muted text-xs">{row.borrowerId}</p>}
+                </td>
+                <td>{row.isRequest ? "Borrow request" : "Reservation"}</td>
+                <td className="whitespace-nowrap">{formatDate(row.placedAt)}</td>
+                <td>
+                  <Badge tone={row.tone}>{row.label}</Badge>
                 </td>
                 <td>
                   <div className="flex flex-wrap justify-end gap-2">
-                    {r.status === "pending" && (
+                    {row.isRequest && row.status === "pending" && (
                       <>
-                        <Button variant="primary" disabled={isBusy} onClick={() => act(r.id, "approve", true)}>
+                        <Button
+                          variant="primary"
+                          busy={is("approve")}
+                          busyLabel="Approving…"
+                          disabled={off("approve")}
+                          onClick={() => send(row, "approve", {}, `Approved. “${row.title}” is set aside for ${row.borrower}, who gets a notice.`)}
+                          aria-label={`Approve ${row.borrower}’s request for ${row.title}`}
+                        >
                           Approve
                         </Button>
-                        <Button variant="danger" disabled={isBusy} onClick={() => reject(r.id)}>
+                        <Button
+                          variant="danger"
+                          disabled={rowBusy}
+                          onClick={() => reject(row)}
+                          aria-label={`Reject ${row.borrower}’s request for ${row.title}`}
+                        >
                           Reject
                         </Button>
                       </>
                     )}
-                    {r.status === "ready" && (
-                      <Button variant="primary" disabled={isBusy} onClick={() => checkoutRequest(r.id)}>
+                    {row.isRequest && row.status === "ready" && (
+                      <Button
+                        variant="primary"
+                        busy={is("checkout")}
+                        busyLabel="Lending…"
+                        disabled={off("checkout")}
+                        onClick={() => send(row, "checkout", {}, `Lent “${row.title}” to ${row.borrower}.`)}
+                        aria-label={`Lend ${row.title} to ${row.borrower}`}
+                      >
                         Lend
                       </Button>
                     )}
-                    {["pending", "ready"].includes(r.status) && (
-                      <Button disabled={isBusy} onClick={() => act(r.id, "cancel", true)}>
+                    {!row.isRequest && row.status === "pending" && !row.paused && (
+                      <Button
+                        variant="primary"
+                        busy={is("fulfill")}
+                        busyLabel="Setting aside…"
+                        disabled={off("fulfill")}
+                        onClick={() => send(row, "fulfill", {}, `“${row.title}” is set aside for ${row.borrower}, who gets a notice to pick it up.`)}
+                        aria-label={`Set aside a copy of ${row.title} for ${row.borrower}`}
+                        title="Put a copy aside for this borrower and tell them it’s ready"
+                      >
+                        Set aside a copy
+                      </Button>
+                    )}
+                    {!row.isRequest && row.status === "ready" && (
+                      <ButtonLink href="/circulation/checkout" variant="primary">
+                        Lend
+                      </ButtonLink>
+                    )}
+                    {(row.status === "ready" || (!row.isRequest && row.status === "pending")) && (
+                      <Button
+                        variant="ghost"
+                        busy={is("cancel")}
+                        busyLabel="Cancelling…"
+                        disabled={off("cancel")}
+                        onClick={() => cancel(row)}
+                        aria-label={`Cancel ${row.borrower}’s ${row.isRequest ? "request" : "reservation"} for ${row.title}`}
+                      >
                         Cancel
                       </Button>
                     )}
