@@ -1012,6 +1012,20 @@ canvas:focus-visible {
   border-radius: 50%;
 }
 
+.site-header__actions {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+}
+
+/* The college logo needs room; on narrow phones only the library seal shows. */
+@media (max-width: 479px) {
+  .site-header__seal--college {
+    display: none;
+  }
+}
+
 .site-header__lockup {
   display: flex;
   flex-direction: column;
@@ -1070,6 +1084,21 @@ canvas:focus-visible {
 
 .shelf-btn:active {
   background: var(--shelf-brand-press);
+}
+
+/* Secondary button: Sign up (request an account). */
+.shelf-btn--quiet {
+  border-color: var(--shelf-line-strong);
+  background: var(--shelf-surface);
+  color: var(--ink);
+}
+
+.shelf-btn--quiet:hover {
+  background: var(--shelf-hover);
+}
+
+.shelf-btn--quiet:active {
+  background: var(--shelf-hover);
 }
 
 /* Optically on the text baseline: the glyph's base sits with the letters'. */

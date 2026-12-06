@@ -2,9 +2,10 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { resolveDeploymentOrigin } from "@/lib/deploy-config";
 
-// No silent production fallback: bookshelf links appear only when configured.
+// A separately hosted bookshelf (NEXT_PUBLIC_SHELF_ORIGIN) wins; otherwise
+// link to this app's own /shelf. Never a hard-coded production host.
 const SHELF = resolveDeploymentOrigin(process.env.NEXT_PUBLIC_SHELF_ORIGIN, "NEXT_PUBLIC_SHELF_ORIGIN");
-export const shelfOrigin = SHELF.ok ? SHELF.value : "";
+export const shelfOrigin = SHELF.ok ? SHELF.value : "/shelf";
 
 function LoginBrand({ headline, support }: { headline: string; support: string }) {
   return (
