@@ -65,3 +65,8 @@ test("each book's details open scrolled to the top", () => {
   assert.match(shelf, /detailsCopyRef\.current\.scrollTop = 0/);
   assert.match(shelf, /\}, \[selectedIndex\]\);/);
 });
+
+test("header logos are large but fit inside the bar", () => {
+  assert.match(rule(".site-header__seal"), /width: 44px/, "44px on phones (bar is 56px)");
+  assert.match(css, /\.site-header__seal \{\s*width: 52px;/, "52px from 761px (bar is 64px)");
+});
