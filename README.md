@@ -13,7 +13,7 @@ Brand assets live in `public/branding/` (`trac-library-seal.jpg`, `trac-library-
 - **Notifications** — overdue, due soon, reserved book ready/expired, book lent, book returned, new book/member, and low-stock alerts; optional **e-mail copies** to members
 - **Reservations** — a reserved book that is ready waits 3 days for pickup, then is released
 - **Fine limit** — optional `FINE_BLOCK_THRESHOLD` stops lending while unpaid fines reach the limit
-- **Login** — staff sign-in with session cookie protection for desk and APIs, plus Google sign-up/sign-in
+- **Login** — staff sign-in with session cookie protection for desk and APIs, plus a public Request an account form that a librarian approves
 - **Desk dashboard** — live stats, recently borrowed books, and alert feed
 - **Persistent storage** — Supabase Postgres (`books`, `members`, `loans`, `notifications`, optional `users`)
 
@@ -95,20 +95,15 @@ Open [http://localhost:3000](http://localhost:3000). You’ll be redirected to t
 
 Staff accounts live in the Supabase `users` table (`password_hash` is a `salt:scrypt` string from `hashPassword` in `src/lib/auth.ts`). You can add more accounts either by re-running/editing `scripts/seed-users.mjs` or by inserting rows directly with the same hashing scheme.
 
-### Google sign-in
+### Account requests (no Google sign-in)
 
-"Sign up with Google" uses Supabase Auth's OAuth flow:
+There is no self sign-up and no Google sign-in, so nobody off campus can make an account. New students, faculty and teachers use **Request an account** on the sign-in page (`/request-account`):
 
-1. In the Supabase dashboard, enable the **Google** provider under Authentication → Providers and add your Google OAuth client ID/secret.
-2. In **Google Cloud** → OAuth client → Authorized redirect URIs, add **only** Supabase's callback (not the Vercel app URL):
-   `https://wapnzuawqhekgkqpgphj.supabase.co/auth/v1/callback`
-3. In Supabase → Authentication → URL Configuration, set Site URL to your app origin and add Redirect URL:
-   `https://library-management-system-with-notification-kerros.vercel.app/auth/callback`
-4. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or `NEXT_PUBLIC_SUPABASE_ANON_KEY`) so the browser can start the OAuth handshake.
+1. They enter their name, email, ID number, department (plus course, year and section for students) and a password.
+2. `POST /api/account-requests` saves a `pending` account (its borrower record is inactive) and notifies the librarians. It is rate-limited per IP and has a hidden bot field.
+3. The person brings their school ID to the desk. A librarian compares it with the request and clicks **Approve** under **Account requests** on the User accounts page. That turns on the account and the borrower record. An admin can **Reject** a request instead.
 
-If you see **“OAuth state parameter missing”**, the Google client is almost always redirecting to the wrong place (often the Vercel `/auth/callback` instead of the Supabase `/auth/v1/callback` above). Fix the Google redirect URI, then try again from the login button (don’t open the callback URL by hand).
-
-On first sign-in, a row is created in the `users` table for the Google account (role defaults to `student`) and a normal TRAC session cookie is issued — no separate Google-only auth path to maintain. New visitors can Sign up with Google unless you turn that off or set an allowlist (see below).
+A pending account can't sign in: it gets *"Your account is awaiting librarian approval."*
 
 ## Scripts
 
@@ -129,7 +124,7 @@ On first sign-in, a row is created in the `users` table for the Google account (
 | `/api/auth/login` | POST | Sign in and set session cookie |
 | `/api/auth/logout` | POST | Clear session cookie |
 | `/api/auth/me` | GET | Current signed-in user |
-| `/api/auth/google` | POST | Exchange a verified Google session for a TRAC session cookie |
+| `/api/account-requests` | GET/POST | Public: department lists, and send an account request (saved as pending) |
 | `/api/books` | GET, POST | List / create books |
 | `/api/books/[id]` | PATCH, DELETE | Update / delete book |
 | `/api/isbn-lookup?isbn=` | GET | Title/author/year from Open Library (librarian/admin) |
@@ -183,32 +178,13 @@ Reads do not depend on that job: a loan is reported overdue as soon as its due d
 curl -H "Authorization: Bearer $CRON_SECRET" https://your-app.vercel.app/api/cron/refresh-loans
 ```
 
-## Google sign-in access
-
-Completing the Google handshake proves identity. By default, a first-time visitor is **not** provisioned (`GOOGLE_OPEN_SIGNUP` defaults to `false`) — they must have an admin-created `users` row first. To allow self sign-up as a `student` account:
-
-```bash
-GOOGLE_OPEN_SIGNUP=true
-```
-
-Self sign-ups are subject to the **membership verification gate**: an account matched by `GOOGLE_ALLOWED_DOMAINS`/`GOOGLE_ALLOWED_EMAILS` is activated immediately (the allowlist is the pre-approval), while an open sign-up is created with `status = pending` and appears in the **Pending verifications** queue on the admin's User accounts page — the librarian reviews and Approves (activates) or Rejects (removes) it. Pending accounts can browse the catalog but carry a verification banner and no borrowing capability (borrowing is staff-operated and member-gated anyway).
-
-Set `GOOGLE_OPEN_SIGNUP=false` to require an admin-created account first. To limit who may self sign-up, set an allowlist (when either is set, only matches are created — open sign-up no longer applies):
-
-```bash
-GOOGLE_ALLOWED_DOMAINS=trac.edu.ph,students.trac.edu.ph
-GOOGLE_ALLOWED_EMAILS=head.librarian@gmail.com
-```
-
-Subdomains of an allowed domain are accepted. Existing `users` rows can always sign in with Google regardless of these settings.
-
 ## Tests
 
 ```bash
 npm test
 ```
 
-Covers overdue derivation and the Google allowlist, including lookalike domains such as `trac.edu.ph.evil.com`.
+Covers overdue derivation, account requests, circulation rules and more.
 
 ## Notes
 
@@ -222,7 +198,7 @@ Covers overdue derivation and the Google allowlist, including lookalike domains 
 
 ## Troubleshooting
 
-### Login / Google sign-in 404, or the site shows “Files within /”
+### Login 404, or the site shows “Files within /”
 
 The Next.js app is not what Vercel is serving — usually because **Output Directory** was set to `public` (or Root Directory is wrong). Confirm the live homepage is the TRAC login page, not a directory listing. `vercel.json` clears that override; after it lands, redeploy from `main`.
 

@@ -186,13 +186,13 @@ export function DeskDashboard({
 
       <section className="grid gap-5 lg:grid-cols-3">
         <Panel
-          title="Sign-ups to approve"
+          title="Account requests"
           href="/staff"
           linkLabel={user.role === "admin" ? "User accounts" : "Borrower accounts"}
           loading={accounts.loading}
           error={accounts.error}
           onRetry={accounts.reload}
-          empty={signups.length === 0 ? { title: "No pending sign-ups", body: "New Google sign-ups waiting for approval appear here." } : null}
+          empty={signups.length === 0 ? { title: "No account requests", body: "Requests from the Request an account page appear here. Check the school ID before approving." } : null}
         >
           <ul className="space-y-2">
             {signups.slice(0, 5).map((u) => (

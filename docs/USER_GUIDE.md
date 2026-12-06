@@ -10,7 +10,7 @@
 
 TRAC Library is the web-based library management system of the **Tawi-Tawi Regional Agricultural College**, Bongao, Tawi-Tawi, Philippines. It digitizes adding books, borrowing and returns, reservations, fines, and borrower notifications. It includes an interactive 3D bookshelf.
 
-**Stack:** Next.js · React 19 · TypeScript · Tailwind CSS · Supabase PostgreSQL · Three.js · cookie-based HMAC-SHA256 sessions · optional Google OAuth
+**Stack:** Next.js · React 19 · TypeScript · Tailwind CSS · Supabase PostgreSQL · Three.js · cookie-based HMAC-SHA256 sessions
 
 **Roles:** `student` · `librarian` · `admin`
 
@@ -19,7 +19,7 @@ TRAC Library is the web-based library management system of the **Tawi-Tawi Regio
 | Route | Description |
 |---|---|
 | `/login` | Sign in |
-| `/auth/callback` | Google OAuth callback |
+| `/request-account` | Request an account (public) |
 | `/` | Role-adaptive dashboard |
 | `/books` | Book list |
 | `/members` | Students & members |
@@ -75,8 +75,8 @@ Open [trac-library-bookshelf.vercel.app](https://trac-library-bookshelf.vercel.a
 
 | Button | What it does |
 |---|---|
-| Continue with Google | Starts Google OAuth flow |
-| Sign in to desk | Authenticates with email/password |
+| Sign in | Authenticates with email/password |
+| Request an account | Opens `/request-account` |
 | Show / Hide | Toggles password visibility |
 | Forgot password? | Shows desk-contact instructions |
 | About & Privacy | Opens `/about` |
@@ -86,27 +86,29 @@ Open [trac-library-bookshelf.vercel.app](https://trac-library-bookshelf.vercel.a
 
 - **Successful login** → redirects to `next` query-param URL, or `/` (dashboard)
 - **Invalid credentials** → red error banner: *"Invalid email or password."* (aria-live: assertive)
-- **Pending Google account** → error: *"Your account is awaiting librarian approval. Please visit the library desk."*
+- **Account request not yet approved** → error: *"Your account is awaiting librarian approval. Please visit the library desk."*
 - **Rate limit exceeded** → *"Too many login attempts. Try again later."* (HTTP 429, Retry-After header respected)
 - Password field has `aria-invalid` and `aria-describedby` set when an error is showing
 
-### 3.2 Signing In — Google OAuth
+### 3.2 Requesting an Account
 
-**Button:** Continue with Google
+There is no Google sign-in. New students, faculty and teachers click **Request an account** on the sign-in page and fill in:
 
-**Flow:**
+| Field | Required | Notes |
+|---|---|---|
+| I am a | Yes | Student, Faculty or Teacher |
+| Full name, Email | Yes | |
+| Phone | No | |
+| ID number | Yes | Exactly as on the school ID |
+| Department / College | Students | Optional for faculty and teachers |
+| Course, Year level, Section | Students | |
+| Password, Type it again | Yes | At least 8 characters |
 
-1. Click "Continue with Google"
-2. Browser navigates to Google's account chooser
-3. After selecting an account, redirected back to `/auth/callback`
-4. If account is new and `pending` status → librarian must approve before first use
-5. On success → redirected to `/` (or `?next=` URL)
+After **Send request** the page says *"Request sent"* and lists the next steps: bring your school ID to the desk, a librarian approves it, then sign in.
 
-**Known issue:** If `sessionStorage` is blocked (private/incognito mode), the `next` redirect falls back to `/`.
+### 3.3 Waiting for Approval
 
-### 3.3 Pending Google Account
-
-New Google-sign-up accounts start with `status: pending`. They **cannot** sign in to the desk. A librarian or admin must approve them at `/staff` before they can use the system.
+A request is saved with `status: pending` and an inactive borrower record. It **cannot** sign in. The librarian checks the school ID and clicks **Approve** under **Account requests** at `/staff`, which turns on both. An admin can **Reject** it.
 
 ### 3.4 Logging Out
 
@@ -144,8 +146,8 @@ Clicking it immediately POSTs to `/api/auth/logout`, clears the session cookie, 
 
 ### 5.1 First-time Access
 
-1. Visit the library desk and request an account, or sign up with Google if enabled.
-2. If using Google, wait for librarian approval (status shows "pending" on the login screen).
+1. Click **Request an account** on the sign-in page and fill in the form.
+2. Bring your school ID to the library desk so a librarian can approve it.
 3. Sign in at `/login`.
 4. You land on the **Student Dashboard**.
 
@@ -234,7 +236,7 @@ Same as librarian dashboard, plus:
 | Task | Where to go |
 |---|---|
 | Create user account | `/staff` → Add user |
-| Approve pending Google account | `/staff` → Approve button |
+| Approve an account request | `/staff` → Approve button |
 | Reject pending account | `/staff` → Reject (delete) button |
 | Change user role | `/staff` → Make admin / Make librarian / Make student |
 | Delete user account | `/staff` → Delete (disabled for self, last admin) |
@@ -746,7 +748,7 @@ Each notification card shows:
 |---|---|---|
 | `overdue` | danger | Borrowed book becomes overdue |
 | `hold_ready` | warn | Reservation is fulfilled |
-| `pending_approval` | warn | Google account awaiting approval |
+| `pending_approval` | warn | Account request waiting for approval |
 | `due_soon` | warn | Borrowed book due within 3 days |
 | `returned` | ok | Book returned |
 | `renewed` | ok | Borrowed book renewed |
@@ -829,7 +831,7 @@ Each pending account shows: **Name**, **Email · role**, and two buttons:
 | Approve | `PATCH /api/users/:id { status: "active" }` — activates account |
 | Reject | `DELETE /api/users/:id` — removes the pending account |
 
-Description: *"These accounts signed up with Google and are waiting for librarian review before they can use the desk."*
+Title: **Account requests**. Description: *"These people asked for an account and can't sign in yet. Check their school ID at the desk, then approve."*
 
 ### Users Table
 
@@ -1060,7 +1062,7 @@ The detailed `ProgressLibrary.tsx` component (Three.js scene) was not fully audi
 
 | Button | Role | Result |
 |---|---|---|
-| Continue with Google | All | Starts Google OAuth flow |
+| Request an account | All | Opens the account request form |
 | Sign in to desk | All | Authenticates email/password |
 | Show / Hide | All | Toggles password visibility |
 | Forgot password? | All | Shows desk-contact instructions |
@@ -1234,7 +1236,7 @@ No action buttons — read-only display.
 
 | Status | Where shown | Meaning |
 |---|---|---|
-| `pending` | Login error / staff table | Google account awaiting approval |
+| `pending` | Login error / staff table | Account request waiting for approval |
 | `active` | Default | Normal access |
 
 ### Notification Tones
@@ -1255,10 +1257,9 @@ No action buttons — read-only display.
 | Condition | Message |
 |---|---|
 | Invalid credentials | "Invalid email or password." |
-| Pending Google account | "Your account is awaiting librarian approval. Please visit the library desk." |
+| Account request not yet approved | "Your account is awaiting librarian approval. Please visit the library desk." |
 | Rate limit (IP) | "Too many login attempts. Try again later." |
 | Rate limit (email) | "Too many login attempts for this account. Try again later." |
-| Google OAuth unavailable | "Google sign-in isn't configured on this deployment." |
 
 ### Lend
 

@@ -43,9 +43,6 @@ test("render.yaml declares every server env var the app depends on", () => {
     "NEXT_PUBLIC_SUPABASE_ANON_KEY",
     "UPSTASH_REDIS_REST_URL",
     "UPSTASH_REDIS_REST_TOKEN",
-    "GOOGLE_OPEN_SIGNUP",
-    "GOOGLE_ALLOWED_DOMAINS",
-    "GOOGLE_ALLOWED_EMAILS",
   ]);
   for (const name of envVars(/^[A-Z]/)) {
     if (optional.has(name)) continue;
