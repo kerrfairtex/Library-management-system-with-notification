@@ -637,11 +637,11 @@ Overdue fine = **₱5.00 per day** (computed from first full day late). Displaye
 
 **Route:** `/holds`
 
-**Table columns:** Priority / Title / Patron / Placed on / Status / Actions
+**Table columns:** Place in line / Title / Borrower / Placed on / Type / Status / Actions
 
 | Column | Notes |
 |---|---|
-| Priority | #1, #2, etc. (queue order) |
+| Place in line | #1, #2, etc. (queue order) |
 | Title | Bold book title |
 | Borrower | Member name |
 | Placed on | Date reservation was placed |
@@ -1334,7 +1334,7 @@ The **live application** implements:
 |---|---|---|
 | Days to borrow options | 7, 14, 21, 30 days | `/circulation/checkout` dropdown; `/loans` modal accepts 1–60 |
 | Extension enforcement | NOT enforced | No counter; any extension accepted |
-| Per-patron book limit | 3 (lending desk only) | `/circulation/checkout` hard-coded; `/loans` modal has no cap |
+| Books per borrower limit | 3 (lending desk only) | `/circulation/checkout` hard-coded; `/loans` modal has no cap |
 | Overdue fine | ₱5.00/day | `src/lib/utils.ts: overdueFine()` |
 | Student self-renewal | Blocked | `/my-loans` has no Extend button |
 

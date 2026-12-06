@@ -223,9 +223,9 @@ export default function MembersPage() {
   async function onDelete(id: string) {
     if (!canDeleteMembers) return;
     const ok = await dialogs.confirm({
-      title: "Remove this patron?",
+      title: "Remove this borrower?",
       message: "Their borrower record is deleted. This can’t be undone.",
-      confirmLabel: "Remove patron",
+      confirmLabel: "Remove borrower",
       danger: true,
     });
     if (!ok) return;
