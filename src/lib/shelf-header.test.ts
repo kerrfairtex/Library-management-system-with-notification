@@ -57,7 +57,7 @@ test("header renders the lockup and swaps Sign in for the account menu when sign
   assert.match(header, /fetch\("\/api\/auth\/me"/);
   assert.match(header, /viewer \? \(\s*<AccountMenu/);
   assert.match(shelf, /<ShelfHeader\s/);
-  assert.match(shelf, /signInHref=\{`\$\{libraryOrigin\}\/login\?next=\/my-loans`\}/, "Render keeps its sign-in link");
+  assert.match(shelf, /signInHref=\{`\$\{libraryOrigin\}\/login\?next=\/my-loans`\}/, "sign-in link stays on this site");
   assert.match(shelf, /logoSrc="\/branding\/seal-192\.png"/, "Render keeps its seal path");
 });
 

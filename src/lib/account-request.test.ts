@@ -102,3 +102,21 @@ test("sign-in checks the password before saying an account is waiting", () => {
   assert.ok(password > 0 && waiting > password, "approval is checked only after a correct password");
   assert.doesNotMatch(route, /isAccountPending/, "no approval answer for an unknown email");
 });
+
+test("the 3D bookshelf is the public home page, with Sign up beside Sign in", () => {
+  const proxy = read("src/proxy.ts");
+  assert.match(proxy, /!userId && pathname === "\/"[\s\S]{0,160}pathname = "\/shelf"[\s\S]{0,60}NextResponse\.rewrite\(shelf\)/);
+  const shelf = read("src/app/shelf/ProgressLibrary.tsx");
+  assert.match(shelf, /signUpHref=\{`\$\{libraryOrigin\}\/request-account`\}/);
+  assert.match(shelf, /collegeLogoSrc="\/brand\/trac-logo-192\.png"/);
+  const header = read("src/app/shelf/ShelfHeader.tsx");
+  assert.match(header, />\s*Sign up\s*</);
+  assert.match(read("src/components/LoginShell.tsx"), /: "\/shelf"/, "sign-in page always links to the bookshelf");
+});
+
+test("bookshelf links stay on this site, never the old Render copy", () => {
+  const shelf = read("src/app/shelf/ProgressLibrary.tsx");
+  assert.match(shelf, /const libraryOrigin = "";/);
+  const config = read("src/app/shelf/site-config.ts");
+  assert.doesNotMatch(config, /NEXT_PUBLIC_LIBRARY_ORIGIN/);
+});

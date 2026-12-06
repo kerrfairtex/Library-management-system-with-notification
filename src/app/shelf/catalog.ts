@@ -1,6 +1,5 @@
 // borrowUrl: links to the TRAC desk app for borrowing.
-// Uses NEXT_PUBLIC_LIBRARY_ORIGIN env var (the Render desk URL, set in vercel.json and render.yaml),
-// falls back to same-origin /borrow path.
+// Same-site /borrow path (the shelf is part of the desk app).
 import { borrowUrl } from "./site-config";
 
 export type BookMotif =
@@ -56,8 +55,7 @@ export type CatalogBook = {
  * TRAC Library catalog — generated from trac_library.books
  * (Supabase project wapnzuawqhekgkqpgphj).
  * Availability is a build-time snapshot; the shelf refreshes it live.
- * Borrow URLs resolve against NEXT_PUBLIC_LIBRARY_ORIGIN at runtime
- * (see borrowUrl helper in site-config).
+ * Borrow URLs are same-site /borrow links (see borrowUrl in site-config).
  */
 
 export const catalog: CatalogBook[] = ([

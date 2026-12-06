@@ -14,9 +14,9 @@ function ArrowIcon({ direction }: { direction: "left" | "right" }) {
   );
 }
 
-const libraryOrigin = (
-  process.env.NEXT_PUBLIC_LIBRARY_ORIGIN ?? ""
-).replace(/\/$/, "");
+// The shelf is part of the desk app, so its links stay on this site. (An
+// old NEXT_PUBLIC_LIBRARY_ORIGIN pointed Vercel visitors at the Render copy.)
+const libraryOrigin = "";
 
 export function ProgressLibrary() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -123,7 +123,9 @@ export function ProgressLibrary() {
 
       <ShelfHeader
         logoSrc="/branding/seal-192.png"
+        collegeLogoSrc="/brand/trac-logo-192.png"
         signInHref={`${libraryOrigin}/login?next=/my-loans`}
+        signUpHref={`${libraryOrigin}/request-account`}
         deskHref={`${libraryOrigin}/`}
         signOutAction={`${libraryOrigin}/api/auth/logout`}
       />

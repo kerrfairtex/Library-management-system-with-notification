@@ -7,7 +7,7 @@ export const siteConfig = {
   collectionName: "INTERACTIVE 3D BOOKSHELF",
   /** Header lockup, sentence case (the uppercase wordmark is for covers). */
   headerName: "TRAC Library",
-  headerTagline: "Interactive 3D Bookshelf",
+  headerTagline: "Tawi-Tawi Regional Agricultural College",
   editionEyebrow: "LIBRARY EDITION",
   coverImprint: "TRAC LIBRARY",
   coverTagline: "SMARTCAMP-K12",
@@ -20,12 +20,7 @@ export const siteConfig = {
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://library.trac.edu.ph",
 } as const;
 
-/**
- * Resolve a borrow URL for the TRAC desk app. Uses NEXT_PUBLIC_LIBRARY_ORIGIN
- * when set so the shelf works from any deployment origin; falls back to a
- * same-origin path.
- */
+/** Borrow link on this same site: the shelf is part of the desk app. */
 export function borrowUrl(isbn: string): string {
-  const origin = (process.env.NEXT_PUBLIC_LIBRARY_ORIGIN || "").replace(/\/$/, "");
-  return origin ? `${origin}/borrow?isbn=${encodeURIComponent(isbn)}` : `/borrow?isbn=${encodeURIComponent(isbn)}`;
+  return `/borrow?isbn=${encodeURIComponent(isbn)}`;
 }

@@ -117,6 +117,14 @@ export async function proxy(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   const userId = await readSessionUserId(token);
 
+  // The public home page is the 3D bookshelf. Signed-in people get their
+  // dashboard at "/" as before; the address bar keeps showing "/".
+  if (!userId && pathname === "/") {
+    const shelf = request.nextUrl.clone();
+    shelf.pathname = "/shelf";
+    return NextResponse.rewrite(shelf);
+  }
+
   if (!userId && !isPublic) {
     if (pathname.startsWith("/api/")) {
       return NextResponse.json({ error: "Unauthorized." }, { status: 401 });

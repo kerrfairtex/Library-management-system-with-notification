@@ -6,8 +6,9 @@ import { siteConfig } from "./site-config";
 type Viewer = { name: string };
 
 /**
- * Fixed top bar of the 3D shelf: seal + "TRAC Library" lockup on the left,
- * Sign in (or the signed-in account menu) on the right.
+ * Fixed top bar of the 3D shelf: the college logo and library seal + "TRAC
+ * Library" lockup on the left; Sign up (request an account) and Sign in, or
+ * the signed-in account menu, on the right.
  *
  * Sign-in state comes from GET /api/auth/me on this origin. It renders
  * "Sign in" straight away and swaps to the account menu only when that
@@ -16,12 +17,18 @@ type Viewer = { name: string };
  */
 export function ShelfHeader({
   logoSrc,
+  collegeLogoSrc,
   signInHref,
+  signUpHref,
   deskHref,
   signOutAction,
 }: {
   logoSrc: string;
+  /** College logo shown before the library seal (hidden on narrow phones). */
+  collegeLogoSrc?: string;
   signInHref: string;
+  /** "Request an account" page; a librarian approves it at the desk. */
+  signUpHref?: string;
   deskHref: string;
   signOutAction: string;
 }) {
@@ -46,6 +53,12 @@ export function ShelfHeader({
   return (
     <header className="site-header">
       <div className="site-header__brand">
+        {collegeLogoSrc && (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element -- fixed-size logo, no optimisation needed */}
+            <img className="site-header__seal site-header__seal--college" src={collegeLogoSrc} alt="" width={36} height={36} />
+          </>
+        )}
         {/* eslint-disable-next-line @next/next/no-img-element -- fixed-size seal, no optimisation needed */}
         <img className="site-header__seal" src={logoSrc} alt="" width={36} height={36} />
         <p className="site-header__lockup">
@@ -58,10 +71,17 @@ export function ShelfHeader({
       {viewer ? (
         <AccountMenu name={viewer.name} deskHref={deskHref} signOutAction={signOutAction} />
       ) : (
-        <a className="shelf-btn" href={signInHref}>
-          <UserIcon />
-          <span>Sign in</span>
-        </a>
+        <div className="site-header__actions">
+          {signUpHref && (
+            <a className="shelf-btn shelf-btn--quiet" href={signUpHref} title="Request a library account">
+              Sign up
+            </a>
+          )}
+          <a className="shelf-btn" href={signInHref}>
+            <UserIcon />
+            <span>Sign in</span>
+          </a>
+        </div>
       )}
     </header>
   );
