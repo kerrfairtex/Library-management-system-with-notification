@@ -1005,7 +1005,7 @@ canvas:focus-visible {
 
 .site-header__seal {
   flex: none;
-  width: 36px;
+  width: 44px;
   height: auto;
   aspect-ratio: 1 / 1;
   object-fit: contain;
@@ -1206,6 +1206,10 @@ canvas:focus-visible {
 @media (min-width: 761px) {
   .press-experience {
     --shelf-header-h: 64px;
+  }
+
+  .site-header__seal {
+    width: 52px;
   }
 
   .site-header {
