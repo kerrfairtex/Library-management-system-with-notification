@@ -67,6 +67,8 @@ test("each book's details open scrolled to the top", () => {
 });
 
 test("header logos are large but fit inside the bar", () => {
-  assert.match(rule(".site-header__seal"), /width: 44px/, "44px on phones (bar is 56px)");
-  assert.match(css, /\.site-header__seal \{\s*width: 52px;/, "52px from 761px (bar is 64px)");
+  assert.match(rule(".site-header__seal"), /width: 52px/, "52px on phones, readable");
+  assert.match(css, /--shelf-header-h: 68px;/, "phone bar fits the 52px seal with room around it");
+  assert.match(css, /\.site-header__seal \{\s*width: 64px;/, "64px from 761px, like a university site header");
+  assert.match(css, /--shelf-header-h: 80px;/, "desktop bar fits the 64px seal");
 });
