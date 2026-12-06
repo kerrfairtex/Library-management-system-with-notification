@@ -1,11 +1,5 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { resolveDeploymentOrigin } from "@/lib/deploy-config";
-
-// A separately hosted bookshelf (NEXT_PUBLIC_SHELF_ORIGIN) wins; otherwise
-// link to this app's own /shelf. Never a hard-coded production host.
-const SHELF = resolveDeploymentOrigin(process.env.NEXT_PUBLIC_SHELF_ORIGIN, "NEXT_PUBLIC_SHELF_ORIGIN");
-export const shelfOrigin = SHELF.ok ? SHELF.value : "/shelf";
 
 function LoginBrand({ headline, support }: { headline: string; support: string }) {
   return (
@@ -40,6 +34,7 @@ export function LoginShell({
   /** A wider form column, for long forms such as Request an account. */
   wide?: boolean;
 }) {
+  // No "3D bookshelf" link here: the bookshelf is the site's home page.
   return (
     <>
       <main className="login-page">
@@ -57,16 +52,6 @@ export function LoginShell({
           <div className="login-panel">{children}</div>
         </section>
       </main>
-      <footer className="text-muted px-4 py-6 text-center text-sm">
-        {shelfOrigin && (
-          <>
-            Browse books in 3D:{" "}
-            <a href={shelfOrigin} className="link inline-flex min-h-[var(--tap)] items-center">
-              3D bookshelf
-            </a>
-          </>
-        )}
-      </footer>
     </>
   );
 }

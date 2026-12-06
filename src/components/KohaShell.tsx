@@ -51,7 +51,9 @@ import { NOTIFICATIONS_CHANGED } from "@/lib/events";
 // Fail closed: no production fallback. When the origin is missing the link
 // is simply not shown; admins see the configuration notice in Settings.
 const SHELF_CONFIG = resolveDeploymentOrigin(process.env.NEXT_PUBLIC_SHELF_ORIGIN, "NEXT_PUBLIC_SHELF_ORIGIN");
-const SHELF_ORIGIN = SHELF_CONFIG.ok ? SHELF_CONFIG.value : "";
+// Signed-in people see their dashboard at "/", so the menu links the
+// bookshelf: a separately hosted one if configured, else this app's /shelf.
+const SHELF_ORIGIN = SHELF_CONFIG.ok ? SHELF_CONFIG.value : "/shelf";
 
 const ICONS: Record<NavIcon, ComponentType<LucideProps>> = {
   home: Home,

@@ -24,7 +24,7 @@ import {
   type MyLoanRow,
 } from "@/lib/dashboard-stats";
 import { AcademicShelvesSection } from "@/components/AcademicShelves";
-import { DueStamp, Greeting, KpiRow, Panel, QuickActions } from "./DashboardKit";
+import { DueStamp, Greeting, KpiRow, Panel } from "./DashboardKit";
 
 type MyRecord = {
   loans: MyLoanRow[];
@@ -62,6 +62,13 @@ export function PatronDashboard({
         role={user.role}
         subtitle="Your borrowed books, reservations and fines at a glance."
       />
+
+      {/* One search, the same book list as "Find books" in the menu. */}
+      <form action="/books" method="get" role="search" className="panel flex flex-col gap-2 p-3 sm:flex-row md:p-4">
+        <label htmlFor="dash-q" className="sr-only">Find a book</label>
+        <input id="dash-q" name="q" type="search" className="field" placeholder="Find a book by title, author or ISBN" />
+        <button type="submit" className="btn btn-primary shrink-0">Find books</button>
+      </form>
 
       <KpiRow
         loading={record.loading}
@@ -111,7 +118,7 @@ export function PatronDashboard({
               ? {
                   title: "You have no borrowed books",
                   body: "Find a book you like and ask to borrow it.",
-                  action: <Link href="/books" className="btn btn-primary">Browse books</Link>,
+                  action: <Link href="/books" className="btn btn-primary">Find books</Link>,
                 }
               : null
           }
@@ -207,24 +214,8 @@ export function PatronDashboard({
         </Panel>
       </section>
 
-      <section className="panel p-4 md:p-5">
-        <form action="/catalog" method="get" role="search" className="flex flex-col gap-2 sm:flex-row">
-          <label htmlFor="dash-q" className="sr-only">Search for books</label>
-          <input id="dash-q" name="q" className="field" placeholder="Search by title, author or ISBN" />
-          <button type="submit" className="btn btn-primary sm:w-auto">Find books</button>
-        </form>
-      </section>
-
       <AcademicShelvesSection />
 
-      <QuickActions
-        actions={[
-          { href: "/books", label: "Browse books", primary: true },
-          { href: "/my-loans", label: "My borrowed books" },
-          { href: "/holds", label: "My reservations" },
-          { href: "/fines", label: "My fines" },
-        ]}
-      />
     </div>
   );
 }
