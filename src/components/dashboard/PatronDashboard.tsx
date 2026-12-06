@@ -149,7 +149,7 @@ export function PatronDashboard({
 
         <Panel
           title="Reservations"
-          href="/holds"
+          href="/my-loans#holds"
           linkLabel="All reservations"
           loading={record.loading}
           error={record.error}

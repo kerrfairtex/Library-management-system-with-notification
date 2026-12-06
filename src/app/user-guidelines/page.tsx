@@ -334,7 +334,7 @@ export default function UserGuidelinesPage() {
           <p style={{ lineHeight: 1.7 }}>
             <strong>Route:</strong> <Link href="/holds" style={{ color: "var(--jade-deep)" }}>/holds</Link>
           </p>
-          <p style={{ lineHeight: 1.7, marginTop: "0.5rem" }}>Table shows priority (#1 is next), title, borrower, date placed, and status chip. Actions: <strong>Fulfill</strong> (staff marks the reservation as fulfilled) or <strong>Cancel</strong>.</p>
+          <p style={{ lineHeight: 1.7, marginTop: "0.5rem" }}>Ready for pickup comes first, then borrow requests to approve, then reservations waiting in line. Filter by group or search by book, borrower or ID number. Actions: <strong>Approve</strong> or <strong>Reject</strong> a borrow request; <strong>Set aside a copy</strong> for a reservation (the borrower gets a notice to pick it up); <strong>Lend</strong> what&apos;s ready; or <strong>Cancel</strong>. Borrowers see their own reservations on <strong>My borrowed books</strong>.</p>
 
           <h3 style={{ fontSize: "1rem", fontWeight: 700, margin: "1rem 0 0.4rem" }}>14.2 Student reservation from the 3D shelf</h3>
           <p style={{ lineHeight: 1.7 }}>
@@ -504,7 +504,7 @@ export default function UserGuidelinesPage() {
                   ["Return", "/circulation/checkin", "Librarian/Admin", "Marks the book returned"],
                   ["Extend", "/loans", "Librarian/Admin", "Extends due date"],
                   ["Return", "/loans", "Librarian/Admin", "Marks the book returned"],
-                  ["Fulfill (reservation)", "/holds", "Staff", "Marks reservation fulfilled"],
+                  ["Set aside a copy (reservation)", "/holds", "Staff", "Sets a copy aside and tells the borrower to pick it up"],
                   ["Cancel (reservation)", "/holds", "Staff", "Cancels reservation"],
                   ["Mark paid (fine)", "/fines", "Staff", "Settles fine"],
                   ["Waive (fine)", "/fines", "Staff", "Cancels fine"],
