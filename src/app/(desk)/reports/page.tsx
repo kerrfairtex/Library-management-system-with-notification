@@ -83,8 +83,8 @@ export default function ReportsPage() {
     <div className="space-y-5">
       <PageHeader
         title="Reports"
-        subtitle="Collection size, loans, and who and what circulates most."
-        action={<ButtonLink href="/circulation">Back to circulation</ButtonLink>}
+        subtitle="How many books we have, how many are borrowed, and which books and borrowers are busiest."
+        action={<ButtonLink href="/circulation">Back to Borrow & return</ButtonLink>}
       />
 
       {error && <ErrorState message={error} onRetry={retry} />}
@@ -93,9 +93,9 @@ export default function ReportsPage() {
         loading={loading}
         items={[
           { label: "Titles", value: books.length, hint: `${totalCopies} copies · ${availableCopies} on shelf` },
-          { label: "Loans out", value: openLoans.length, hint: `${loans.length} all-time` },
-          { label: "Overdue", value: overdue.length, tone: overdue.length ? "danger" : undefined, hint: "Open loans past due" },
-          { label: "Patrons", value: members.length, hint: `${members.filter((m) => m.active).length} active` },
+          { label: "Books out now", value: openLoans.length, hint: `${loans.length} all-time` },
+          { label: "Overdue", value: overdue.length, tone: overdue.length ? "danger" : undefined, hint: "Borrowed books past their due date" },
+          { label: "Borrowers", value: members.length, hint: `${members.filter((m) => m.active).length} active` },
         ]}
       />
 
@@ -103,10 +103,10 @@ export default function ReportsPage() {
         <Card title="Top circulated titles">
           <Table
             caption="Top circulated titles"
-            columns={["Title", "Loans"]}
+            columns={["Title", "Times borrowed"]}
             loading={loading}
             isEmpty={topTitles.length === 0}
-            empty={{ title: "No circulation yet", body: "Titles appear here once books are checked out." }}
+            empty={{ title: "Nothing borrowed yet", body: "Books appear here once people borrow them." }}
           >
             {topTitles.map(({ book, count }) => (
               <tr key={book.id}>
@@ -120,10 +120,10 @@ export default function ReportsPage() {
         <Card title="Top borrowers">
           <Table
             caption="Top borrowers"
-            columns={["Patron", "Loans"]}
+            columns={["Borrower", "Books borrowed"]}
             loading={loading}
             isEmpty={topPatrons.length === 0}
-            empty={{ title: "No circulation yet", body: "Patrons appear here once they borrow books." }}
+            empty={{ title: "Nothing borrowed yet", body: "Borrowers appear here once they borrow books." }}
           >
             {topPatrons.map(({ member, count }) => (
               <tr key={member.id}>
@@ -135,7 +135,7 @@ export default function ReportsPage() {
         </Card>
       </div>
 
-      <p className="text-muted text-sm">Top lists show the five highest; counts cover the latest 1,000 loans.</p>
+      <p className="text-muted text-sm">Top lists show the five highest; counts cover the latest 1,000 borrowed books.</p>
     </div>
   );
 }

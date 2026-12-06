@@ -8,8 +8,8 @@ import {
 } from "./academic.ts";
 import { isUserRole } from "./staff-rules.ts";
 
-test("all six account roles are accepted", () => {
-  for (const role of ["student", "faculty", "teacher", "community", "librarian", "admin"]) {
+test("all five account roles are accepted", () => {
+  for (const role of ["student", "faculty", "teacher", "librarian", "admin"]) {
     assert.equal(isUserRole(role), true, role);
   }
 });
@@ -46,7 +46,7 @@ test("whitespace-only values count as missing", () => {
 });
 
 test("non-students do not require academic fields", () => {
-  for (const memberType of ["faculty", "teacher", "community", "staff"] as const) {
+  for (const memberType of ["faculty", "teacher", "staff"] as const) {
     assert.deepEqual(missingAcademicFields({ memberType }), [], memberType);
   }
 });

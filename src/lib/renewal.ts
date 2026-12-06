@@ -39,8 +39,8 @@ export function renewalCheck(input: {
   if (renewalsLeft === 0) {
     return no(
       max === 0
-        ? "Loans for your member type can't be renewed."
-        : `Renewal limit reached (${max} of ${max} used). Please return it by the due date.`
+        ? "Your account type can't extend due dates."
+        : `You've used all your extensions (${max} of ${max}). Please return it by the due date.`
     );
   }
   if (input.waitingHolds > 0 && input.availableCopies <= 0) {
@@ -53,7 +53,7 @@ export function renewalCheck(input: {
 export function renewalFineBlock(outstanding: number, threshold: number | null): string | null {
   if (threshold === null || !(outstanding >= threshold)) return null;
   return (
-    `Renewal blocked: you owe ₱${outstanding.toFixed(2)} in unpaid fines ` +
+    `Can't extend: you owe ₱${outstanding.toFixed(2)} in unpaid fines ` +
     `(limit ₱${threshold.toFixed(2)}). Settle fines at the library desk first.`
   );
 }
@@ -78,5 +78,5 @@ export function renewalErrorForPatron(message: string | null | undefined): strin
     }
     return text;
   }
-  return "The loan wasn't renewed. Please try again, or ask at the library desk.";
+  return "The due date wasn't extended. Please try again, or ask at the library desk.";
 }

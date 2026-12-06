@@ -24,7 +24,6 @@ const roleCapabilities: Record<UserRole, readonly AppCapability[]> = {
   student: patronCapabilities,
   faculty: patronCapabilities,
   teacher: patronCapabilities,
-  community: patronCapabilities,
   librarian: [
     "dashboard.read",
     "books.read",
@@ -52,7 +51,6 @@ const roleLabels: Record<UserRole, string> = {
   student: "Student",
   faculty: "Faculty",
   teacher: "Teacher",
-  community: "Community",
   librarian: "Librarian",
   admin: "Admin",
 };
@@ -66,11 +64,12 @@ export function canAccess(
   capability: AppCapability
 ): boolean {
   if (!actor) return false;
-  return roleCapabilities[roleOf(actor)].includes(capability);
+  // Unknown roles (e.g. a leftover "community" account) get no access.
+  return (roleCapabilities[roleOf(actor)] ?? []).includes(capability);
 }
 
 export function roleLabel(role: UserRole): string {
-  return roleLabels[role];
+  return roleLabels[role] ?? role;
 }
 
 export function roleDashboardTitle(role: UserRole): string {
@@ -78,7 +77,7 @@ export function roleDashboardTitle(role: UserRole): string {
 }
 
 /**
- * True for library patrons (student, faculty, teacher, community). Patrons may
+ * True for library patrons (student, faculty, teacher). Patrons may
  * only ever see or act on their OWN member record. Use this instead of
  * `role === "student"`: every patron role shares the same self-service scope,
  * and unknown roles are never patrons (they fail closed to the staff checks,

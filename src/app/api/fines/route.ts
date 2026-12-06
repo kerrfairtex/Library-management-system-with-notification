@@ -16,7 +16,7 @@ export async function GET(request: Request) {
       if (memberId) return NextResponse.json({ fines: await listFines(memberId) });
       return NextResponse.json(await getFinesData());
     }
-    // Every patron role (student, faculty, teacher, community) sees only
+    // Every patron role (student, faculty, teacher) sees only
     // their own fines; the member is resolved from the session, never a param.
     if (isPatron(user)) {
       const me = await getMemberByUser(user);

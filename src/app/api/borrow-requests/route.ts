@@ -39,11 +39,11 @@ export async function POST(request: NextRequest) {
   const { user, response: sessionResponse } = await requireSession();
   if (!user) return sessionResponse;
 
-  // Any patron (student, faculty, teacher, community) may request to borrow
+  // Any patron (student, faculty, teacher) may request to borrow
   // for themselves. Staff check books out directly at the desk instead.
   if (!isPatron(user)) {
     return NextResponse.json(
-      { error: "Borrow requests are for library members. Staff check out books at the desk." },
+      { error: "Borrow requests are for students and school staff. Librarians lend books at the desk." },
       { status: 403 }
     );
   }

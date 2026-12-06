@@ -40,7 +40,7 @@ export async function POST(request: Request, { params }: Params) {
 
   const { id } = await params;
   if (!isBookId(id)) {
-    return NextResponse.json({ error: "Loan not found." }, { status: 404 });
+    return NextResponse.json({ error: "Borrowed book not found." }, { status: 404 });
   }
 
   try {
@@ -48,7 +48,7 @@ export async function POST(request: Request, { params }: Params) {
     const loan = await getLoanOwner(id);
     // Someone else's loan reads exactly like a missing one.
     if (!me || !loan || loan.memberId !== me.id) {
-      return NextResponse.json({ error: "Loan not found." }, { status: 404 });
+      return NextResponse.json({ error: "Borrowed book not found." }, { status: 404 });
     }
 
     const [rule, settings, context, outstanding] = await Promise.all([
@@ -82,6 +82,6 @@ export async function POST(request: Request, { params }: Params) {
       return NextResponse.json({ error: renewalErrorForPatron(message) }, { status: 409 });
     }
   } catch (error) {
-    return serverError("POST /api/my-loans/[id]/renew", error, { error: "The loan wasn't renewed. Please try again." }, 500);
+    return serverError("POST /api/my-loans/[id]/renew", error, { error: "The due date wasn't extended. Please try again." }, 500);
   }
 }

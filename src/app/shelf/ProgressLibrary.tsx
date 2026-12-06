@@ -60,7 +60,7 @@ export function ProgressLibrary() {
           book.availability =
             live.available_copies > 0
               ? `${live.available_copies} of ${live.total_copies} available`
-              : "All copies checked out";
+              : "All copies borrowed";
         }
         setAvailabilityTick((t) => t + 1);
       })
@@ -174,7 +174,7 @@ export function ProgressLibrary() {
         <ArrowIcon direction="right" />
       </button>
 
-      <nav className="shelf-index" aria-label="Catalog position">
+      <nav className="shelf-index" aria-label="Shelf position">
         <div className="shelf-index__ticks">
           {catalog.map((book, index) => (
             <button

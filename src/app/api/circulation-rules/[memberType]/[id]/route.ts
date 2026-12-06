@@ -6,7 +6,7 @@ import { upsertCirculationRule, deleteCirculationRule, listCirculationRules } fr
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { user, response } = await requireCapability(
     "staff.manage",
-    "Only admins can manage circulation rules."
+    "Only admins can change the borrowing rules."
   );
   if (!user) return response;
 
@@ -16,7 +16,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const { loanDays, renewalDays, maxRenewals, maxLoans, finePerDay } = body;
     
     const rule = await upsertCirculationRule({
-      memberType: memberType as "student" | "faculty" | "teacher" | "staff" | "community",
+      memberType: memberType as "student" | "faculty" | "teacher" | "staff",
       loanDays: loanDays !== undefined ? Number(loanDays) : 14,
       renewalDays: renewalDays !== undefined ? Number(renewalDays) : 7,
       maxRenewals: maxRenewals !== undefined ? Number(maxRenewals) : 2,
@@ -25,23 +25,23 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     });
     return NextResponse.json(rule);
   } catch (error) {
-    return serverError("PATCH /api/circulation-rules/[memberType]/[id]", error, { error: error instanceof Error ? error.message : "Failed to update circulation rule." }, 500);
+    return serverError("PATCH /api/circulation-rules/[memberType]/[id]", error, { error: error instanceof Error ? error.message : "Couldn't save the borrowing rule." }, 500);
   }
 }
 
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { user, response } = await requireCapability(
     "staff.manage",
-    "Only admins can manage circulation rules."
+    "Only admins can change the borrowing rules."
   );
   if (!user) return response;
 
   try {
     const { id: memberType } = await params;
-    const success = await deleteCirculationRule(memberType as "student" | "faculty" | "teacher" | "staff" | "community");
-    if (!success) return NextResponse.json({ error: "Circulation rule not found." }, { status: 404 });
+    const success = await deleteCirculationRule(memberType as "student" | "faculty" | "teacher" | "staff");
+    if (!success) return NextResponse.json({ error: "Borrowing rule not found." }, { status: 404 });
     return NextResponse.json({ success: true });
   } catch (error) {
-    return serverError("DELETE /api/circulation-rules/[memberType]/[id]", error, { error: error instanceof Error ? error.message : "Failed to delete circulation rule." }, 500);
+    return serverError("DELETE /api/circulation-rules/[memberType]/[id]", error, { error: error instanceof Error ? error.message : "Couldn't delete the borrowing rule." }, 500);
   }
 }

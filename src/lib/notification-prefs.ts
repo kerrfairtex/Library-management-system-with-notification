@@ -24,9 +24,9 @@ export const EMAIL_PREF_OPTIONS: readonly PrefOption[] = [
     description: "When a book is past its due date. Always sent so the library can reach you.",
     required: true,
   },
-  { type: "hold_ready", label: "Hold ready", description: "When a book you placed a hold on is waiting for you." },
-  { type: "hold_expiring", label: "Pickup reminders", description: "The day before a ready hold's pickup window ends." },
-  { type: "hold_expired", label: "Hold expired", description: "When a ready hold wasn't picked up in time." },
+  { type: "hold_ready", label: "Reserved book ready", description: "When a book you reserved is waiting for you." },
+  { type: "hold_expiring", label: "Pickup reminders", description: "The day before your last day to pick up a reserved book." },
+  { type: "hold_expired", label: "Reservation expired", description: "When a reserved book wasn't picked up in time." },
   {
     type: "borrow_request_approved",
     label: "Borrow request approved",

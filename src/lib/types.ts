@@ -14,12 +14,11 @@ export type UserRole =
   | "student"
   | "faculty"
   | "teacher"
-  | "community"
   | "librarian"
   | "admin";
 
 /** Patron roles need a linked members row; staff roles do not. */
-export const PATRON_ROLES: readonly UserRole[] = ["student", "faculty", "teacher", "community"];
+export const PATRON_ROLES: readonly UserRole[] = ["student", "faculty", "teacher"];
 export const PRIVILEGED_ROLES: readonly UserRole[] = ["librarian", "admin"];
 
 /** Membership verification gate: self-sign-ups start 'pending' until an admin approves. */
@@ -81,7 +80,7 @@ export type BookItem = {
   createdAt: string;
 };
 
-export type MemberType = "student" | "faculty" | "teacher" | "community" | "staff";
+export type MemberType = "student" | "faculty" | "teacher" | "staff";
 
 export type Member = {
   id: string;
@@ -129,7 +128,6 @@ export type UserStatistics = {
   students: number;
   faculty: number;
   teachers: number;
-  community: number;
   librarians: number;
   admins: number;
   totalMemberProfiles: number;

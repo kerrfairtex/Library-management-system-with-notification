@@ -223,7 +223,7 @@ function LoginForm() {
         </button>
         <span aria-hidden>·</span>
         <Link href="/catalog" className="login-link">
-          Search the catalog
+          Search for books
         </Link>
         <span aria-hidden>·</span>
         <Link href="/about" className="login-link">
@@ -268,7 +268,7 @@ function LoginBrand() {
       <p className="login-institute">Tawi-Tawi Regional Agricultural College</p>
       <h1 className="display login-headline">Library desk access</h1>
       <p className="login-support">
-        Catalog, circulation, and due-date alerts for Bongao, Tawi-Tawi.
+        Find books, borrow and return, and get due date reminders.
       </p>
     </div>
   );
@@ -301,7 +301,7 @@ export default function LoginPage() {
       <footer className="text-muted px-4 py-6 text-center text-sm">
         {shelfOrigin && (
           <>
-            Browse the catalog in 3D:{" "}
+            Browse books in 3D:{" "}
             <a href={shelfOrigin} className="link inline-flex min-h-[var(--tap)] items-center">
               3D bookshelf
             </a>

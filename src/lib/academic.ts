@@ -120,8 +120,7 @@ export function validateAcademicInput(input: AcademicInput): string[] {
 
 /*
  * ID numbers. One column, members.student_id, holds the official ID for every
- * patron type (student ID, employee/faculty ID, or the ID a community member
- * presented). It is unique per member type, case-insensitive, and always
+ * borrower type (student ID or employee/faculty ID). It is unique per member type, case-insensitive, and always
  * stored as trimmed text so leading zeros survive ("00125" stays "00125").
  * Staff member rows carry no ID.
  */
@@ -129,13 +128,12 @@ export function validateAcademicInput(input: AcademicInput): string[] {
 /** Member types whose ID number is mandatory. */
 export const ID_REQUIRED_MEMBER_TYPES: readonly MemberType[] = ["student", "faculty", "teacher"];
 /** Member types that may record an ID number at all. */
-export const ID_MEMBER_TYPES: readonly MemberType[] = ["student", "faculty", "teacher", "community"];
+export const ID_MEMBER_TYPES: readonly MemberType[] = ["student", "faculty", "teacher"];
 
 const ID_LABELS: Record<MemberType, string> = {
   student: "Student ID",
   faculty: "Employee/Faculty ID",
   teacher: "Employee/Faculty ID",
-  community: "ID presented",
   staff: "ID number",
 };
 

@@ -20,8 +20,8 @@ test("unknown or missing statuses fall back to neutral", () => {
 });
 
 test("labels are sentence case without underscores", () => {
-  assert.equal(statusLabel("not_for_loan"), "Not for loan");
+  assert.equal(statusLabel("not_for_loan"), "Library use only");
   assert.equal(statusLabel("pending"), "Pending");
-  assert.equal(statusLabel("active"), "On loan");
+  assert.equal(statusLabel("active"), "Borrowed");
   assert.equal(statusLabel(null), "Unknown");
 });

@@ -31,10 +31,7 @@ test("faculty see their Employee/Faculty ID and department only", () => {
   ]);
 });
 
-test("community see only the ID presented; staff and no member see nothing", () => {
-  assert.deepEqual(profileDetailRows({ memberType: "community", ...base, studentId: null }, master), [
-    { label: "ID presented", value: "Not set" },
-  ]);
+test("staff and no member see nothing", () => {
   assert.deepEqual(profileDetailRows({ memberType: "staff", ...base }, master), []);
   assert.deepEqual(profileDetailRows(null, master), []);
 });

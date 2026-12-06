@@ -137,7 +137,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
     <div className="min-h-screen">
       <PublicHeader
         links={[
-          { href: "/catalog", label: "Catalog" },
+          { href: "/catalog", label: "Books" },
           { href: "/shelf", label: "3D bookshelf" },
           { href: "/user-guidelines", label: "Guide" },
         ]}
@@ -181,7 +181,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
 
         {loadError ? (
           <div role="alert" className="notice tone-danger">
-            The catalog is temporarily unavailable. Please try again shortly.
+            The book list isn&apos;t available right now. Please try again shortly.
           </div>
         ) : (
           <div className="grid gap-6 md:grid-cols-[220px_1fr]">
@@ -252,14 +252,14 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
                           )}
                           <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
                             <span className={`badge ${onShelf ? "tone-ok" : "tone-warn"}`}>
-                              {onShelf ? `${b.availableCopies} of ${b.totalCopies} on shelf` : "All copies on loan"}
+                              {onShelf ? `${b.availableCopies} of ${b.totalCopies} on shelf` : "All copies borrowed"}
                             </span>
                             <Link
                               href={`/borrow?isbn=${encodeURIComponent(b.isbn)}`}
                               className="btn btn-secondary"
-                              aria-label={`${onShelf ? "Request to borrow" : "Place a hold on"} ${b.title}`}
+                              aria-label={`${onShelf ? "Request to borrow" : "Reserve"} ${b.title}`}
                             >
-                              {onShelf ? "Request to borrow" : "Place a hold"}
+                              {onShelf ? "Request to borrow" : "Reserve this book"}
                             </Link>
                           </div>
                         </div>

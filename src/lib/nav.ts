@@ -19,9 +19,9 @@ const PATRON: NavSection[] = [
     heading: "My library",
     links: [
       { href: "/", label: "Home", icon: "home" },
-      { href: "/books", label: "Search catalog", icon: "search", capability: "books.read" },
-      { href: "/my-loans", label: "My loans", icon: "book" },
-      { href: "/holds", label: "My holds", icon: "hourglass" },
+      { href: "/books", label: "Find books", icon: "search", capability: "books.read" },
+      { href: "/my-loans", label: "My borrowed books", icon: "book" },
+      { href: "/holds", label: "My reservations", icon: "hourglass" },
       { href: "/fines", label: "My fines", icon: "wallet" },
     ],
   },
@@ -39,20 +39,20 @@ const STAFF: NavSection[] = [
     heading: "Desk",
     links: [
       { href: "/", label: "Home", icon: "home" },
-      { href: "/circulation/checkout", label: "Check out", icon: "checkout", capability: "loans.manage" },
-      { href: "/circulation/checkin", label: "Check in", icon: "checkin", capability: "loans.manage" },
-      { href: "/circulation", label: "Circulation", icon: "exchange", capability: "loans.manage" },
-      { href: "/loans", label: "Loans", icon: "loans", capability: "loans.manage" },
-      { href: "/holds", label: "Holds & requests", icon: "hourglass", capability: "loans.manage" },
+      { href: "/circulation/checkout", label: "Lend a book", icon: "checkout", capability: "loans.manage" },
+      { href: "/circulation/checkin", label: "Return a book", icon: "checkin", capability: "loans.manage" },
+      { href: "/circulation", label: "Borrow & return", icon: "exchange", capability: "loans.manage" },
+      { href: "/loans", label: "Borrowed books", icon: "loans", capability: "loans.manage" },
+      { href: "/holds", label: "Reservations & requests", icon: "hourglass", capability: "loans.manage" },
       { href: "/fines", label: "Fines", icon: "wallet", capability: "loans.manage" },
     ],
   },
   {
-    heading: "Catalog & patrons",
+    heading: "Books & borrowers",
     links: [
-      { href: "/books", label: "Catalog", icon: "search", capability: "books.read" },
-      { href: "/members", label: "Patrons", icon: "users", capability: "members.read" },
-      { href: "/staff", label: "Patron accounts", icon: "accounts", capability: "members.write" },
+      { href: "/books", label: "Book list", icon: "search", capability: "books.read" },
+      { href: "/members", label: "Borrowers", icon: "users", capability: "members.read" },
+      { href: "/staff", label: "Borrower accounts", icon: "accounts", capability: "members.write" },
       { href: "/reports", label: "Reports", icon: "chart", capability: "loans.manage" },
     ],
   },
@@ -83,7 +83,7 @@ const HELP: NavSection = {
 /**
  * Sections for this user: links they can't use are dropped, then empty
  * sections. Admins see "User accounts" (they manage every role) where
- * librarians see "Patron accounts". `shelfOrigin` adds the 3D bookshelf.
+ * librarians see "Borrower accounts". `shelfOrigin` adds the 3D bookshelf.
  */
 export function navSectionsFor(user: PublicUser | null | undefined, shelfOrigin = ""): NavSection[] {
   if (!user) return [HELP];
@@ -102,7 +102,7 @@ export function navSectionsFor(user: PublicUser | null | undefined, shelfOrigin 
 
 /**
  * The single link to highlight: the longest href that matches the path, so
- * /circulation/checkout lights "Check out", not "Circulation" as well.
+ * /circulation/checkout lights "Lend a book", not "Borrow & return" as well.
  */
 export function activeHref(pathname: string, hrefs: readonly string[]): string | null {
   let best: string | null = null;

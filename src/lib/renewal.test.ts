@@ -38,13 +38,13 @@ test("renewal limit reached", () => {
   const c = renewalCheck({ ...base, renewalsCount: 2 });
   assert.equal(c.canRenew, false);
   assert.equal(c.renewalsLeft, 0);
-  assert.match(c.reason ?? "", /Renewal limit reached \(2 of 2 used\)/);
+  assert.match(c.reason ?? "", /used all your extensions \(2 of 2\)/);
 });
 
 test("a member type with no renewals allowed says so", () => {
   const c = renewalCheck({ ...base, rule: { renewalDays: 7, maxRenewals: 0 } });
   assert.equal(c.canRenew, false);
-  assert.match(c.reason ?? "", /can't be renewed/);
+  assert.match(c.reason ?? "", /can.t extend due dates/);
 });
 
 test("someone waiting blocks renewal only when no copy is on the shelf", () => {
@@ -55,7 +55,7 @@ test("someone waiting blocks renewal only when no copy is on the shelf", () => {
 test("returned loans and fine blocks refuse", () => {
   assert.equal(renewalCheck({ ...base, returned: true }).canRenew, false);
   const blocked = renewalFineBlock(150, 100);
-  assert.match(blocked ?? "", /Renewal blocked: you owe ₱150\.00/);
+  assert.match(blocked ?? "", /Can.t extend: you owe ₱150\.00/);
   assert.equal(renewalCheck({ ...base, fineBlock: blocked }).reason, blocked);
   assert.equal(renewalFineBlock(50, 100), null);
   assert.equal(renewalFineBlock(500, null), null, "no threshold, no block");

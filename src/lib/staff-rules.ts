@@ -3,7 +3,7 @@ import { PATRON_ROLES, type PublicUser, type UserRole, type UserStatus } from ".
 export const MIN_PASSWORD_LENGTH = 8;
 
 const USER_ROLES: readonly UserRole[] = [
-  "student", "faculty", "teacher", "community", "librarian", "admin",
+  "student", "faculty", "teacher", "librarian", "admin",
 ];
 
 export function isUserRole(value: unknown): value is UserRole {
@@ -31,8 +31,8 @@ export function describeRoleAssignmentProblem({
 
 /**
  * Who may create or edit which ACCOUNT. An admin can do everything. A
- * librarian may create and edit patron accounts (student, faculty, teacher,
- * community) but may not touch librarian/admin accounts, nor move anyone
+ * librarian may create and edit borrower accounts (student, faculty,
+ * teacher) but may not touch librarian/admin accounts, nor move anyone
  * into or out of those roles. Everyone else is refused.
  *
  * `targetRole` is the account's current role (omit when creating);
@@ -81,7 +81,7 @@ export function describePhoneProblem(value: unknown): string | null {
  */
 export function describeOpenLoansTypeChangeProblem(openLoans: number): string | null {
   if (openLoans <= 0) return null;
-  return `Return or transfer this member's ${openLoans} open loan${openLoans === 1 ? "" : "s"} before changing their account type.`;
+  return `Return or transfer this member's ${openLoans} borrowed book${openLoans === 1 ? "" : "s"} before changing their account type.`;
 }
 
 /**

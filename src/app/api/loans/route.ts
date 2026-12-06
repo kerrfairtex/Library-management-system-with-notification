@@ -10,7 +10,7 @@ import { enrichLoans } from "@/lib/utils";
 export async function GET(request: NextRequest) {
   const { user, response } = await requireCapability(
     "loans.manage",
-    "Only librarians and admins can manage loans."
+    "Only librarians and admins can manage borrowed books."
   );
   if (!user) return response;
 
@@ -33,14 +33,14 @@ export async function GET(request: NextRequest) {
       hasMore: start + pageSize < total,
     });
   } catch (error) {
-    return serverError("GET /api/loans", error, { error: error instanceof Error ? error.message : "Failed to load loans." }, 500);
+    return serverError("GET /api/loans", error, { error: error instanceof Error ? error.message : "Couldn't load borrowed books." }, 500);
   }
 }
 
 export async function POST(request: Request) {
   const { user, response } = await requireCapability(
     "loans.manage",
-    "Only librarians and admins can check out books."
+    "Only librarians and admins can lend books."
   );
   if (!user) return response;
 
@@ -78,7 +78,7 @@ export async function POST(request: Request) {
     return NextResponse.json(loan, { status: 201 });
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Failed to checkout book." },
+      { error: error instanceof Error ? error.message : "Couldn't lend the book." },
       { status: 400 }
     );
   }

@@ -8,7 +8,7 @@
 
 ## 1. About TRAC Library
 
-TRAC Library is the web-based library management system of the **Tawi-Tawi Regional Agricultural College**, Bongao, Tawi-Tawi, Philippines. It digitizes cataloging, circulation, reservations, fines, and patron notifications. It includes an interactive 3D bookshelf.
+TRAC Library is the web-based library management system of the **Tawi-Tawi Regional Agricultural College**, Bongao, Tawi-Tawi, Philippines. It digitizes adding books, borrowing and returns, reservations, fines, and borrower notifications. It includes an interactive 3D bookshelf.
 
 **Stack:** Next.js · React 19 · TypeScript · Tailwind CSS · Supabase PostgreSQL · Three.js · cookie-based HMAC-SHA256 sessions · optional Google OAuth
 
@@ -21,13 +21,13 @@ TRAC Library is the web-based library management system of the **Tawi-Tawi Regio
 | `/login` | Sign in |
 | `/auth/callback` | Google OAuth callback |
 | `/` | Role-adaptive dashboard |
-| `/books` | Catalog |
+| `/books` | Book list |
 | `/members` | Students & members |
-| `/loans` | Circulation log |
-| `/circulation` | Circulation hub |
-| `/circulation/checkout` | Check-out desk |
-| `/circulation/checkin` | Check-in desk |
-| `/holds` | Holds queue |
+| `/loans` | Borrow & return log |
+| `/circulation` | Borrow & return hub |
+| `/circulation/checkout` | Lend a book |
+| `/circulation/checkin` | Return desk |
+| `/holds` | Reservation list |
 | `/fines` | Fines desk |
 | `/notifications` | Alert feed |
 | `/my-loans` | Self-service record |
@@ -123,17 +123,17 @@ Clicking it immediately POSTs to `/api/auth/logout`, clears the session cookie, 
 | Capability | Student | Librarian | Admin |
 |---|---|---|---|
 | View dashboard | ✓ | ✓ | ✓ |
-| Browse catalog | ✓ | ✓ | ✓ |
+| Browse book list | ✓ | ✓ | ✓ |
 | Add / edit / delete books | — | ✓ | ✓ |
 | Add / edit / activate / delete members | — | — | ✓ |
-| Check out books | — | ✓ | ✓ |
-| Check in books | — | ✓ | ✓ |
-| Renew loans | — | ✓ | ✓ |
-| Manage holds queue | — | ✓ | ✓ |
+| Lend books | — | ✓ | ✓ |
+| Return books | — | ✓ | ✓ |
+| Extend borrowed books | — | ✓ | ✓ |
+| Manage reservation list | — | ✓ | ✓ |
 | Manage fines | — | ✓ | ✓ |
 | View all notifications | ✓ | ✓ | ✓ |
-| View own loans & record | ✓ | ✓ | ✓ |
-| Place hold | ✓ | — | — |
+| View own borrowed books & record | ✓ | ✓ | ✓ |
+| Place reservation | ✓ | — | — |
 | View reports | — | ✓ | ✓ |
 | User administration | — | — | ✓ |
 | 3D Bookshelf | ✓ | ✓ | ✓ |
@@ -157,12 +157,12 @@ The student dashboard shows:
 
 **Stat cards (2):**
 
-- **Books in catalog** — total titles in the library
+- **Books in book list** — total titles in the library
 - **Unread alerts** — notification count
 
 **Academic Shelves** — browse-by-genre horizontal shelf rows; each book shown as a colored spine card with title, author, year, availability badge, shelf location, and call number. Drag or use arrow buttons to scroll.
 
-**Access Summary** — shows your role (Student) and what you can do (view catalog, alerts, profile; only librarians can manage books and members).
+**Access Summary** — shows your role (Student) and what you can do (view book list, alerts, profile; only librarians can manage books and members).
 
 **Alert Feed** — recent notifications with type badge, timestamp, title, and message. Each unread notification has a pulse-dot indicator.
 
@@ -170,13 +170,13 @@ The student dashboard shows:
 
 | Task | Where to go |
 |---|---|
-| Browse catalog | `/books` or `/shelf` |
+| Browse book list | `/books` or `/shelf` |
 | Search books | `/books` — search field |
-| See my loans | `/my-loans` |
-| See my holds | `/my-loans` (holds section) |
+| See my borrowed books | `/my-loans` |
+| See my reservations | `/my-loans` (reservations section) |
 | See my fines | `/my-loans` (fines section) |
 | Read alerts | `/notifications` |
-| Place a hold | `/borrow?isbn=...` (from 3D shelf or book link) |
+| Reserve a book | `/borrow?isbn=...` (from 3D shelf or book link) |
 | Update profile | `/profile` |
 | 3D bookshelf | `/shelf` |
 
@@ -192,12 +192,12 @@ The student dashboard shows:
 
 - **Copies in stock** — total copies across all books
 - **Active members** — total registered members
-- **Open loans** — active loans count; overdue count shown as hint
+- **Books out** — borrowed books count; overdue count shown as hint
 - **Unread alerts** — needs-review notification count
 
-**Catalog by category** — table with columns: Category / Titles / Copies / Available. Click "Open catalog" to go to `/books`.
+**Book list by category** — table with columns: Category / Titles / Copies / Available. Click "Open book list" to go to `/books`.
 
-**Recent circulation** — last loans with book title, patron name, due date, and status badge (overdue / returned / due today / X days left). Click "Open loans" for full log.
+**Recent borrowing and returns** — last borrowed books with book title, borrower name, due date, and status badge (overdue / returned / due today / X days left). Click "Books out" for full log.
 
 **Alert feed** — same as student dashboard but visible to all non-student roles.
 
@@ -205,10 +205,10 @@ The student dashboard shows:
 
 | Task | Where to go |
 |---|---|
-| Check out a book | `/circulation/checkout` |
-| Check in a book | `/circulation/checkin` |
-| Renew a loan | `/loans` → Renew button |
-| Manage holds | `/holds` → Fulfill or Cancel |
+| Lend a book | `/circulation/checkout` |
+| Return a book | `/circulation/checkin` |
+| Extend a due date | `/loans` → Extend button |
+| Manage reservations | `/holds` → Fulfill or Cancel |
 | Manage fines | `/fines` → Mark paid or Waive |
 | Add a book | `/books` → Add book button |
 | Edit a book | `/books` → Edit button |
@@ -227,7 +227,7 @@ Same as librarian dashboard, plus:
 
 **Administrative Controls** panel — description of admin powers.
 
-**Operational Quick Links** — three buttons: "User accounts" → `/staff`, "Students & members" → `/members`, "Catalog" → `/books`.
+**Operational Quick Links** — three buttons: "User accounts" → `/staff`, "Students & members" → `/members`, "Book list" → `/books`.
 
 ### 7.2 Admin-only Tasks
 
@@ -254,7 +254,7 @@ Two-column layout: 240px sidebar + main content area.
 
 - TRAC logo + "Library desk" wordmark
 - Institute subtitle (hidden on mobile)
-- Nav links with icons: Dashboard, Catalog, Students, Circulation, Alerts, Users, Profile
+- Nav links with icons: Dashboard, Book list, Students, Borrow & return, Alerts, Users, Profile
 - Nav items are role-gated (capability-based)
 - Active link highlighted in jade green
 - User footer: name, email, role, and "Log out" button
@@ -268,17 +268,17 @@ Two-column layout: 240px sidebar + main content area.
 
 ### 8.2 KohaShell (all `(desk)` routes)
 
-Sticky green navbar (Koha-style `#408540`) at the top of every circulation page.
+Sticky green navbar (Koha-style `#408540`) at the top of every borrowing and returns page.
 
 **Navbar items:**
 
 - TRAC logo + "Library" wordmark (links to `/`)
 - **Home** → `/`
-- **Circulation** → `/circulation`
+- **Borrow & return** → `/circulation`
 - **Search** → `/books`
-- **Patrons** → `/members`
+- **Borrowers** → `/members`
 - **Reports** → `/reports`
-- **More ▾** dropdown: My record, About & Privacy, Cataloging, Notifications, Holds queue, Fines desk, Administration, My profile
+- **More ▾** dropdown: My record, About & Privacy, Add books, Notifications, Reservation list, Fines desk, Administration, My profile
 - Right side: "📚 3D Bookshelf" button (opens `/shelf` in new tab), notification bell, account dropdown (avatar + name)
 
 **Breadcrumb sub-header** — auto-generated from the URL path, shown below navbar.
@@ -291,13 +291,13 @@ Sticky green navbar (Koha-style `#408540`) at the top of every circulation page.
 
 | Role | Stat cards | Panels shown |
 |---|---|---|
-| `student` | Books in catalog, Unread alerts | Academic Shelves, Access Summary, Alert Feed |
-| `librarian` | Copies, Members, Open loans, Unread alerts | Catalog by category, Recent Circulation, Alert Feed |
+| `student` | Books in book list, Unread alerts | Academic Shelves, Access Summary, Alert Feed |
+| `librarian` | Copies, Members, Books out, Unread alerts | Book list by category, Recent Borrow & return, Alert Feed |
 | `admin` | Same as librarian | Same as librarian + Admin Controls + Quick Links |
 
 ---
 
-## 9. Catalog / Books
+## 9. Book list / Books
 
 **Route:** `/books`
 
@@ -357,7 +357,7 @@ Pre-populates the same form as Add Book. Submitting sends `PATCH /api/books/:id`
 **Who can:** Librarian, Admin
 **Button:** "Delete" (per-row Actions column)
 
-**Confirmation:** `window.confirm("Delete this book from the catalog?")` — blocking browser dialog.
+**Confirmation:** `window.confirm("Delete this book from the book list?")` — blocking browser dialog.
 - OK → sends `DELETE /api/books/:id`
 - Cancel → no action
 
@@ -369,7 +369,7 @@ Pre-populates the same form as Add Book. Submitting sends `PATCH /api/books/:id`
 
 ### 10.1 Filters
 
-**Buttons (toggle group):** All · Student · Staff · Community
+**Buttons (toggle group):** All, Student, Faculty, Teacher, Staff
 
 Active filter highlighted with jade primary style.
 
@@ -383,7 +383,7 @@ Matches across: `name`, `email`, `phone`, `studentId`, `grade` (case-insensitive
 | Column | Notes |
 |---|---|
 | Name | Bold |
-| Type | Student (tone-info) or Staff/Community (tone-ok) |
+| Type | Student (tone-info) or Faculty/Teacher/Staff (tone-ok) |
 | Student details | Student ID and grade (only shown for type=student) |
 | Contact | Email; phone below in small text |
 | Joined | Join date |
@@ -403,7 +403,7 @@ Users without `members.read` (librarians without explicit write) see an empty st
 
 | Field | Required | Input type | Notes |
 |---|---|---|---|
-| Patron type | Yes | Select | Student / Staff / Community — selecting changes form below |
+| Borrower type | Yes | Select | Student / Faculty / Teacher / Staff — selecting changes form below |
 | Full name | Yes | Text | — |
 | Email | Yes | Email | — |
 | Phone | Yes | Text | — |
@@ -429,31 +429,31 @@ Member history is preserved through activation/deactivation.
 
 ---
 
-## 11. Circulation Hub
+## 11. Borrow & return page
 
 **Route:** `/circulation`
 
 Three-card Koha-style layout. Each card groups related links.
 
-### Card A — Circulation
+### Card A — Borrow & return
 
 | Button | Destination | Color |
 |---|---|---|
-| ⬆ Check out | `/circulation/checkout` | Green |
-| ⬇ Check in | `/circulation/checkin` | Blue (alt) |
-| ↻ Renew | `/loans?filter=renew` | Orange (warn) |
-| ✚ Fast cataloging | `/books/new` | Green |
+| ⬆ Lend | `/circulation/checkout` | Green |
+| ⬇ Return | `/circulation/checkin` | Blue (alt) |
+| ↻ Extend | `/loans?filter=renew` | Orange (warn) |
+| ✚ Quick add book | `/books/new` | Green |
 
 > ⚠ **VERIFICATION NEEDED:** `/books/new` — this route was not found in the route inventory during audit. Confirm it is a working destination before relying on it.
 
-### Card B — Holds
+### Card B — Reservations
 
 | Link | Destination |
 |---|---|
-| Holds queue | `/loans` (filtered) |
-| Active loans | `/loans` |
+| Reservation list | `/loans` (filtered) |
+| Borrowed books | `/loans` |
 | Fines desk | `/fines` |
-| Patron search | `/members` |
+| Borrower search | `/members` |
 
 ### Card C — Overdues & Reports
 
@@ -465,62 +465,62 @@ Three-card Koha-style layout. Each card groups related links.
 
 ---
 
-## 12. Check Out
+## 12. Lend a book
 
 **Route:** `/circulation/checkout`
 
 ### Purpose
-Select a patron, find a book, set the loan period, and confirm the checkout.
+Select a borrower, find a book, set the days to borrow, and confirm the lending.
 
 ### What You See
 
-1. **Scan bar** at top: patron/title search input + loan period dropdown + optional "Clear patron" button
-2. **Patron matches table** (appears as you type when no patron is selected)
-3. **Patron summary card** (appears after selecting a patron): name · type · X/3 loans
-4. **Book matches table** (appears as you type a title after selecting a patron)
-5. **Current checkouts table** (patron's active loans)
+1. **Scan bar** at top: borrower/title search input + days to borrow dropdown + optional "Clear borrower" button
+2. **Borrower matches table** (appears as you type when no borrower is selected)
+3. **Borrower summary card** (appears after selecting a borrower): name · type · X/3 borrowed books
+4. **Book matches table** (appears as you type a title after selecting a borrower)
+5. **Current borrowed books table** (borrower's borrowed books)
 
 ### Fields
 
 | Field | Purpose | Required | Notes |
 |---|---|---|---|
-| Patron or title (scan bar) | Search patron by name/ID or book by title/ISBN | Yes | Triggers patron-table or book-table depending on context |
-| Days (dropdown) | Loan period | Yes | Options: 7, 14, 21, 30 days |
+| Borrower or title (scan bar) | Search borrower by name/ID or book by title/ISBN | Yes | Triggers borrower table or book-table depending on context |
+| Days (dropdown) | Days to borrow | Yes | Options: 7, 14, 21, 30 days |
 
 ### Buttons
 
 | Button | Location | What it does |
 |---|---|---|
-| Select | Patron match row | Sets the patron; hides patron table, shows summary + book search |
-| Clear patron | Scan bar (shown after selection) | Clears patron, resets to patron-search mode |
-| Check out | Book match row | Creates loan; disabled if no copies available |
-| Switch to check in → | Top-right | Navigates to `/circulation/checkin` |
+| Select | Borrower match row | Sets the borrower; hides borrower table, shows summary + book search |
+| Clear borrower | Scan bar (shown after selection) | Clears borrower, resets to borrower search |
+| Lend | Book match row | Lends the book; disabled if no copies available |
+| Switch to Return a book | Top-right | Navigates to `/circulation/checkin` |
 
-### Loan Cap
+### Borrowed book Cap
 
-The active-loan cap is **3 active loans per patron**. Attempting to check out a 4th book produces: *"Patron already has the maximum of 3 active loans."* (shown as red error chip).
+The limit is **3 borrowed books per borrower**. Trying to lend a 4th book produces: *"This borrower already has the most books allowed (3)."* (shown as red error chip).
 
 ### Steps
 
-1. In the scan bar, type a patron's name or student ID → patron table appears
-2. Click **Select** on the correct patron row
-3. Patron summary card appears with current loan count
+1. In the scan bar, type a borrower's name or student ID → borrower table appears
+2. Click **Select** on the correct borrower row
+3. Borrower summary card appears with current borrowed book count
 4. In the same scan bar, now type a book title or ISBN → book table appears
-5. Click **Check out** on the correct book row
-6. Success chip (green): *"Checked out "Title" — due [date]."*
-7. Patron's current checkouts table updates automatically
+5. Click **Lend** on the correct book row
+6. Success chip (green): *"Lent "Title" — due [date]."*
+7. Borrower's current borrowed books table updates automatically
 
 ### Messages
 
 | Condition | Message |
 |---|---|
-| Success | Chip chip-ready: *"Checked out "Title" — due [date]."* |
-| Max loans reached | Chip chip-overdue: *"Patron already has the maximum of 3 active loans."* |
+| Success | Chip chip-ready: *"Lent "Title" — due [date]."* |
+| Too many books reached | Chip chip-overdue: *"This borrower already has the most books allowed (3)."* |
 | No copies available | Button disabled, not a separate message |
 
 ---
 
-## 13. Check In
+## 13. Return a book
 
 **Route:** `/circulation/checkin`
 
@@ -529,7 +529,7 @@ Scan or type a book's barcode/ISBN/title to return it.
 
 ### What You See
 
-1. **Scan bar:** barcode input + "Check in" button
+1. **Scan bar:** barcode input + "Return" button
 2. **Results table:** Title / Author / Barcode / Status / Returned — accumulates session results top-down
 
 ### Fields
@@ -542,56 +542,56 @@ Scan or type a book's barcode/ISBN/title to return it.
 
 | Button | What it does |
 |---|---|
-| Check in | Finds the active loan, returns the book |
-| Switch to check out → | Navigates to `/circulation/checkout` |
+| Return | Finds the borrowed book, returns the book |
+| Switch to Lend a book | Navigates to `/circulation/checkout` |
 
 ### Steps
 
 1. Scan or type a barcode/ISBN, or type a title fragment
-2. Press Enter or click **Check in**
-3. Book is matched → active loan found → returned
+2. Press Enter or click **Return**
+3. Book is matched → borrowed book found → returned
 4. Row added to results table with status: "was overdue" (red) or "on time" (green)
-5. Session accumulates; table grows as items are checked in
+5. Session accumulates; table grows as items are returned
 
 ### Messages
 
 | Condition | Message |
 |---|---|
-| Success | Above results table: *"Checked in "Title" from [patron name]."* |
+| Success | Above results table: *"Returned "Title" from [borrower name]."* |
 | Book not found | Red chip: *"No item matches 'X'."* |
-| Not checked out | Red chip: *""Title" is not currently checked out."* |
-| Check-in failed | Red chip: error from server |
+| Not borrowed | Red chip: *""Title" is not currently borrowed."* |
+| Return failed | Red chip: error from server |
 
-> ⚠ **DISCREPANCY:** Post-check-in hold/fine notices are **not** implemented. The About page documents this feature but the UI does not surface it at check-in time.
+> ⚠ **DISCREPANCY:** Post-check-in reservation/fine notices are **not** implemented. The About page documents this feature but the UI does not surface it at return time.
 
 ---
 
-## 14. Renewals
+## 14. Extending due dates
 
 **Route:** `/loans` or `/circulation?filter=renew`
 
 ### Purpose
-Extend a loan's due date.
+Extend a borrowed book's due date.
 
 ### Where to Find
 
-From `/loans` — the **Renew** button appears in the Actions column for any non-returned loan.
+From `/loans` — the **Extend** button appears in the Actions column for any non-returned borrowed book.
 
 ### Steps
 
 1. Open `/loans`
-2. Click **Renew** on the desired loan row
+2. Click **Extend** on the desired borrowed book row
 3. `PATCH /api/loans/:id { action: "renew" }` is sent
 4. Table reloads; due date is extended
 
 ### Notes
 
-- Students **cannot** self-renew from `/my-loans` — renewal must be done at the desk by a librarian.
-- Renewal limits are not independently enforced in the current implementation (the About page states 2 renewals for students, 3 for staff, 1 for community — these are displayed as policy but the system accepts any renewal action without counting remaining renewals).
+- Students **cannot** extend due dates themselves from `/my-loans` — extension must be done at the desk by a librarian.
+- Extension limits are enforced per account type (set in System settings → Borrowing rules). Only students, faculty and teachers can borrow; people from outside the school can't have accounts.
 
 ---
 
-## 15. Loans View
+## 15. Borrowed books View
 
 **Route:** `/loans`
 
@@ -609,31 +609,31 @@ Toggle buttons: **all** · **active** · **overdue** · **returned**
 | Due | Due date; subtitle shows days remaining or overdue count |
 | Status | Badge: overdue (red), returned (green), due soon ≤3 days (amber), active (blue) |
 | Fine | ₱[amount] in red bold if overdue; "—" otherwise |
-| Actions | Renew · Return (for non-returned loans) |
+| Actions | Extend · Return (for non-returned borrowed books) |
 
 ### Fine Calculation
 
-Overdue fine = **₱5.00 per day** (computed from first full day late). Displayed as `₱X` next to overdue loans.
+Overdue fine = **₱5.00 per day** (computed from first full day late). Displayed as `₱X` next to overdue borrowed books.
 
-### Check Out Modal
+### Lend a book Modal
 
-**Button:** "Check out" (top-right of page, librarian/admin only)
+**Button:** "Lend" (top-right of page, librarian/admin only)
 
 | Field | Input type | Notes |
 |---|---|---|
 | Book | Select | Shows only books with `availableCopies > 0`; shows available count in parentheses |
 | Student / member | Select | Shows only active members |
-| Loan period (days) | Number | Min: 1, Max: 60 |
+| Days to borrow (days) | Number | Min: 1, Max: 60 |
 
-**Buttons:** Cancel · Confirm checkout
+**Buttons:** Cancel · Confirm lending
 
 ---
 
-## 16. Holds
+## 16. Reservations
 
 **Route:** `/holds` (staff/admin) and `/borrow` (student self-service)
 
-### 16.1 Staff Holds Queue
+### 16.1 Staff reservation list
 
 **Route:** `/holds`
 
@@ -643,8 +643,8 @@ Overdue fine = **₱5.00 per day** (computed from first full day late). Displaye
 |---|---|
 | Priority | #1, #2, etc. (queue order) |
 | Title | Bold book title |
-| Patron | Member name |
-| Placed on | Date hold was placed |
+| Borrower | Member name |
+| Placed on | Date reservation was placed |
 | Status | Chip: pending, ready, fulfilled, cancelled |
 | Actions | Fulfill (green) · Cancel (secondary) |
 
@@ -652,24 +652,24 @@ Overdue fine = **₱5.00 per day** (computed from first full day late). Displaye
 
 | Button | What it does |
 |---|---|
-| Fulfill | Marks hold as fulfilled; `PATCH /api/holds { id, action: "fulfill" }` |
-| Cancel | Cancels the hold; `PATCH /api/holds { id, action: "cancel" }` |
-| ← Circulation | Back link to `/circulation` |
+| Fulfill | Marks reservation as fulfilled; `PATCH /api/holds { id, action: "fulfill" }` |
+| Cancel | Cancels the reservation; `PATCH /api/holds { id, action: "cancel" }` |
+| ← Borrow & return | Back link to `/circulation` |
 
-### 16.2 Student Hold from 3D Bookshelf
+### 16.2 Student Reservation from 3D Bookshelf
 
 **Route:** `/borrow?isbn=...`
 
 **Student flow (no `loans.manage`):**
 
-1. Page shows book details panel (title, author, ISBN, genre, availability, active loans)
-2. If **copies available**: message *"A copy is on the shelf! Bring this page to the library desk to borrow it now."* + **Place a hold** button
-3. If **no copies available**: *"All copies are out — place a hold and we'll keep your spot in the queue."* + **Place a hold** button
-4. Click **Place a hold** → `POST /api/holds { bookId }`
-5. On success: *"Hold placed! You are #N in the queue — we'll notify you when it's ready."*
+1. Page shows book details panel (title, author, ISBN, genre, availability, borrowed books)
+2. If **copies available**: message *"A copy is on the shelf! Bring this page to the library desk to borrow it now."* + **Reserve a book** button
+3. If **no copies available**: *"All copies are out — reserve a book and we'll keep your spot in the queue."* + **Reserve a book** button
+4. Click **Reserve a book** → `POST /api/holds { bookId }`
+5. On success: *"Reserved! You are #N in the queue — we'll notify you when it's ready."*
 6. "View my record →" link goes to `/my-loans`
 
-**Staff flow (`loans.manage`):** Staff see a patron dropdown + days selector + "Confirm borrow" button (same as checkout but via `/borrow`).
+**Staff flow (`loans.manage`):** Staff see a borrower dropdown + days selector + "Confirm borrow" button (same as lending but via `/borrow`).
 
 ---
 
@@ -689,7 +689,7 @@ Overdue fine = **₱5.00 per day** (computed from first full day late). Displaye
 
 | Column | Notes |
 |---|---|
-| Patron | Member name |
+| Borrower | Member name |
 | Description | Fine type or custom description |
 | Date | Date fine was created |
 | Amount | Full fine amount |
@@ -744,14 +744,14 @@ Each notification card shows:
 
 | Type | Tone | Trigger |
 |---|---|---|
-| `overdue` | danger | Loan becomes overdue |
-| `hold_ready` | warn | Hold is fulfilled |
+| `overdue` | danger | Borrowed book becomes overdue |
+| `hold_ready` | warn | Reservation is fulfilled |
 | `pending_approval` | warn | Google account awaiting approval |
-| `due_soon` | warn | Loan due within 3 days |
+| `due_soon` | warn | Borrowed book due within 3 days |
 | `returned` | ok | Book returned |
-| `renewed` | ok | Loan renewed |
-| `checked_out` | ok | Book checked out |
-| `book_added` | ok | New book added to catalog |
+| `renewed` | ok | Borrowed book renewed |
+| `checked_out` | ok | Book borrowed |
+| `book_added` | ok | New book added to book list |
 | `member_added` | ok | New member registered |
 | `low_stock` | warn | Book copy count is low |
 
@@ -767,21 +767,21 @@ Self-service record for all authenticated users (students and staff).
 
 | Card | Value |
 |---|---|
-| Books out | Count of open loans |
-| Holds waiting | Count of active holds |
+| Books out | Count of open borrowed books |
+| Reservations waiting | Count of active reservations |
 | Fines owed | Total outstanding fine amount (red if > 0) |
 
 ### Tables
 
 **Books out:** Title · Borrowed · Due · Status (chip: active / overdue / returned)
 
-**Holds waiting:** Title · Placed on · Queue position (#N) · Status chip
+**Reservations waiting:** Title · Placed on · Queue position (#N) · Status chip
 
 **Fines:** Description · Date · Amount · Outstanding
 
 ### Notes
 
-- Students **cannot** renew directly from this page — renewal must be done at the desk by library staff.
+- Students **cannot** extend directly from this page — extension must be done at the desk by library staff.
 - Fines table shows *"Settle fines at the library desk. Contact 0963 713 0812 for questions."*
 - Empty states for each section.
 
@@ -799,11 +799,11 @@ Self-service record for all authenticated users (students and staff).
 |---|---|
 | Catalogue stats | N titles · N copies · N on shelf |
 | Issues stats | N out · N all-time · N overdue (red) |
-| Patron stats | N patrons · N active |
+| Borrower stats | N borrowers · N active |
 
 ### Top Circulated Titles
 
-Table: Title · N× (circulation count). Fixed to top 5 results.
+Table: Title · N× (borrowing and returns count). Fixed to top 5 results.
 
 ### Top Borrowers
 
@@ -922,14 +922,14 @@ Displayed as a definition list:
 1. **What is TRAC Library?** — system description, tech stack, Koha reference
 2. **Features** — bullet list of all major features
 3. **Who can use it** — student vs. librarian/admin capabilities
-4. **Circulation rules at a glance** — documented policy table
+4. **Borrowing rules at a glance** — documented policy table
 5. **Contact & developer** — Kerr Fairtex, phone, Facebook, TikTok
 6. **Privacy Policy** (anchor `#privacy`) — 8 numbered sections: information collected, use, what we DON'T do, cookies, data sharing, retention & rights, security, changes & contact
 
-> ⚠ **DISCREPANCY — Circulation Rules:**
-> - **Documented policy (About page):** Student: 14 days, max 2 renewals, max 3 books. Staff: 30 days, max 3 renewals, max 10 books. Community: 14 days, max 1 renewal, max 2 books. Fine: ₱1.00/day.
-> - **Observed UI behavior:** Checkout allows 7/14/21/30 days (any choice). `/loans` modal allows 1–60 days. Renewal count is not tracked or enforced. Fine shown as ₱5.00/day (`overdueFine()` in `src/lib/utils.ts`).
-> - **Verification status:** DISCREPANCY — the About page and the live application disagree on loan periods, renewal limits, and fine rates. Do not present the About page rules as enforced system behavior.
+> ⚠ **DISCREPANCY — Borrow & return Rules:**
+> - **Documented policy (About page):** Student: 14 days, max 2 extensions, max 3 books. Staff: 30 days, max 3 extensions, max 10 books. Fine: ₱1.00/day.
+> - **Observed UI behavior:** Lend allows 7/14/21/30 days (any choice). `/loans` modal allows 1–60 days. Extension count is not tracked or enforced. Fine shown as ₱5.00/day (`overdueFine()` in `src/lib/utils.ts`).
+> - **Verification status:** DISCREPANCY — the About page and the live application disagree borrowed periods, extension limits, and fine rates. Do not present the About page rules as enforced system behavior.
 
 ---
 
@@ -947,7 +947,7 @@ No authentication required. Accessible at any time.
 - Spinning loading indicator during asset load
 - Books displayed on virtual shelves
 - Users can orbit (drag), zoom (scroll/pinch), and reset view
-- Each book shows: title, author, genre, availability (available/on loan chip)
+- Each book shows: title, author, genre, availability (available/borrowed chip)
 - "Borrow this book" button on each book → opens `/borrow?isbn=...`
 
 ### Implementation Note
@@ -988,21 +988,21 @@ The detailed `ProgressLibrary.tsx` component (Three.js scene) was not fully audi
 
 | Field | Required | Type | Role | Notes |
 |---|---|---|---|---|
-| Patron type | Yes | select | Admin | Student/Staff/Community |
+| Borrower type | Yes | select | Admin | Student/Faculty/Teacher/Staff |
 | Full name | Yes | text | Admin | — |
 | Email | Yes | email | Admin | Immutable when editing |
 | Phone | Yes | text | Admin | — |
 | Student ID | Conditionally | text | Admin | Required when type=student |
 | Grade / class | No | text | Admin | Shown only for type=student |
 
-### Checkout Form (`/circulation/checkout` and `/loans` modal)
+### Lend Form (`/circulation/checkout` and `/loans` modal)
 
 | Field | Required | Type | Role | Notes |
 |---|---|---|---|---|
 | Book | Yes | select | Librarian/Admin | Only available copies shown |
 | Student / member | Yes | select | Librarian/Admin | Only active members |
 | Days | Yes | number (1–60) | Librarian/Admin | Min 1, max 60 |
-| Patron search | — | text | Librarian/Admin | Triggers patron table |
+| Borrower search | — | text | Librarian/Admin | Triggers borrower table |
 | Title search | — | text | Librarian/Admin | Triggers book table |
 
 ### User Form (`/staff`)
@@ -1022,7 +1022,7 @@ The detailed `ProgressLibrary.tsx` component (Three.js scene) was not fully audi
 | New password | Yes | password | All | Min 8 chars |
 | Confirm password | Yes | password | All | Must match new password |
 
-### Check-in Barcode (`/circulation/checkin`)
+### Return Barcode (`/circulation/checkin`)
 
 | Field | Required | Type | Role | Notes |
 |---|---|---|---|---|
@@ -1032,9 +1032,9 @@ The detailed `ProgressLibrary.tsx` component (Three.js scene) was not fully audi
 
 | Field | Required | Type | Role | Notes |
 |---|---|---|---|---|
-| Patron (staff only) | Yes | select | Librarian/Admin | Only active members |
+| Borrower (staff only) | Yes | select | Librarian/Admin | Only active members |
 | Days (staff only) | Yes | select | Librarian/Admin | 7/14/21/30 |
-| Place a hold (student) | — | button | Student | Triggers hold placement |
+| Reserve a book (student) | — | button | Student | Triggers reservation placement |
 
 ---
 
@@ -1045,9 +1045,9 @@ The detailed `ProgressLibrary.tsx` component (Three.js scene) was not fully audi
 | Button | Location | Role | Result |
 |---|---|---|---|
 | Dashboard (nav link) | Sidebar / Navbar | All | Navigate to `/` |
-| Catalog (nav link) | Sidebar / Navbar | All | Navigate to `/books` |
+| Book list (nav link) | Sidebar / Navbar | All | Navigate to `/books` |
 | Students (nav link) | Sidebar | Librarian/Admin | Navigate to `/members` |
-| Circulation (nav link) | Sidebar / Navbar | Librarian/Admin | Navigate to `/circulation` |
+| Borrow & return (nav link) | Sidebar / Navbar | Librarian/Admin | Navigate to `/circulation` |
 | Alerts (nav link) | Sidebar | All | Navigate to `/notifications` |
 | Users (nav link) | Sidebar | Admin | Navigate to `/staff` |
 | Profile (nav link) | Sidebar / More dropdown | All | Navigate to `/profile` |
@@ -1066,14 +1066,14 @@ The detailed `ProgressLibrary.tsx` component (Three.js scene) was not fully audi
 | Forgot password? | All | Shows desk-contact instructions |
 | Back to 3D Bookshelf | All | Navigate to `/shelf` |
 
-### Catalog (`/books`)
+### Book list (`/books`)
 
 | Button | Role | Result |
 |---|---|---|
 | Add book | Librarian/Admin | Opens Add Book modal |
 | Edit (per row) | Librarian/Admin | Opens Edit Book modal |
 | Delete (per row) | Librarian/Admin | `window.confirm` → DELETE request |
-| Open catalog (dashboard link) | All | Navigate to `/books` |
+| Open book list (dashboard link) | All | Navigate to `/books` |
 
 ### Members (`/members`)
 
@@ -1084,50 +1084,50 @@ The detailed `ProgressLibrary.tsx` component (Three.js scene) was not fully audi
 | Activate (per row) | Admin | PATCH active:true |
 | Deactivate (per row) | Admin | PATCH active:false |
 | Delete (per row) | Admin | `window.confirm` → DELETE request |
-| All / Student / Staff / Community (filters) | All | Toggles member type filter |
+| All / Student / Faculty / Teacher / Staff (filters) | All | Toggles member type filter |
 
-### Circulation (`/circulation`)
-
-| Button | Result |
-|---|---|
-| ⬆ Check out | Navigate to `/circulation/checkout` |
-| ⬇ Check in | Navigate to `/circulation/checkin` |
-| ↻ Renew | Navigate to `/loans?filter=renew` |
-| ✚ Fast cataloging | Navigate to `/books/new` ⚠ |
-| ← Circulation (holds page) | Navigate to `/circulation` |
-
-### Checkout (`/circulation/checkout`)
+### Borrow & return (`/circulation`)
 
 | Button | Result |
 |---|---|
-| Select (patron row) | Sets patron, shows patron summary |
-| Clear patron | Clears selection, resets to patron-search mode |
-| Check out (book row) | POSTs loan; shows success/error chip |
-| Switch to check in → | Navigate to `/circulation/checkin` |
+| ⬆ Lend | Navigate to `/circulation/checkout` |
+| ⬇ Return | Navigate to `/circulation/checkin` |
+| ↻ Extend | Navigate to `/loans?filter=renew` |
+| ✚ Quick add book | Navigate to `/books/new` ⚠ |
+| ← Borrow & return (reservations page) | Navigate to `/circulation` |
 
-### Check-in (`/circulation/checkin`)
+### Lend (`/circulation/checkout`)
 
 | Button | Result |
 |---|---|
-| Check in | Finds loan, PATCH return, adds row to results table |
-| Switch to check out → | Navigate to `/circulation/checkout` |
+| Select (borrower row) | Sets borrower, shows borrower summary |
+| Clear borrower | Clears selection, resets to borrower search |
+| Lend (book row) | POSTs borrowed book; shows success/error chip |
+| Switch to Return a book | Navigate to `/circulation/checkin` |
 
-### Loans (`/loans`)
+### Return (`/circulation/checkin`)
+
+| Button | Result |
+|---|---|
+| Return | Finds borrowed book, PATCH return, adds row to results table |
+| Switch to Lend a book | Navigate to `/circulation/checkout` |
+
+### Borrowed books (`/loans`)
 
 | Button | Role | Result |
 |---|---|---|
-| Check out (top-right) | Librarian/Admin | Opens checkout modal |
-| Renew (per row) | Librarian/Admin | PATCH renew action |
+| Lend (top-right) | Librarian/Admin | Opens lending modal |
+| Extend (per row) | Librarian/Admin | PATCH extend action |
 | Return (per row) | Librarian/Admin | PATCH return action |
-| all / active / overdue / returned (filters) | All | Toggles loan status filter |
+| all / active / overdue / returned (filters) | All | Toggles borrowed book status filter |
 
-### Holds (`/holds`)
+### Reservations (`/holds`)
 
 | Button | Result |
 |---|---|
-| Fulfill | PATCH hold status: fulfilled |
-| Cancel | PATCH hold status: cancelled |
-| ← Circulation | Navigate to `/circulation` |
+| Fulfill | PATCH reservation status: fulfilled |
+| Cancel | PATCH reservation status: cancelled |
+| ← Borrow & return | Navigate to `/circulation` |
 
 ### Fines (`/fines`)
 
@@ -1187,14 +1187,14 @@ No action buttons — read-only display.
 
 | Status | Badge | Meaning |
 |---|---|---|
-| `active` | tone-ok (green) | Can borrow and place holds |
+| `active` | tone-ok (green) | Can borrow and reserve books |
 | `inactive` | tone-warn (amber) | Account suspended; cannot borrow |
 
-### Loan Status
+### Borrowed book Status
 
 | Status | Badge tone | Meaning |
 |---|---|---|
-| `active` | tone-info (blue) | On loan, not yet due |
+| `active` | tone-info (blue) | Borrowed, not yet due |
 | `returned` | tone-ok (green) | Item returned |
 | `overdue` | tone-danger (red) | Past due date |
 
@@ -1202,8 +1202,8 @@ No action buttons — read-only display.
 
 | Condition | Badge shown |
 |---|---|
-| Due in ≤3 days (active loan) | tone-warn (amber) |
-| Due in >3 days (active loan) | tone-info (blue) |
+| Due in ≤3 days (borrowed book) | tone-warn (amber) |
+| Due in >3 days (borrowed book) | tone-info (blue) |
 | Due today | tone-warn with "due today" text |
 | Overdue | tone-danger with "Xd overdue" text |
 
@@ -1214,7 +1214,7 @@ No action buttons — read-only display.
 | Outstanding | Bold red peso amount |
 | Settled | "settled" chip (green) |
 
-### Hold Status
+### Reservation Status
 
 | Status | Chip class |
 |---|---|---|
@@ -1260,29 +1260,29 @@ No action buttons — read-only display.
 | Rate limit (email) | "Too many login attempts for this account. Try again later." |
 | Google OAuth unavailable | "Google sign-in isn't configured on this deployment." |
 
-### Checkout
+### Lend
 
 | Condition | Message |
 |---|---|
-| Success | "Checked out "Title" — due [date]." (green chip) |
-| Max loans (3) | "Patron already has the maximum of 3 active loans." (red chip) |
-| API error | "Checkout failed." (from error.message or generic) |
+| Success | "Lent "Title" — due [date]." (green chip) |
+| Too many books (3) | "Borrower already has the maximum of 3 borrowed books." (red chip) |
+| API error | "Lend failed." (from error.message or generic) |
 
-### Check-in
-
-| Condition | Message |
-|---|---|
-| Success | "Checked in "Title" from [patron name]." |
-| Book not in catalog | "No item matches 'X'." |
-| Not checked out | ""Title" is not currently checked out." |
-
-### Hold Placement
+### Return
 
 | Condition | Message |
 |---|---|
-| Success | "Hold placed! You are #N in the queue — we'll notify you when it's ready." |
+| Success | "Returned "Title" from [borrower name]." |
+| Book not in book list | "No item matches 'X'." |
+| Not borrowed | ""Title" is not currently borrowed." |
+
+### Reservation Placement
+
+| Condition | Message |
+|---|---|
+| Success | "Reserved! You are #N in the queue — we'll notify you when it's ready." |
 | Not authenticated | Redirect to login |
-| API error | "Could not place hold." |
+| API error | "Could not place reservation." |
 
 ### Profile — Change Name
 
@@ -1314,30 +1314,29 @@ No action buttons — read-only display.
 | Element | Content |
 |---|---|
 | Heading | "Page not found" |
-| Body | "That page isn't in the TRAC Library catalog." |
-| Recovery | "Back to dashboard", "Search the catalog" |
+| Body | "That page isn't in the TRAC Library book list." |
+| Recovery | "Back to dashboard", "Search the book list" |
 
 ---
 
-## 29. Circulation Rules — Discrepancy Note
+## 29. Borrow & return Rules — Discrepancy Note
 
 The **About page** documents these rules:
 
-| Role | Loan period | Renewals | Max books | Fine |
+| Account type | Days to borrow | Extensions | Max books | Fine |
 |---|---|---|---|---|
 | Student | 14 days | 2 | 3 | ₱1.00/day |
 | Staff | 30 days | 3 | 10 | ₱1.00/day |
-| Community | 14 days | 1 | 2 | ₱1.00/day |
 
 The **live application** implements:
 
 | Behavior | Actual value | Source |
 |---|---|---|
-| Loan period options | 7, 14, 21, 30 days | `/circulation/checkout` dropdown; `/loans` modal accepts 1–60 |
-| Renewal enforcement | NOT enforced | No counter; any renewal accepted |
-| Per-patron loan cap | 3 (checkout desk only) | `/circulation/checkout` hard-coded; `/loans` modal has no cap |
+| Days to borrow options | 7, 14, 21, 30 days | `/circulation/checkout` dropdown; `/loans` modal accepts 1–60 |
+| Extension enforcement | NOT enforced | No counter; any extension accepted |
+| Per-patron book limit | 3 (lending desk only) | `/circulation/checkout` hard-coded; `/loans` modal has no cap |
 | Overdue fine | ₱5.00/day | `src/lib/utils.ts: overdueFine()` |
-| Student self-renewal | Blocked | `/my-loans` has no Renew button |
+| Student self-renewal | Blocked | `/my-loans` has no Extend button |
 
 **Verification status: DISCREPANCY** — present both versions to readers; do not silently normalize.
 
@@ -1347,17 +1346,17 @@ The **live application** implements:
 
 | # | Item | Classification | Notes |
 |---|---|---|---|
-| 1 | `/books/new` route | **DISCREPANCY / NOT VERIFIED** | Route not found in route inventory; linked from circulation hub and borrow page |
+| 1 | `/books/new` route | **DISCREPANCY / NOT VERIFIED** | Route not found in route inventory; linked from borrowing and returns hub and borrow page |
 | 2 | `window.confirm()` for destructive actions | Code observation | Browser-native; blocks UI thread; cannot be styled |
 | 3 | Direct `fetch()` vs `apiJson()` | Code observation | `/holds` and `/fines` use raw `fetch()` instead of the app's API helper |
-| 4 | No pagination on books/members/loans | Known gap | Full list loaded on first request; no page controls |
+| 4 | No pagination on books/members/borrowed books | Known gap | Full list loaded on first request; no page controls |
 | 5 | Student dashboard loads full books list | Known gap | `AcademicShelvesSection` calls `/api/books` with no filter; may be slow with large catalogs |
 | 6 | Reports limited to top 5 | Known gap | About page does not disclose this limitation |
 | 7 | About page is long | Known gap | 8 privacy sections + features + rules; could benefit from collapsible `<details>` elements |
 | 8 | Error page has no error ID | Known gap | No ticket number or error reference; support must rely on user description |
 | 9 | Role changes require no confirmation | Known gap | One-click role demotion/promotion; no "Are you sure?" step |
 | 10 | 3D bookshelf `ProgressLibrary.tsx` not audited | **VERIFICATION NEEDED** | Core UX; behavior assumed from shell page and `AcademicShelves` cross-reference |
-| 11 | `borrow` page "Fast cataloging" link | **DISCREPANCY** | Points to `/books/new` — same as issue #1 |
+| 11 | `borrow` page "Quick add book" link | **DISCREPANCY** | Points to `/books/new` — same as issue #1 |
 
 ---
 

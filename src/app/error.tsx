@@ -15,13 +15,13 @@ export default function AppError({ error, retry }: { error: Error & { digest?: s
       <ErrorScreen
         eyebrow="TRAC Library"
         title="This page couldn’t load"
-        body="Something went wrong on our side. Try again, or search the catalog instead."
+        body="Something went wrong on our side. Try again, or search for books instead."
         actions={
           <>
             <Button variant="primary" onClick={() => retry()}>
               Try again
             </Button>
-            <ButtonLink href="/catalog">Search the catalog</ButtonLink>
+            <ButtonLink href="/catalog">Search for books</ButtonLink>
           </>
         }
         detail={error.digest ? `Reference: ${error.digest}` : undefined}

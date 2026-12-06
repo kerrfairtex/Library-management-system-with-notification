@@ -6,7 +6,7 @@ import { LIBRARY_PHONE } from "@/lib/site";
 export const metadata: Metadata = {
   title: "User guidelines",
   description:
-    "Complete user guide for TRAC Library Management System: dashboards, catalog, circulation, holds, fines, notifications, and more.",
+    "Complete user guide for TRAC Library Management System: dashboards, book list, borrowing and returns, reservations, fines, notifications, and more.",
 };
 
 /*
@@ -21,7 +21,7 @@ export default function UserGuidelinesPage() {
       <PublicHeader
         links={[
           { href: "/about", label: "About & privacy" },
-          { href: "/catalog", label: "Catalog" },
+          { href: "/catalog", label: "Books" },
           { href: "/shelf", label: "3D bookshelf" },
         ]}
       />
@@ -57,13 +57,13 @@ export default function UserGuidelinesPage() {
             ["4. Student Journey", "#student-journey"],
             ["5. Librarian Journey", "#librarian-journey"],
             ["6. Admin Journey", "#admin-journey"],
-            ["8. Catalog", "#catalog"],
+            ["8. Book list", "#catalog"],
             ["9. Members", "#members"],
-            ["11. Check Out", "#check-out"],
-            ["12. Check In", "#check-in"],
-            ["14. Holds", "#holds"],
+            ["11. Lend a book", "#check-out"],
+            ["12. Return a book", "#check-in"],
+            ["14. Reservations", "#holds"],
             ["15. Fines", "#fines"],
-            ["16. My Loans", "#my-loans"],
+            ["16. My borrowed books", "#my-loans"],
             ["17. Notifications", "#notifications"],
             ["19. User Admin", "#user-admin"],
             ["21. 3D Bookshelf", "#3d-bookshelf"],
@@ -87,7 +87,7 @@ export default function UserGuidelinesPage() {
             1. About TRAC Library
           </h2>
           <p style={{ lineHeight: 1.7, margin: "0.75rem 0" }}>
-            <strong>TRAC Library</strong> is the web-based Library Management System of the <strong>Tawi-Tawi Regional Agricultural College</strong>, Bongao, Tawi-Tawi, Philippines. It digitizes cataloging, circulation, reservations, fines, and patron notifications, and includes an interactive 3D bookshelf.
+            <strong>TRAC Library</strong> is the web-based Library Management System of the <strong>Tawi-Tawi Regional Agricultural College</strong>, Bongao, Tawi-Tawi, Philippines. It digitizes adding books, borrowing and returns, reservations, fines, and borrower notifications, and includes an interactive 3D bookshelf.
           </p>
           <div style={{ background: "var(--mist)", borderRadius: 12, padding: "1rem 1.25rem", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "1rem", marginTop: "1rem" }}>
             {[
@@ -158,7 +158,7 @@ export default function UserGuidelinesPage() {
 
           <h3 style={{ fontSize: "1rem", fontWeight: 700, margin: "1rem 0 0.4rem" }}>What you see on the Student Dashboard</h3>
           <ul style={{ lineHeight: 1.8, paddingLeft: "1.25rem", margin: "0.5rem 0" }}>
-            <li><strong>Books in catalog</strong> — total titles in the library</li>
+            <li><strong>Books</strong> — how many titles the library has</li>
             <li><strong>Unread alerts</strong> — notification count badge</li>
             <li><strong>Academic Shelves</strong> — browse-by-genre horizontal shelf rows with availability badges</li>
             <li><strong>Access Summary</strong> — what you can do as a student</li>
@@ -169,10 +169,10 @@ export default function UserGuidelinesPage() {
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: "0.6rem", marginTop: "0.5rem" }}>
             {[
               ["Browse 3D shelf", "/shelf"],
-              ["Search catalog", "/books"],
+              ["Find books", "/books"],
               ["View my record", "/my-loans"],
               ["Read alerts", "/notifications"],
-              ["Place a hold", "/borrow?isbn=..."],
+              ["Reserve a book", "/borrow?isbn=..."],
               ["Update profile", "/profile"],
             ].map(([task, href]) => (
               <div key={href} style={{ background: "#fff", border: "1px solid rgba(18,36,31,0.1)", borderRadius: 10, padding: "0.65rem 0.9rem" }}>
@@ -188,23 +188,23 @@ export default function UserGuidelinesPage() {
           <h2 style={{ fontFamily: "var(--font-display), Georgia, serif", fontSize: "1.6rem", margin: "0 0 0.75rem", letterSpacing: "-0.02em", borderBottom: "2px solid var(--jade-deep)", paddingBottom: "0.5rem" }}>
             5. Librarian User Journey
           </h2>
-          <p style={{ lineHeight: 1.7 }}>Librarians manage books, members, circulation, holds, fines, and reports. They cannot manage user accounts or member records.</p>
+          <p style={{ lineHeight: 1.7 }}>Librarians manage books, members, borrowing and returns, reservations, fines, and reports. They cannot manage user accounts or member records.</p>
 
           <h3 style={{ fontSize: "1rem", fontWeight: 700, margin: "1rem 0 0.4rem" }}>Librarian Dashboard stats</h3>
           <ul style={{ lineHeight: 1.8, paddingLeft: "1.25rem", margin: "0.5rem 0" }}>
             <li><strong>Copies in stock</strong> — total copies across all books</li>
             <li><strong>Active members</strong> — total registered members</li>
-            <li><strong>Open loans</strong> — active loans; overdue count shown as hint</li>
+            <li><strong>Books out</strong> — borrowed books; overdue count shown as hint</li>
             <li><strong>Unread alerts</strong> — notification count</li>
           </ul>
 
           <h3 style={{ fontSize: "1rem", fontWeight: 700, margin: "1rem 0 0.4rem" }}>Daily tasks</h3>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: "0.6rem", marginTop: "0.5rem" }}>
             {[
-              ["Check out a book", "/circulation/checkout"],
-              ["Check in a book", "/circulation/checkin"],
-              ["Renew a loan", "/loans → Renew"],
-              ["Manage holds", "/holds"],
+              ["Lend a book", "/circulation/checkout"],
+              ["Return a book", "/circulation/checkin"],
+              ["Extend a due date", "/loans → Extend"],
+              ["Manage reservations", "/holds"],
               ["Manage fines", "/fines"],
               ["Add / edit books", "/books"],
               ["View reports", "/reports"],
@@ -232,7 +232,7 @@ export default function UserGuidelinesPage() {
               ["Approve pending Google account", "/staff → Approve"],
               ["Change user role", "/staff → Edit, Make librarian or Make admin"],
               ["Delete user account", "/staff → Delete"],
-              ["Add patron", "/members → Add patron"],
+              ["Add borrower", "/members → Add borrower"],
               ["Edit / activate / deactivate member", "/members → Edit"],
               ["Delete member", "/members → Delete"],
             ].map(([task, dest]) => (
@@ -249,14 +249,14 @@ export default function UserGuidelinesPage() {
           <h2 style={{ fontFamily: "var(--font-display), Georgia, serif", fontSize: "1.6rem", margin: "0 0 0.75rem", letterSpacing: "-0.02em", borderBottom: "2px solid var(--jade-deep)", paddingBottom: "0.5rem" }}>
             7. Dashboard &amp; Navigation
           </h2>
-          <p style={{ lineHeight: 1.7 }}>Every library desk page shares one layout: a slim header with a menu grouped by task, shown as a sidebar on wide screens and as a slide-over menu on phones and tablets. The sign-in page, the public catalog and this guide sit outside the desk.</p>
+          <p style={{ lineHeight: 1.7 }}>Every library desk page shares one layout: a slim header with a menu grouped by task, shown as a sidebar on wide screens and as a slide-over menu on phones and tablets. The sign-in page, the public book list and this guide sit outside the desk.</p>
           <p style={{ lineHeight: 1.7, marginTop: "0.75rem" }}>The header has a <strong>notification bell</strong> that shows the unread count and a preview, and an account menu with My profile and Log out. When the 3D bookshelf is set up, the menu links to it (<Link href="/shelf" style={{ color: "var(--jade-deep)" }}>/shelf</Link>).</p>
         </section>
 
-        {/* ─ Section 8: Catalog ─ */}
+        {/* ─ Section 8: Book list ─ */}
         <section id="catalog" style={{ scrollMarginTop: 70 }}>
           <h2 style={{ fontFamily: "var(--font-display), Georgia, serif", fontSize: "1.6rem", margin: "0 0 0.75rem", letterSpacing: "-0.02em", borderBottom: "2px solid var(--jade-deep)", paddingBottom: "0.5rem" }}>
-            8. Catalog / Books
+            8. Book list
           </h2>
           <p style={{ lineHeight: 1.7 }}>
             <strong>Route:</strong> <Link href="/books" style={{ color: "var(--jade-deep)" }}>/books</Link>
@@ -281,79 +281,79 @@ export default function UserGuidelinesPage() {
           <p style={{ lineHeight: 1.7 }}>
             <strong>Route:</strong> <Link href="/members" style={{ color: "var(--jade-deep)" }}>/members</Link> <span style={{ opacity: 0.6 }}>(admin only)</span>
           </p>
-          <p style={{ lineHeight: 1.7, marginTop: "0.5rem" }}>Filter by type: All · Student · Staff · Community. Search by name, email, phone, student ID, or grade. The table shows student ID and grade only when type=student. Email is immutable when editing. Activation/deactivation preserves member history.</p>
+          <p style={{ lineHeight: 1.7, marginTop: "0.5rem" }}>Filter by type: All, Student, Faculty, Teacher, Staff. Search by name, email, phone, student ID, or grade. The table shows student ID and grade only when type=student. Email is immutable when editing. Activation/deactivation preserves member history.</p>
           <p style={{ lineHeight: 1.7, marginTop: "0.5rem" }}>
             Librarians can add, edit, activate and deactivate members. Only an admin can delete a member or link one to a login account.
           </p>
         </section>
 
-        {/* ─ Section 10: Circulation Hub ─ */}
+        {/* ─ Section 10: Borrow & return page ─ */}
         <section id="circulation-hub" style={{ scrollMarginTop: 70 }}>
           <h2 style={{ fontFamily: "var(--font-display), Georgia, serif", fontSize: "1.6rem", margin: "0 0 0.75rem", letterSpacing: "-0.02em", borderBottom: "2px solid var(--jade-deep)", paddingBottom: "0.5rem" }}>
-            10. Circulation Hub
+            10. Borrow & return page
           </h2>
           <p style={{ lineHeight: 1.7 }}>
             <strong>Route:</strong> <Link href="/circulation" style={{ color: "var(--jade-deep)" }}>/circulation</Link>
           </p>
-          <p style={{ lineHeight: 1.7, marginTop: "0.5rem" }}>Three cards. Desk actions: Check out, Check in, Renew, and Fast cataloging (opens the Catalog with the Add book form). Desk shortcuts: active loans, holds &amp; requests, fines, patrons. Overdue &amp; reports: overdue loans, reports, notifications.</p>
+          <p style={{ lineHeight: 1.7, marginTop: "0.5rem" }}>Three cards. Desk actions: Lend, Return, Extend, and Quick add book (opens the Book list with the Add book form). Desk shortcuts: borrowed books, reservations &amp; requests, fines, borrowers. Overdue &amp; reports: overdue borrowed books, reports, notifications.</p>
         </section>
 
-        {/* ─ Section 11: Check Out ─ */}
+        {/* ─ Section 11: Lend a book ─ */}
         <section id="check-out" style={{ scrollMarginTop: 70 }}>
           <h2 style={{ fontFamily: "var(--font-display), Georgia, serif", fontSize: "1.6rem", margin: "0 0 0.75rem", letterSpacing: "-0.02em", borderBottom: "2px solid var(--jade-deep)", paddingBottom: "0.5rem" }}>
-            11. Check Out
+            11. Lend a book
           </h2>
           <p style={{ lineHeight: 1.7 }}>
             <strong>Route:</strong> <Link href="/circulation/checkout" style={{ color: "var(--jade-deep)" }}>/circulation/checkout</Link>
           </p>
-          <p style={{ lineHeight: 1.7, marginTop: "0.5rem" }}>The checkout desk uses a three-step flow:</p>
+          <p style={{ lineHeight: 1.7, marginTop: "0.5rem" }}>The lending desk uses a three-step flow:</p>
           <ol style={{ lineHeight: 1.8, paddingLeft: "1.25rem", margin: "0.5rem 0" }}>
-            <li><strong>Select patron</strong> — type name or student ID in the scan bar; a patron table appears; click <em>Select</em> on the correct row.</li>
-            <li><strong>Select book</strong> — with a patron selected, type a title or ISBN in the same scan bar; a book table appears with availability counts; click <em>Check out</em>.</li>
-            <li><strong>Confirm</strong> — a success chip appears showing the title and due date; the patron&apos;s current checkouts table updates.</li>
+            <li><strong>Select borrower</strong> — type name or student ID in the scan bar; a borrower table appears; click <em>Select</em> on the correct row.</li>
+            <li><strong>Select book</strong> — with a borrower selected, type a title or ISBN in the same scan bar; a book table appears with availability counts; click <em>Lend</em>.</li>
+            <li><strong>Confirm</strong> — a success chip appears showing the title and due date; the borrower&apos;s current borrowed books table updates.</li>
           </ol>
-          <p style={{ lineHeight: 1.7 }}><strong>Loan period</strong> is chosen from a dropdown: 7, 14, 21, or 30 days. The patron loan cap is <strong>3 active loans</strong> — attempting a 4th shows an error: <em>{"\u201cPatron already has the maximum of 3 active loans.\u201d"}</em></p>
+          <p style={{ lineHeight: 1.7 }}><strong>Days to borrow</strong> is chosen from a dropdown: 7, 14, 21, or 30 days. The borrower book limit is <strong>3 borrowed books</strong> — attempting a 4th shows an error: <em>{"\u201cThis borrower already has the most books allowed (3).\u201d"}</em></p>
         </section>
 
-        {/* ─ Section 12: Check In ─ */}
+        {/* ─ Section 12: Return a book ─ */}
         <section id="check-in" style={{ scrollMarginTop: 70 }}>
           <h2 style={{ fontFamily: "var(--font-display), Georgia, serif", fontSize: "1.6rem", margin: "0 0 0.75rem", letterSpacing: "-0.02em", borderBottom: "2px solid var(--jade-deep)", paddingBottom: "0.5rem" }}>
-            12. Check In
+            12. Return a book
           </h2>
           <p style={{ lineHeight: 1.7 }}>
             <strong>Route:</strong> <Link href="/circulation/checkin" style={{ color: "var(--jade-deep)" }}>/circulation/checkin</Link>
           </p>
-          <p style={{ lineHeight: 1.7, marginTop: "0.5rem" }}>Type or scan a barcode, ISBN, or book title in the scan bar, then press Enter or click <strong>Check in</strong>. The active loan is found and returned. A confirmation row appears in the results table showing whether the item was returned on time (green) or was overdue (red).</p>
+          <p style={{ lineHeight: 1.7, marginTop: "0.5rem" }}>Type or scan a barcode, ISBN, or book title in the scan bar, then press Enter or click <strong>Return</strong>. The borrowed book is found and returned. A confirmation row appears in the results table showing whether the item was returned on time (green) or was overdue (red).</p>
         </section>
 
-        {/* ─ Section 13: Renewals ─ */}
+        {/* ─ Section 13: Extending due dates ─ */}
         <section id="renewals" style={{ scrollMarginTop: 70 }}>
           <h2 style={{ fontFamily: "var(--font-display), Georgia, serif", fontSize: "1.6rem", margin: "0 0 0.75rem", letterSpacing: "-0.02em", borderBottom: "2px solid var(--jade-deep)", paddingBottom: "0.5rem" }}>
-            13. Renewals
+            13. Extending due dates
           </h2>
           <p style={{ lineHeight: 1.7 }}>
-            <strong>Route:</strong> <Link href="/loans" style={{ color: "var(--jade-deep)" }}>/loans</Link> — click <strong>Renew</strong> in the Actions column.
+            <strong>Route:</strong> <Link href="/loans" style={{ color: "var(--jade-deep)" }}>/loans</Link> — click <strong>Extend</strong> in the Actions column.
           </p>
-          <p style={{ lineHeight: 1.7, marginTop: "0.5rem" }}>Students <strong>cannot</strong> self-renew from <Link href="/my-loans" style={{ color: "var(--jade-deep)" }}>/my-loans</Link> — renewal must be done at the desk by library staff. Renewal counts and limits (documented on the About page) are <strong>not currently enforced</strong> by the system.</p>
+          <p style={{ lineHeight: 1.7, marginTop: "0.5rem" }}>Borrowers can also extend a book themselves with the <strong>Extend</strong> button on <Link href="/my-loans" style={{ color: "var(--jade-deep)" }}>/my-loans</Link>. Each account type can extend only a set number of times, and not at all while they owe more than the fine limit.</p>
         </section>
 
-        {/* ─ Section 14: Holds ─ */}
+        {/* ─ Section 14: Reservations ─ */}
         <section id="holds" style={{ scrollMarginTop: 70 }}>
           <h2 style={{ fontFamily: "var(--font-display), Georgia, serif", fontSize: "1.6rem", margin: "0 0 0.75rem", letterSpacing: "-0.02em", borderBottom: "2px solid var(--jade-deep)", paddingBottom: "0.5rem" }}>
-            14. Holds
+            14. Reservations
           </h2>
 
-          <h3 style={{ fontSize: "1rem", fontWeight: 700, margin: "1rem 0 0.4rem" }}>14.1 Staff Holds Queue</h3>
+          <h3 style={{ fontSize: "1rem", fontWeight: 700, margin: "1rem 0 0.4rem" }}>14.1 Staff reservation list</h3>
           <p style={{ lineHeight: 1.7 }}>
             <strong>Route:</strong> <Link href="/holds" style={{ color: "var(--jade-deep)" }}>/holds</Link>
           </p>
-          <p style={{ lineHeight: 1.7, marginTop: "0.5rem" }}>Table shows priority (#1 is next), title, patron, date placed, and status chip. Actions: <strong>Fulfill</strong> (staff marks the hold as fulfilled) or <strong>Cancel</strong>.</p>
+          <p style={{ lineHeight: 1.7, marginTop: "0.5rem" }}>Table shows priority (#1 is next), title, borrower, date placed, and status chip. Actions: <strong>Fulfill</strong> (staff marks the reservation as fulfilled) or <strong>Cancel</strong>.</p>
 
-          <h3 style={{ fontSize: "1rem", fontWeight: 700, margin: "1rem 0 0.4rem" }}>14.2 Student Hold via 3D Shelf</h3>
+          <h3 style={{ fontSize: "1rem", fontWeight: 700, margin: "1rem 0 0.4rem" }}>14.2 Student reservation from the 3D shelf</h3>
           <p style={{ lineHeight: 1.7 }}>
             <strong>Route:</strong> <Link href="/borrow" style={{ color: "var(--jade-deep)" }}>/borrow?isbn=...</Link>
           </p>
-          <p style={{ lineHeight: 1.7, marginTop: "0.5rem" }}>Students use the <strong>Borrow this book</strong> button on the 3D Bookshelf. If copies are available, a message prompts them to visit the desk. If all copies are out, they can place a hold. On success: <em>{"\u201cHold placed! You are #N in the queue.\u201d"}</em></p>
+          <p style={{ lineHeight: 1.7, marginTop: "0.5rem" }}>Students use the <strong>Borrow this book</strong> button on the 3D Bookshelf. If copies are available, a message prompts them to visit the desk. If all copies are out, they can reserve a book. On success: <em>{"\u201cReserved. You are #N in line.\u201d"}</em></p>
         </section>
 
         {/* ─ Section 15: Fines ─ */}
@@ -367,15 +367,15 @@ export default function UserGuidelinesPage() {
           <p style={{ lineHeight: 1.7, marginTop: "0.5rem" }}>The <strong>Total outstanding</strong> card shows the sum of all unsettled fines in large red text. Use <strong>Show settled</strong> to include resolved fines. Each row has <strong>Mark paid</strong> (settles the fine) or <strong>Waive</strong> (cancels it without payment). Overdue fines are calculated at <strong>₱5.00 per day</strong>.</p>
         </section>
 
-        {/* ─ Section 16: My Loans ─ */}
+        {/* ─ Section 16: My borrowed books ─ */}
         <section id="my-loans" style={{ scrollMarginTop: 70 }}>
           <h2 style={{ fontFamily: "var(--font-display), Georgia, serif", fontSize: "1.6rem", margin: "0 0 0.75rem", letterSpacing: "-0.02em", borderBottom: "2px solid var(--jade-deep)", paddingBottom: "0.5rem" }}>
-            16. My Loans
+            16. My borrowed books
           </h2>
           <p style={{ lineHeight: 1.7 }}>
             <strong>Route:</strong> <Link href="/my-loans" style={{ color: "var(--jade-deep)" }}>/my-loans</Link>
           </p>
-          <p style={{ lineHeight: 1.7, marginTop: "0.5rem" }}>Self-service record showing current checkouts, holds waiting, and outstanding fines. Three summary cards at the top. No renewal controls — students must visit the desk for renewals. Fine payments are settled in person at the library desk.</p>
+          <p style={{ lineHeight: 1.7, marginTop: "0.5rem" }}>Self-service record showing current borrowed books, reservations waiting, and outstanding fines. Three summary cards at the top. Each book has an <strong>Extend</strong> button while extensions are left. Fine payments are settled in person at the library desk.</p>
         </section>
 
         {/* ─ Section 17: Notifications ─ */}
@@ -397,7 +397,7 @@ export default function UserGuidelinesPage() {
           <p style={{ lineHeight: 1.7 }}>
             <strong>Route:</strong> <Link href="/reports" style={{ color: "var(--jade-deep)" }}>/reports</Link>
           </p>
-          <p style={{ lineHeight: 1.7, marginTop: "0.5rem" }}><strong>Read-only fixed dashboard</strong> — not a customizable report builder. Shows: catalogue stats (titles/copies/on shelf), issues stats (current/all-time/overdue loans), patron stats (total/active members), top 5 circulated titles, and top 5 borrowers.</p>
+          <p style={{ lineHeight: 1.7, marginTop: "0.5rem" }}><strong>Read-only fixed dashboard</strong> — not a customizable report builder. Shows: book stats (titles/copies/on shelf), lending stats (out now/all-time/overdue), borrower stats (total/active), the 5 most borrowed books, and top 5 borrowers.</p>
           <p style={{ lineHeight: 1.7, marginTop: "0.5rem" }}>Top lists show the five highest titles and borrowers.</p>
         </section>
 
@@ -461,15 +461,15 @@ export default function UserGuidelinesPage() {
                   ["Book /books", "Call number", "No", "text", "Librarian/Admin", "Spine label"],
                   ["Book /books", "Total copies", "Yes", "number (min=1)", "Librarian/Admin", ""],
                   ["Book /books", "Year", "Yes", "number (1000–2100)", "Librarian/Admin", ""],
-                  ["Member /members", "Patron type", "Yes", "select", "Admin", "Student/Staff/Community"],
+                  ["Member /members", "Borrower type", "Yes", "select", "Admin", "Student/Faculty/Teacher/Staff"],
                   ["Member /members", "Full name", "Yes", "text", "Admin", ""],
                   ["Member /members", "Email", "Yes", "email", "Admin", "Immutable when editing"],
                   ["Member /members", "Phone", "Yes", "text", "Admin", ""],
                   ["Member /members", "Student ID", "Cond.", "text", "Admin", "Required if type=student"],
                   ["Member /members", "Grade", "No", "text", "Admin", "Only if type=student"],
-                  ["Checkout /loans modal", "Book", "Yes", "select", "Librarian/Admin", "Only available books"],
-                  ["Checkout /loans modal", "Student/member", "Yes", "select", "Librarian/Admin", "Only active members"],
-                  ["Checkout /loans modal", "Days", "Yes", "number (1–60)", "Librarian/Admin", ""],
+                  ["Lend /loans modal", "Book", "Yes", "select", "Librarian/Admin", "Only available books"],
+                  ["Lend /loans modal", "Student/member", "Yes", "select", "Librarian/Admin", "Only active members"],
+                  ["Lend /loans modal", "Days", "Yes", "number (1–60)", "Librarian/Admin", ""],
                   ["User /staff", "Name", "Yes", "text", "Admin", ""],
                   ["User /staff", "Email", "Yes", "email", "Admin", "Immutable when editing"],
                   ["User /staff", "Role", "Yes", "select", "Admin", "Student/Librarian/Admin"],
@@ -477,7 +477,7 @@ export default function UserGuidelinesPage() {
                   ["Profile /profile", "New name", "Yes", "text", "All", ""],
                   ["Profile /profile", "New password", "Yes", "password", "All", "Min 8 chars"],
                   ["Profile /profile", "Confirm password", "Yes", "password", "All", "Must match new password"],
-                  ["Check-in /circulation/checkin", "Scan item", "Yes", "text", "Librarian/Admin", "ISBN or title fragment"],
+                  ["Return /circulation/checkin", "Scan item", "Yes", "text", "Librarian/Admin", "ISBN or title fragment"],
                 ].map((row, i) => (
                   <tr key={i} style={{ background: i % 2 === 0 ? "#fff" : "var(--mist)", borderBottom: "1px solid rgba(0,0,0,0.06)" }}>
                     {row.map((cell, j) => (
@@ -513,12 +513,12 @@ export default function UserGuidelinesPage() {
                   ["Delete (book)", "/books", "Librarian/Admin", "window.confirm → DELETE"],
                   ["Add student/member", "/members", "Admin", "Opens Add Member modal"],
                   ["Activate / Deactivate", "/members", "Admin", "PATCH active status"],
-                  ["Check out", "/circulation/checkout", "Librarian/Admin", "Creates loan"],
-                  ["Check in", "/circulation/checkin", "Librarian/Admin", "Returns loan"],
-                  ["Renew", "/loans", "Librarian/Admin", "Extends due date"],
-                  ["Return", "/loans", "Librarian/Admin", "Marks loan returned"],
-                  ["Fulfill (hold)", "/holds", "Staff", "Marks hold fulfilled"],
-                  ["Cancel (hold)", "/holds", "Staff", "Cancels hold"],
+                  ["Lend", "/circulation/checkout", "Librarian/Admin", "Lends the book"],
+                  ["Return", "/circulation/checkin", "Librarian/Admin", "Marks the book returned"],
+                  ["Extend", "/loans", "Librarian/Admin", "Extends due date"],
+                  ["Return", "/loans", "Librarian/Admin", "Marks the book returned"],
+                  ["Fulfill (reservation)", "/holds", "Staff", "Marks reservation fulfilled"],
+                  ["Cancel (reservation)", "/holds", "Staff", "Cancels reservation"],
                   ["Mark paid (fine)", "/fines", "Staff", "Settles fine"],
                   ["Waive (fine)", "/fines", "Staff", "Cancels fine"],
                   ["Approve (pending user)", "/staff", "Admin", "Activates account"],
@@ -526,7 +526,7 @@ export default function UserGuidelinesPage() {
                   ["Make librarian / Make admin", "/staff", "Admin", "Changes user role"],
                   ["Save name", "/profile", "All", "Updates display name"],
                   ["Change password", "/profile", "All", "Updates password"],
-                  ["Place a hold", "/borrow", "Student", "POSTs hold"],
+                  ["Reserve a book", "/borrow", "Student", "POSTs reservation"],
                   ["Borrow this book", "/shelf", "All", "Navigates to /borrow"],
                   ["Mark all read", "/notifications", "All", "PATCHes all notifications"],
                   ["Try again", "/error", "All", "Calls error boundary reset()"],
@@ -549,14 +549,14 @@ export default function UserGuidelinesPage() {
           </h2>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "0.75rem" }}>
             {[
-              { label: "Member — active", tone: "background:var(--ok-soft);color:var(--jade-deep)", note: "Can borrow and place holds" },
+              { label: "Member — active", tone: "background:var(--ok-soft);color:var(--jade-deep)", note: "Can borrow and reserve books" },
               { label: "Member — inactive", tone: "background:var(--warn-soft);color:var(--warn)", note: "Account suspended" },
-              { label: "Loan — active", tone: "background:var(--info-soft);color:var(--info)", note: "On loan, not yet due" },
-              { label: "Loan — returned", tone: "background:var(--neutral-soft);color:var(--ink-muted)", note: "Item returned" },
-              { label: "Loan — overdue", tone: "background:var(--danger-soft);color:var(--danger)", note: "Past due date" },
-              { label: "Hold — pending", tone: "background:var(--warn-soft);color:var(--warn)", note: "Waiting in queue" },
-              { label: "Hold — ready", tone: "background:var(--ok-soft);color:var(--ok)", note: "Ready for pickup" },
-              { label: "Hold — fulfilled", tone: "background:var(--neutral-soft);color:var(--ink-muted)", note: "Hold completed" },
+              { label: "Borrowed book — active", tone: "background:var(--info-soft);color:var(--info)", note: "Borrowed, not yet due" },
+              { label: "Borrowed book — returned", tone: "background:var(--neutral-soft);color:var(--ink-muted)", note: "Item returned" },
+              { label: "Borrowed book — overdue", tone: "background:var(--danger-soft);color:var(--danger)", note: "Past due date" },
+              { label: "Reservation — pending", tone: "background:var(--warn-soft);color:var(--warn)", note: "Waiting in queue" },
+              { label: "Reservation — ready", tone: "background:var(--ok-soft);color:var(--ok)", note: "Ready for pickup" },
+              { label: "Reservation — fulfilled", tone: "background:var(--neutral-soft);color:var(--ink-muted)", note: "Reservation completed" },
               { label: "Fine — outstanding", tone: "background:var(--danger-soft);color:var(--danger);font-weight:700", note: "Amount due in red" },
               { label: "Fine — settled", tone: "background:var(--neutral-soft);color:var(--ink-muted)", note: "Marked paid or waived" },
               { label: "Book — available", tone: "background:var(--ok-soft);color:var(--ok)", note: "Copies in stock" },
@@ -594,12 +594,12 @@ export default function UserGuidelinesPage() {
                   ["Login", "Invalid credentials", "Invalid email or password."],
                   ["Login", "Pending Google account", "Your account is awaiting librarian approval."],
                   ["Login", "Rate limited", "Too many login attempts. Try again later."],
-                  ["Checkout", "Success", "Checked out \"Title\" — due [date]."],
-                  ["Checkout", "Max loans", "Patron already has the maximum of 3 active loans."],
-                  ["Check-in", "Success", "Checked in \"Title\" from [patron]."],
-                  ["Check-in", "Book not found", "No item matches 'X'."],
-                  ["Check-in", "Not on loan", "Title is not currently checked out."],
-                  ["Hold", "Placed", "Hold placed! You are #N in the queue."],
+                  ["Lend", "Success", "Lent \"Title\" — due [date]."],
+                  ["Lend", "Too many books", "Borrower already has the maximum of 3 borrowed books."],
+                  ["Return", "Success", "Returned \"Title\" from [borrower]."],
+                  ["Return", "Book not found", "No item matches 'X'."],
+                  ["Return", "Not borrowed", "Title is not borrowed right now."],
+                  ["Reservation", "Placed", "Reserved. You are #N in line."],
                   ["Profile name", "Success", "Name updated successfully."],
                   ["Profile password", "Success", "Password changed successfully."],
                   ["Profile password", "Mismatch", "Passwords do not match."],
@@ -623,7 +623,7 @@ export default function UserGuidelinesPage() {
           <p style={{ lineHeight: 1.7 }}>
             <strong>Route:</strong> <Link href="/about" style={{ color: "var(--jade-deep)" }}>/about</Link>
           </p>
-          <p style={{ lineHeight: 1.7, marginTop: "0.5rem" }}>Contains: system description, feature list, who can use it, circulation rules at a glance, contact details (the library desk phone), and the full privacy policy (8 sections: information collected, use, what we do NOT do, cookies, data sharing, retention & rights, security, changes & contact).</p>
+          <p style={{ lineHeight: 1.7, marginTop: "0.5rem" }}>Contains: system description, feature list, who can use it, borrowing rules at a glance, contact details (the library desk phone), and the full privacy policy (8 sections: information collected, use, what we do NOT do, cookies, data sharing, retention & rights, security, changes & contact).</p>
         </section>
 
         {/* ─ Section 27: Troubleshooting ─ */}
@@ -633,7 +633,7 @@ export default function UserGuidelinesPage() {
           </h2>
 
           <h3 style={{ fontSize: "1rem", fontWeight: 700, margin: "1rem 0 0.5rem" }}>Page not found (/not-found)</h3>
-          <p style={{ lineHeight: 1.7 }}>Click <strong>Back to dashboard</strong> or <strong>Search the catalog</strong> to recover.</p>
+          <p style={{ lineHeight: 1.7 }}>Click <strong>Back to dashboard</strong> or <strong>Search for books</strong> to recover.</p>
 
           <h3 style={{ fontSize: "1rem", fontWeight: 700, margin: "1rem 0 0.5rem" }}>Application error (/error)</h3>
           <p style={{ lineHeight: 1.7 }}>Click <strong>Try again</strong> to re-render. If it persists, use <strong>Back to dashboard</strong> or navigate to <Link href="/about" style={{ color: "var(--jade-deep)" }}>/about</Link> to contact the developer. No error ID is displayed — describe the problem in your message.</p>
@@ -641,20 +641,19 @@ export default function UserGuidelinesPage() {
           <h3 style={{ fontSize: "1rem", fontWeight: 700, margin: "1rem 0 0.5rem" }}>Login fails repeatedly</h3>
           <p style={{ lineHeight: 1.7 }}>Wait a few minutes — the rate limiter resets. If you have a pending Google account, visit the library desk or <a href={`tel:${LIBRARY_PHONE}`} style={{ color: "var(--jade-deep)" }}>call the library desk</a>.</p>
 
-          <h3 style={{ fontSize: "1rem", fontWeight: 700, margin: "1rem 0 0.5rem" }}>Cannot check out — {"\u201cmaximum of 3 active loans\u201d"}</h3>
-          <p style={{ lineHeight: 1.7 }}>Return one of the existing loans first, then check out the new one.</p>
+          <h3 style={{ fontSize: "1rem", fontWeight: 700, margin: "1rem 0 0.5rem" }}>Can&apos;t lend — {"\u201cmost books allowed\u201d"}</h3>
+          <p style={{ lineHeight: 1.7 }}>Return one of the existing borrowed books first, then lend the new one.</p>
 
           <h3 style={{ fontSize: "1rem", fontWeight: 700, margin: "1rem 0 0.5rem" }}>Cannot find a book</h3>
-          <p style={{ lineHeight: 1.7 }}>Try a partial title or ISBN in the catalog search. If the book does not exist, a librarian can add it from <Link href="/books" style={{ color: "var(--jade-deep)" }}>/books</Link>.</p>
+          <p style={{ lineHeight: 1.7 }}>Try a partial title or ISBN in the book list search. If the book does not exist, a librarian can add it from <Link href="/books" style={{ color: "var(--jade-deep)" }}>/books</Link>.</p>
 
           <h3 style={{ fontSize: "1rem", fontWeight: 700, margin: "1rem 0 0.5rem" }}>Role or permission issue</h3>
-          <p style={{ lineHeight: 1.7 }}>Contact an admin to adjust your account role at <Link href="/staff" style={{ color: "var(--jade-deep)" }}>/staff</Link>. Students cannot place holds on behalf of others.</p>
+          <p style={{ lineHeight: 1.7 }}>Contact an admin to adjust your account role at <Link href="/staff" style={{ color: "var(--jade-deep)" }}>/staff</Link>. Students cannot reserve books on behalf of others.</p>
 
           <div style={{ background: "var(--danger-soft)", border: "1px solid var(--danger)", borderRadius: 12, padding: "1rem 1.25rem", marginTop: "1rem" }}>
             <p style={{ fontWeight: 700, margin: "0 0 0.4rem", color: "var(--danger)" }}>Known gaps to be aware of</p>
             <ul style={{ margin: 0, paddingLeft: "1.1rem", lineHeight: 1.75, fontSize: "0.9rem", color: "var(--danger)" }}>
-              <li>No pagination on books, members, or loans — full list loads on first request</li>
-              <li>Renewal counts from the About page are not enforced by the system</li>
+              <li>No pagination on books, members, or borrowed books — full list loads on first request</li>
               <li>Role changes require no confirmation step</li>
             </ul>
           </div>
@@ -672,7 +671,7 @@ export default function UserGuidelinesPage() {
           <div>
             <p style={{ fontWeight: 700, color: "#fff", margin: "0 0 0.5rem" }}>Quick links</p>
             <nav style={{ display: "flex", flexDirection: "column", gap: "0.3rem" }}>
-              {[["/books", "Catalog"], ["/shelf", "3D Bookshelf"], ["/circulation", "Circulation"], ["/about", "About & Privacy"], ["/user-guidelines", "User Guidelines"]].map(([href, label]) => (
+              {[["/books", "Book list"], ["/shelf", "3D Bookshelf"], ["/circulation", "Borrow & return"], ["/about", "About & Privacy"], ["/user-guidelines", "User Guidelines"]].map(([href, label]) => (
                 <Link key={href} href={href} style={{ color: "rgba(255,255,255,0.65)", textDecoration: "none" }}>{label}</Link>
               ))}
             </nav>

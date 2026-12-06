@@ -15,13 +15,13 @@ export default function LoginError({ error, retry }: { error: Error & { digest?:
       <ErrorScreen
         eyebrow="Sign in"
         title="The sign-in page couldn’t load"
-        body="Try again. You can still search the catalog without signing in."
+        body="Try again. You can still search for books without signing in."
         actions={
           <>
             <Button variant="primary" onClick={() => retry()}>
               Try again
             </Button>
-            <ButtonLink href="/catalog">Search the catalog</ButtonLink>
+            <ButtonLink href="/catalog">Search for books</ButtonLink>
           </>
         }
       />

@@ -84,7 +84,7 @@ export default async function TitlePage({
     <div className="min-h-screen">
       <PublicHeader
         links={[
-          { href: "/catalog", label: "Catalog" },
+          { href: "/catalog", label: "Books" },
           { href: "/shelf", label: "3D bookshelf" },
           { href: "/user-guidelines", label: "Guide" },
         ]}
@@ -100,7 +100,7 @@ export default async function TitlePage({
         <nav aria-label="Breadcrumb" className="text-muted mb-4 text-sm">
           <ol className="flex flex-wrap items-center gap-1">
             <li>
-              <Link href="/catalog" className="underline-offset-2 hover:underline">Catalog</Link>
+              <Link href="/catalog" className="underline-offset-2 hover:underline">Books</Link>
             </li>
             <li aria-hidden="true">›</li>
             <li aria-current="page" className="min-w-0 truncate">{book.title}</li>
@@ -153,14 +153,14 @@ export default async function TitlePage({
             <p className="mt-2 text-sm">{summary.detail}</p>
             {summary.action && (
               <Link href={borrowHref} className="btn btn-primary mt-3 w-full justify-center">
-                {summary.action === "borrow" ? "Request to borrow" : "Place a hold"}
+                {summary.action === "borrow" ? "Request to borrow" : "Reserve this book"}
               </Link>
             )}
             <p className="text-muted mt-2 text-xs">
               {summary.action === "borrow"
                 ? "Sign in to request a copy, then collect it at the library desk."
                 : summary.action === "hold"
-                  ? "Sign in to join the queue. We'll notify you when a copy is ready."
+                  ? "Sign in to get in line. We'll tell you when a copy is ready."
                   : "Check back later or ask at the library desk."}
             </p>
           </aside>

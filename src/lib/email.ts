@@ -40,7 +40,7 @@ export function buildNoticeEmail(
   siteUrl: string | null
 ) {
   // Each notice links to where the member can act on it (src/lib/notices.ts).
-  const target = (n.type && noticeLink(n.type, "member")) || { href: "/my-loans", label: "View your loans" };
+  const target = (n.type && noticeLink(n.type, "member")) || { href: "/my-loans", label: "See your borrowed books" };
   const link = absoluteLink(siteUrl, target.href);
   const greeting = memberName ? `Hi ${memberName},` : "Hello,";
   const text = [

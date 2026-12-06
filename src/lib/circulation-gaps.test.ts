@@ -19,7 +19,7 @@ test("fine threshold is opt-in: unset, blank, junk, zero and negative disable it
 test("checkout is blocked only at or above the threshold", () => {
   assert.equal(fineBlockMessage(500, null), null, "disabled never blocks");
   assert.equal(fineBlockMessage(99.99, 100), null);
-  assert.match(fineBlockMessage(100, 100) ?? "", /Checkout blocked.*₱100\.00/);
+  assert.match(fineBlockMessage(100, 100) ?? "", /Can.t lend.*₱100\.00/);
   assert.match(fineBlockMessage(250, 100) ?? "", /₱250\.00/);
   assert.equal(fineBlockMessage(Number.NaN, 100), null);
 });

@@ -28,13 +28,13 @@ test("available title: status word, copy ratio, borrow action", () => {
 test("all copies out: holds ratio as BiblioCommons shows it, hold action", () => {
   const s = availabilitySummary({ available: 0, total: 12, holds: 4 });
   assert.equal(s.headline, "All copies in use");
-  assert.equal(s.detail, "4 holds on 12 copies");
+  assert.equal(s.detail, "4 reservations on 12 copies");
   assert.equal(s.tone, "warn");
   assert.equal(s.action, "hold");
 });
 
 test("singular wording and no-copy titles", () => {
-  assert.equal(availabilitySummary({ available: 1, total: 1, holds: 1 }).detail, "1 of 1 copy on the shelf · 1 hold on 1 copy");
+  assert.equal(availabilitySummary({ available: 1, total: 1, holds: 1 }).detail, "1 of 1 copy on the shelf · 1 reservation on 1 copy");
   const none = availabilitySummary({ available: 0, total: 0, holds: 0 });
   assert.equal(none.action, null);
   assert.equal(none.tone, "neutral");

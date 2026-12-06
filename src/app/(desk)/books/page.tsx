@@ -213,7 +213,7 @@ export default function BooksPage() {
     if (!canManageBooks) return;
     const ok = await dialogs.confirm({
       title: "Delete this book?",
-      message: "It is removed from the catalog. This can’t be undone.",
+      message: "It is removed from the book list. This can’t be undone.",
       confirmLabel: "Delete book",
       danger: true,
     });
@@ -270,13 +270,13 @@ export default function BooksPage() {
   return (
     <div>
       <PageHeader
-        title="Catalog"
+        title="Book list"
         subtitle={
           canManageBooks
-            ? "Add titles, track available copies, and keep inventory ready for checkout."
+            ? "Add titles, track available copies, and keep books ready to lend."
             : me?.user
-              ? `Signed in as ${roleLabel(me.user.role)}. You can browse the catalog but only librarians and admins can change it.`
-              : "You can browse the catalog here. Only librarians and admins can change it."
+              ? `Signed in as ${roleLabel(me.user.role)}. You can browse the books, but only librarians and admins can change the list.`
+              : "You can browse the books here. Only librarians and admins can change the list."
         }
         action={
           canManageBooks ? (
@@ -291,7 +291,7 @@ export default function BooksPage() {
         <div className="mb-4">
           <input
             type="search"
-            aria-label="Search the catalog"
+            aria-label="Search for books"
             className="field max-w-md"
             placeholder="Search title, author, ISBN, or genre"
             value={query}
@@ -302,7 +302,7 @@ export default function BooksPage() {
         {actionError && <ErrorState message={actionError} />}
 
         <Table
-          caption="Catalog"
+          caption="Book list"
           columns={[
             "Title",
             "Author",
@@ -319,7 +319,7 @@ export default function BooksPage() {
           isEmpty={books.length === 0}
           empty={{
             title: query ? "No books match your search" : "No books yet",
-            body: query ? "Try a shorter search or check the spelling." : canManageBooks ? "Add your first title with Add book." : "The catalog is empty for now.",
+            body: query ? "Try a shorter search or check the spelling." : canManageBooks ? "Add your first title with Add book." : "There are no books yet.",
           }}
         >
                 {books.map((book) => {
@@ -494,8 +494,8 @@ export default function BooksPage() {
                                       onChange={(e) => setItemForm((f) => ({ ...f, status: e.target.value }))}
                                     >
                                       <option value="available">Available</option>
-                                      <option value="on_loan">On Loan</option>
-                                      <option value="not_for_loan">Not for Loan</option>
+                                      <option value="on_loan">Borrowed</option>
+                                      <option value="not_for_loan">Library use only</option>
                                       <option value="damaged">Damaged</option>
                                       <option value="lost">Lost</option>
                                       <option value="withdrawn">Withdrawn</option>

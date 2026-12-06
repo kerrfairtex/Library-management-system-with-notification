@@ -63,7 +63,7 @@ export function lendableCopies(input: {
 
 export function reservedCopyMessage(title: string): string {
   return (
-    `Every copy of "${title}" on the shelf is set aside for a member whose hold is ready. ` +
+    `Every copy of "${title}" on the shelf is set aside for someone whose reservation is ready. ` +
     `Lend it to that member, or wait for another copy to come back.`
   );
 }

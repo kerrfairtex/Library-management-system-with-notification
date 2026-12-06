@@ -28,14 +28,13 @@ const emptyForm = {
 };
 
 
-const typeFilters: Array<"all" | MemberType> = ["all", "student", "faculty", "teacher", "staff", "community"];
+const typeFilters: Array<"all" | MemberType> = ["all", "student", "faculty", "teacher", "staff"];
 
 function typeLabel(type: MemberType): string {
   if (type === "student") return "Student";
   if (type === "staff") return "Staff";
   if (type === "faculty") return "Faculty";
-  if (type === "teacher") return "Teacher";
-  return "Community";
+  return "Teacher";
 }
 
 export default function MembersPage() {
@@ -174,7 +173,7 @@ export default function MembersPage() {
       email: form.email,
       phone: form.phone,
       memberType: form.memberType,
-      // ID number for every patron type (student, faculty, teacher, community).
+      // ID number for every patron type (student, faculty, teacher).
       studentId: form.memberType === "staff" ? null : form.studentId,
       grade: form.memberType === "student" ? form.grade : null,
       // Students require a department; faculty/teachers may record one.
@@ -217,7 +216,7 @@ export default function MembersPage() {
       });
       await reload();
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "The patron wasn’t updated. Try again.");
+      setActionError(err instanceof Error ? err.message : "The borrower wasn’t updated. Try again.");
     }
   }
 
@@ -225,7 +224,7 @@ export default function MembersPage() {
     if (!canDeleteMembers) return;
     const ok = await dialogs.confirm({
       title: "Remove this patron?",
-      message: "Their patron record is deleted. This can’t be undone.",
+      message: "Their borrower record is deleted. This can’t be undone.",
       confirmLabel: "Remove patron",
       danger: true,
     });
@@ -235,25 +234,25 @@ export default function MembersPage() {
       await apiJson(`/api/members/${id}`, { method: "DELETE" });
       await reload();
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "The patron wasn’t removed. Try again.");
+      setActionError(err instanceof Error ? err.message : "The borrower wasn’t removed. Try again.");
     }
   }
 
   return (
     <div>
       <PageHeader
-        title="Patrons"
+        title="Borrowers"
         subtitle={
           restrictedView
             ? "Only librarians and admins can open the member registry."
             : canManageMembers
-              ? "Register students with a student ID and grade, plus faculty, teacher, staff or community patrons."
+              ? "Add students with their student ID and grade, plus faculty, teachers and school staff."
               : "View the member registry. Only librarians and admins can add or edit members."
         }
         action={
           canManageMembers ? (
             <Button variant="primary" onClick={openCreate}>
-              Add patron
+              Add borrower
             </Button>
           ) : undefined
         }
@@ -262,7 +261,7 @@ export default function MembersPage() {
       {restrictedView ? (
         <Card>
           <EmptyState
-            title="Patrons are restricted"
+            title="Only for library staff"
             body={`Signed in as ${roleLabel(me!.user.role)}. You can update only your own profile.`}
           />
         </Card>
@@ -273,12 +272,12 @@ export default function MembersPage() {
           <input
             type="search"
             className="field max-w-md"
-            aria-label="Search patrons"
+            aria-label="Search borrowers"
             placeholder="Search name, email, phone or ID number"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Patron type">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Borrower type">
             {typeFilters.map((key) => (
               <Button
                 key={key}
@@ -335,15 +334,15 @@ export default function MembersPage() {
         {actionError && <ErrorState message={actionError} />}
 
         <Table
-          caption="Patrons"
+          caption="Borrowers"
           columns={["Name", "Type", "ID number", "Contact", "Joined", "Status", { label: "Actions", hideLabel: true }]}
           loading={loading}
           error={error}
           onRetry={reload}
           isEmpty={members.length === 0}
           empty={{
-            title: filtersActive ? "No patrons match these filters" : "No patrons yet",
-            body: filtersActive ? "Clear the filters or try a different search." : "Add a patron to start lending books.",
+            title: filtersActive ? "No borrowers match these filters" : "No borrowers yet",
+            body: filtersActive ? "Clear the filters or try a different search." : "Add a borrower to start lending books.",
           }}
         >
                 {members.map((member) => (
@@ -416,14 +415,14 @@ export default function MembersPage() {
 
       <Modal
         open={open && canManageMembers}
-        title={editing ? "Edit patron" : "Add patron"}
+        title={editing ? "Edit borrower" : "Add borrower"}
         onClose={() => setOpen(false)}
       >
         <form className="space-y-3" onSubmit={onSubmit}>
           {formError && <ErrorState message={formError} />}
           <div>
             <label className="label" htmlFor="memberType">
-              Patron type
+              Borrower type
             </label>
             <select
               id="memberType"
@@ -444,8 +443,7 @@ export default function MembersPage() {
               <option value="faculty">Faculty</option>
               <option value="teacher">Teacher</option>
               <option value="staff">Staff</option>
-              <option value="community">Community</option>
-            </select>
+                          </select>
           </div>
           {(
             [
@@ -503,7 +501,7 @@ export default function MembersPage() {
               Cancel
             </Button>
             <Button type="submit" variant="primary" busy={busy} busyLabel="Saving…">
-              Save patron
+              Save borrower
             </Button>
           </div>
         </form>

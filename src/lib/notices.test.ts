@@ -70,7 +70,7 @@ test("the pickup reminder names the title and the deadline", () => {
 
 test("e-mails link to where the member can act", () => {
   const mail = buildNoticeEmail({ type: "hold_ready", title: "Your hold is ready", message: "m" }, "Ana", "https://x.app");
-  assert.match(mail.text, /View your holds: https:\/\/x\.app\/my-loans#holds/);
+  assert.match(mail.text, /See your reservations: https:\/\/x\.app\/my-loans#holds/);
   assert.match(mail.html, /href="https:\/\/x\.app\/my-loans#holds"/);
 });
 

@@ -122,7 +122,7 @@ export function AcademicFields({
 
 /**
  * ID number input for every patron type (stored in members.student_id):
- * Student ID, Employee/Faculty ID, or the ID a community member presented.
+ * Student ID or Employee/Faculty ID.
  * Text (leading zeros kept), never auto-generated; the server re-validates.
  */
 export function StudentIdField({

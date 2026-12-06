@@ -1,7 +1,7 @@
 "use client";
 
 /*
- * Home for students, faculty, teachers and community members. Every figure
+ * Home for students, faculty and teachers. Every figure
  * comes from the caller's OWN record: /api/my-loans and /api/dashboard both
  * resolve the member from the session, never from the request.
  */
@@ -60,7 +60,7 @@ export function PatronDashboard({
       <Greeting
         name={user.name}
         role={user.role}
-        subtitle="Your loans, holds and fines at a glance."
+        subtitle="Your borrowed books, reservations and fines at a glance."
       />
 
       <KpiRow
@@ -79,7 +79,7 @@ export function PatronDashboard({
             tone: remaining === 0 ? "warn" : undefined,
           },
           {
-            label: "Holds ready",
+            label: "Reserved books ready",
             value: holdsNow.ready,
             hint: `${holdsNow.waiting} still waiting`,
             tone: holdsNow.ready ? "ok" : undefined,
@@ -87,7 +87,7 @@ export function PatronDashboard({
           {
             label: "Fines owed",
             value: peso(owed),
-            hint: owed > 0 ? "Pay at the circulation desk" : "You're all clear",
+            hint: owed > 0 ? "Pay at the library desk" : "You're all clear",
             tone: owed > 0 ? "warn" : undefined,
           },
         ]}
@@ -98,16 +98,16 @@ export function PatronDashboard({
           className="lg:col-span-2"
           title="Books you have"
           href="/my-loans"
-          linkLabel="My loans"
+          linkLabel="My borrowed books"
           loading={record.loading}
           error={record.error}
           onRetry={record.reload}
           empty={
             borrowed.length === 0
               ? {
-                  title: "No books checked out",
-                  body: "Find something in the catalog and place a hold.",
-                  action: <Link href="/books" className="btn btn-primary">Browse the catalog</Link>,
+                  title: "You have no borrowed books",
+                  body: "Find a book you like and ask to borrow it.",
+                  action: <Link href="/books" className="btn btn-primary">Browse books</Link>,
                 }
               : null
           }
@@ -137,13 +137,13 @@ export function PatronDashboard({
         </Panel>
 
         <Panel
-          title="Holds"
+          title="Reservations"
           href="/holds"
-          linkLabel="All holds"
+          linkLabel="All reservations"
           loading={record.loading}
           error={record.error}
           onRetry={record.reload}
-          empty={holds.length === 0 ? { title: "No holds", body: "Place a hold on a book that's out and we'll tell you when it's ready." } : null}
+          empty={holds.length === 0 ? { title: "No reservations", body: "If someone else has the book, reserve it. We'll tell you when it's ready." } : null}
         >
           <ul className="space-y-2">
             {holds.map((h) => (
@@ -166,7 +166,7 @@ export function PatronDashboard({
           title={unread ? `Notifications (${unread} new)` : "Notifications"}
           href="/notifications"
           linkLabel="All notifications"
-          empty={notifications.length === 0 ? { title: "No notifications", body: "Due-date reminders and hold notices will appear here." } : null}
+          empty={notifications.length === 0 ? { title: "No notifications", body: "Due date reminders and reservation updates will appear here." } : null}
         >
           <ul className="space-y-2">
             {notifications.slice(0, 5).map((n) => (
@@ -187,7 +187,7 @@ export function PatronDashboard({
           loading={record.loading}
           error={record.error}
           onRetry={record.reload}
-          empty={activity.length === 0 ? { title: "Nothing yet", body: "Your borrows, returns and holds will show up here." } : null}
+          empty={activity.length === 0 ? { title: "Nothing yet", body: "Books you borrow, return and reserve will show up here." } : null}
         >
           <ol className="space-y-2">
             {activity.map((a) => (
@@ -205,9 +205,9 @@ export function PatronDashboard({
 
       <section className="panel p-4 md:p-5">
         <form action="/catalog" method="get" role="search" className="flex flex-col gap-2 sm:flex-row">
-          <label htmlFor="dash-q" className="sr-only">Search the catalog</label>
+          <label htmlFor="dash-q" className="sr-only">Search for books</label>
           <input id="dash-q" name="q" className="field" placeholder="Search by title, author or ISBN" />
-          <button type="submit" className="btn btn-primary sm:w-auto">Search catalog</button>
+          <button type="submit" className="btn btn-primary sm:w-auto">Find books</button>
         </form>
       </section>
 
@@ -215,9 +215,9 @@ export function PatronDashboard({
 
       <QuickActions
         actions={[
-          { href: "/books", label: "Browse the catalog", primary: true },
-          { href: "/my-loans", label: "My loans" },
-          { href: "/holds", label: "My holds" },
+          { href: "/books", label: "Browse books", primary: true },
+          { href: "/my-loans", label: "My borrowed books" },
+          { href: "/holds", label: "My reservations" },
           { href: "/fines", label: "My fines" },
         ]}
       />

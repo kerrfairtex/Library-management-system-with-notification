@@ -23,7 +23,7 @@ function walk(dir: string): string[] {
 }
 
 // ── Roles ───────────────────────────────────────────────────────────────────
-const PATRONS = ["student", "faculty", "teacher", "community"] as const;
+const PATRONS = ["student", "faculty", "teacher"] as const;
 
 test("every patron role is a patron; staff roles are not", () => {
   for (const r of PATRONS) assert.equal(isPatron(r), true, r);
@@ -227,15 +227,23 @@ test("faculty and teachers may record a department; it is shape-checked", () => 
   assert.deepEqual(validateAcademicInput({ memberType: "faculty", studentId: "EMP-001", departmentId: D1 }), []);
   assert.deepEqual(validateAcademicInput({ memberType: "faculty", studentId: "EMP-001" }), [], "department optional for faculty");
   assert.match(validateAcademicInput({ memberType: "teacher", departmentId: "CIT" }).join(), /valid department ID/);
-  assert.deepEqual(validateAcademicInput({ memberType: "community", departmentId: "junk" }), [], "community carries none");
   const store = read("src/lib/store.ts");
   assert.match(store, /const hasDepartment = DEPARTMENT_MEMBER_TYPES\.includes/);
 });
 
 test("faculty is a valid account role in fresh installs and in the migration", () => {
   const six = /check \(role in \('student', ?'faculty', ?'teacher', ?'community', ?'librarian', ?'admin'\)\)/;
-  assert.match(read("supabase/schema.sql"), six);
   assert.match(read("supabase/migrations/20261117_academic_user_management_up.sql"), six);
+  const five = /check \(role in \('student', ?'faculty', ?'teacher', ?'librarian', ?'admin'\)\)/;
+  assert.match(read("supabase/schema.sql"), five, "fresh installs have no community role");
+  assert.match(read("supabase/migrations/20261206_remove_community.sql"), five);
+});
+
+test("removing community stops instead of touching accounts that still use it", () => {
+  const sql = read("supabase/migrations/20261206_remove_community.sql");
+  assert.match(sql, /raise exception/);
+  assert.doesNotMatch(sql, /update public\.(users|members)/, "never rewrites people's accounts");
+  assert.doesNotMatch(sql, /delete from public\.(users|members)/, "never deletes people");
 });
 
 test("suggested catalog seed is optional, inactive and never overwrites", () => {
@@ -259,13 +267,10 @@ test("both admin forms use the shared cascading academic fields", () => {
 });
 
 // ── ID numbers per patron type (members.student_id) ─────────────────────────
-test("ID number is required for student, faculty and teacher; optional for community", async () => {
+test("ID number is required for student, faculty and teacher", async () => {
   const { idNumberLabel } = await import("./academic.ts");
   assert.match(validateAcademicInput({ memberType: "faculty" }).join(), /Employee\/Faculty ID is required/);
   assert.match(validateAcademicInput({ memberType: "teacher", studentId: "   " }).join(), /Employee\/Faculty ID is required/);
-  assert.deepEqual(validateAcademicInput({ memberType: "community" }), []);
-  assert.deepEqual(validateAcademicInput({ memberType: "community", studentId: "BRGY-0042" }), []);
-  assert.match(validateAcademicInput({ memberType: "community", studentId: "x" }).join(), /ID presented must be 3-30/);
   assert.deepEqual(validateAcademicInput({ memberType: "staff", studentId: "anything goes" }), [], "staff carry no ID");
   assert.equal(idNumberLabel("student"), "Student ID");
   assert.equal(idNumberLabel("teacher"), "Employee/Faculty ID");
@@ -303,7 +308,7 @@ test("member type changes are blocked while loans are open, on both paths", asyn
   assert.equal(describeOpenLoansTypeChangeProblem(0), null);
   assert.equal(
     describeOpenLoansTypeChangeProblem(1),
-    "Return or transfer this member's 1 open loan before changing their account type."
+    "Return or transfer this member's 1 borrowed book before changing their account type."
   );
   const store = read("src/lib/store.ts");
   const update = store.slice(store.indexOf("export async function updateMember"), store.indexOf("export async function deleteMember"));

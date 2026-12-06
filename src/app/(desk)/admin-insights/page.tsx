@@ -71,7 +71,6 @@ export default function AdminInsightsPage() {
     ["Students", stats?.students],
     ["Faculty", stats?.faculty],
     ["Teachers", stats?.teachers],
-    ["Community", stats?.community],
     ["Librarians", stats?.librarians],
     ["Admins", stats?.admins],
     ["Member profiles", stats?.totalMemberProfiles],

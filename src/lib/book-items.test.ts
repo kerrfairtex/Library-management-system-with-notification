@@ -24,7 +24,7 @@ const items: BookItem[] = [
   },
 ];
 
-const PATRONS: UserRole[] = ["student", "faculty", "teacher", "community"];
+const PATRONS: UserRole[] = ["student", "faculty", "teacher"];
 
 test("a patron's book-items response has no notes field", () => {
   for (const role of PATRONS) {

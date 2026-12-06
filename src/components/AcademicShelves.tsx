@@ -292,7 +292,7 @@ export function AcademicShelvesSection() {
       <Card title="Browse the shelves">
         <EmptyState
           title="No books on the shelves yet"
-          body="Shelves appear here once the catalog has books. Librarians add titles from the Catalog page."
+          body="Shelves appear here once the library has books. Librarians add books from the Book list page."
         />
       </Card>
     );

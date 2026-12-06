@@ -109,13 +109,14 @@ test("faculty -> teacher needs no new ID; the RPC keeps the current one", async 
   assert.equal(seen.id, null);
 });
 
-test("moving to community needs no ID; a malformed ID is refused", async () => {
+test("community is no longer a role anyone can be moved to; a malformed ID is refused", async () => {
   {
     const seen = { calls: 0 } as { id?: string | null; calls: number };
-    assert.equal((await applyUserPatch(roleDeps("student", { role: "community" }, seen))).kind, "success");
+    assert.equal((await applyUserPatch(roleDeps("student", { role: "community" }, seen))).kind, "error");
+    assert.equal(seen.calls, 0);
   }
   const seen = { calls: 0 } as { id?: string | null; calls: number };
-  const bad = await applyUserPatch(roleDeps("community", { role: "student", studentId: "a b" }, seen));
+  const bad = await applyUserPatch(roleDeps("faculty", { role: "student", studentId: "a b" }, seen));
   assert.equal(bad.kind, "error");
   assert.equal(seen.calls, 0);
 });
@@ -129,7 +130,7 @@ test("a role change that moves the member type is refused while loans are open",
   });
   assert.equal(result.kind, "error");
   assert.equal(result.kind === "error" && result.status, 409);
-  assert.match(result.kind === "error" ? result.error : "", /Return or transfer this member's 2 open loans/);
+  assert.match(result.kind === "error" ? result.error : "", /Return or transfer this member's 2 borrowed books/);
   assert.equal(seen.calls, 0, "no RPC call");
 });
 

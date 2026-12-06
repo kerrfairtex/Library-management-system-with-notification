@@ -79,7 +79,7 @@ export function KohaShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { session } = useDeskSession();
   const user = session?.user;
-  // All patron roles (student, faculty, teacher, community) get the
+  // All patron roles (student, faculty, teacher) get the
   // self-service navigation; staff get the desk navigation.
   const isStudent = isPatron(user);
   const sections = navSectionsFor(user, SHELF_ORIGIN);
@@ -205,7 +205,7 @@ function NavList({
   );
 }
 
-/** "Catalog & patrons" → "catalog-patrons" (valid in an id reference list). */
+/** "Books & borrowers" → "books-borrowers" (valid in an id reference list). */
 function slug(text: string) {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }

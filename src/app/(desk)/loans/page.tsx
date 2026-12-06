@@ -75,7 +75,7 @@ export default function LoansPage() {
       setDays(7);
       await reload();
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : "Checkout failed");
+      setFormError(err instanceof Error ? err.message : "Couldn't lend the book");
     } finally {
       setBusy(false);
     }
@@ -92,7 +92,7 @@ export default function LoansPage() {
       });
       await reload();
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "The loan wasn’t updated. Try again.");
+      setActionError(err instanceof Error ? err.message : "The borrowed book wasn’t updated. Try again.");
     } finally {
       setBusyId(null);
     }
@@ -100,7 +100,7 @@ export default function LoansPage() {
 
   const FILTERS = [
     ["all", "All"],
-    ["active", "On loan"],
+    ["active", "Borrowed"],
     ["overdue", "Overdue"],
     ["returned", "Returned"],
   ] as const;
@@ -108,11 +108,11 @@ export default function LoansPage() {
   return (
     <div>
       <PageHeader
-        title="Loans"
+        title="Borrowed books"
         subtitle={
           restricted
-            ? "Loans are managed by librarians and admins."
-            : "Every loan: renew due dates, take returns, and see what’s overdue."
+            ? "Only librarians and admins can see borrowed books."
+            : "Every borrowed book: extend due dates, take returns, and see what’s overdue."
         }
         action={
           canManageLoans ? (
@@ -123,7 +123,7 @@ export default function LoansPage() {
                 setOpen(true);
               }}
             >
-              Check out
+              Lend a book
             </Button>
           ) : undefined
         }
@@ -132,14 +132,14 @@ export default function LoansPage() {
       {restricted ? (
         <Card>
           <EmptyState
-            title="Loans are restricted"
+            title="Only for library staff"
             body={`Signed in as ${roleLabel(me!.user.role)}. Ask library staff to process borrowing or returns.`}
           />
         </Card>
       ) : (
         <>
           <Card>
-            <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Show loans">
+            <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Show borrowed books">
               {FILTERS.map(([key, label]) => (
                 <Button
                   key={key}
@@ -155,13 +155,13 @@ export default function LoansPage() {
             {actionError && <ErrorState message={actionError} />}
 
             <Table
-              caption="Loans"
-              columns={["Book", "Patron", "Borrowed", "Due", "Status", "Fine", { label: "Actions", hideLabel: true }]}
+              caption="Borrowed books"
+              columns={["Book", "Borrower", "Borrowed", "Due", "Status", "Fine", { label: "Actions", hideLabel: true }]}
               loading={loading}
               error={error}
               onRetry={reload}
               isEmpty={filtered.length === 0}
-              empty={{ title: "No loans in this view", body: "Check out a book or pick another filter." }}
+              empty={{ title: "No borrowed books here", body: "Lend a book or pick another filter." }}
             >
               {filtered.map((loan) => {
                 const due = daysUntil(loan.dueAt);
@@ -171,7 +171,7 @@ export default function LoansPage() {
                   <tr key={loan.id}>
                     <td className="font-semibold">{loan.book?.title ?? "Unknown title"}</td>
                     <td>
-                      <p>{loan.member?.name ?? "Unknown patron"}</p>
+                      <p>{loan.member?.name ?? "Unknown borrower"}</p>
                       {loan.member?.memberType === "student" && loan.member.studentId && (
                         <p className="text-muted text-xs">
                           {loan.member.studentId}
@@ -202,7 +202,7 @@ export default function LoansPage() {
                       {loan.status !== "returned" && (
                         <div className="flex flex-wrap justify-end gap-2">
                           <Button variant="ghost" busy={busyId === loan.id} onClick={() => onAction(loan.id, "renew")}>
-                            Renew
+                            Extend
                           </Button>
                           <Button variant="primary" busy={busyId === loan.id} onClick={() => onAction(loan.id, "return")}>
                             Return
@@ -216,7 +216,7 @@ export default function LoansPage() {
             </Table>
           </Card>
 
-          <Modal open={open && canManageLoans} title="Check out a book" onClose={() => setOpen(false)}>
+          <Modal open={open && canManageLoans} title="Lend a book" onClose={() => setOpen(false)}>
             <form className="space-y-3" onSubmit={onCheckout}>
               {formError && <ErrorState message={formError} />}
               <FormField label="Book" required>
@@ -229,9 +229,9 @@ export default function LoansPage() {
                   ))}
                 </select>
               </FormField>
-              <FormField label="Patron" required>
+              <FormField label="Borrower" required>
                 <select className="field" value={memberId} onChange={(e) => setMemberId(e.target.value)}>
-                  <option value="">Select a patron</option>
+                  <option value="">Choose a borrower</option>
                   {activeMembers.map((member) => (
                     <option key={member.id} value={member.id}>
                       {member.memberType === "student"
@@ -241,7 +241,7 @@ export default function LoansPage() {
                   ))}
                 </select>
               </FormField>
-              <FormField label="Loan period (days)" required>
+              <FormField label="Days to borrow" required>
                 <input
                   className="field"
                   type="number"
@@ -256,7 +256,7 @@ export default function LoansPage() {
                   Cancel
                 </Button>
                 <Button type="submit" variant="primary" busy={busy} busyLabel="Checking out…">
-                  Confirm checkout
+                  Lend book
                 </Button>
               </div>
             </form>

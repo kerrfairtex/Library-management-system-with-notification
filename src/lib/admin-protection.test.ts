@@ -47,7 +47,7 @@ test("an admin cannot change their own status (no self-deactivation)", () => {
 });
 
 test("patron roles are exactly the four member-backed roles", () => {
-  assert.deepEqual([...PATRON_ROLES], ["student", "faculty", "teacher", "community"]);
+  assert.deepEqual([...PATRON_ROLES], ["student", "faculty", "teacher"]);
   assert.deepEqual([...PRIVILEGED_ROLES], ["librarian", "admin"]);
   for (const role of PATRON_ROLES) {
     assert.equal(PRIVILEGED_ROLES.includes(role), false, `${role} must not be privileged`);
@@ -55,7 +55,7 @@ test("patron roles are exactly the four member-backed roles", () => {
 });
 
 test("every system role is classified as patron or privileged", () => {
-  const all: UserRole[] = ["student", "faculty", "teacher", "community", "librarian", "admin"];
+  const all: UserRole[] = ["student", "faculty", "teacher", "librarian", "admin"];
   for (const role of all) {
     assert.equal(
       PATRON_ROLES.includes(role) || PRIVILEGED_ROLES.includes(role),
