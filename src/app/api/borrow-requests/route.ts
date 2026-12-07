@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
     const member = await getMemberByUser(user);
     if (!member) {
       return NextResponse.json(
-        { error: "No library membership found for your account." },
+        { error: "Your account has no borrower record yet. Please ask at the library desk." },
         { status: 400 }
       );
     }
@@ -173,7 +173,7 @@ export async function PATCH(request: NextRequest) {
       const member = await getMemberByUser(user);
       if (!member) {
         return NextResponse.json(
-          { error: "No library membership found for your account." },
+          { error: "Your account has no borrower record yet. Please ask at the library desk." },
           { status: 400 }
         );
       }

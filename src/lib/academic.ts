@@ -107,7 +107,7 @@ export function validateAcademicInput(input: AcademicInput): string[] {
     problems.push("courseId must be a valid course ID.");
   }
   if (!blank(input.studentId) && !STUDENT_ID_PATTERN.test(String(input.studentId).trim())) {
-    problems.push("Student ID Number must be 3-30 letters, digits, '-', '/' or '.' (kept exactly as typed, leading zeros included).");
+    problems.push("Student ID Number must be 3 to 30 characters: letters, numbers, - / or . only. Type it exactly as it is on the ID card.");
   }
   if (!blank(input.yearLevel) && !(YEAR_LEVELS as readonly string[]).includes(String(input.yearLevel).trim())) {
     problems.push(`yearLevel must be one of: ${YEAR_LEVELS.join(", ")}.`);

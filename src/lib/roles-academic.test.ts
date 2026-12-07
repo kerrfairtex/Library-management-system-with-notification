@@ -95,8 +95,8 @@ test("student fields are validated server-side", () => {
   const p = (o: Partial<typeof goodStudent>) => validateAcademicInput({ ...goodStudent, ...o }).join(" ");
   assert.match(p({ yearLevel: "9th Year" }), /yearLevel must be one of/);
   assert.match(p({ section: "<script>" }), /section must be a short code/);
-  assert.match(p({ studentId: "x" }), /Student ID Number must be 3-30/);
-  assert.match(p({ studentId: "bad id with spaces" }), /Student ID Number must be 3-30/);
+  assert.match(p({ studentId: "x" }), /Student ID Number must be 3 to 30/);
+  assert.match(p({ studentId: "bad id with spaces" }), /Student ID Number must be 3 to 30/);
   assert.match(p({ departmentId: "ICS" }), /valid department ID/);
   assert.match(p({ courseId: "" }), /courseId is required/);
   for (const y of YEAR_LEVELS) assert.equal(p({ yearLevel: y }), "");
@@ -186,7 +186,7 @@ test("admin master-data API is admin-only for writes and never deletes", () => {
 test("published demo and common passwords are refused everywhere a password is set", async () => {
   const { describePasswordProblem } = await import("./staff-rules.ts");
   for (const pw of ["admin123", "Admin123", "student123", "librarian123", "password123", "aaaaaaaa"]) {
-    assert.match(describePasswordProblem(pw) ?? "", /too common|publicly known/, pw);
+    assert.match(describePasswordProblem(pw) ?? "", /too easy to guess/, pw);
   }
   assert.match(describePasswordProblem("short") ?? "", /at least 8/);
   assert.equal(describePasswordProblem("Tr4c-Library-2026"), null);
@@ -321,8 +321,8 @@ test("optional phone on new patron accounts is validated and saved to the member
   assert.equal(describePhoneProblem(""), null, "optional");
   assert.equal(describePhoneProblem("0917 123 4567"), null);
   assert.equal(describePhoneProblem("+63 (2) 8123-4567"), null);
-  assert.match(describePhoneProblem("call me") ?? "", /7-20 digits/);
-  assert.match(describePhoneProblem("12-34") ?? "", /7-20 digits/);
+  assert.match(describePhoneProblem("call me") ?? "", /7 to 20 numbers/);
+  assert.match(describePhoneProblem("12-34") ?? "", /7 to 20 numbers/);
   assert.equal(normalizePhone("  0917  "), "0917");
   const users = read("src/app/api/users/route.ts");
   assert.match(users, /describePhoneProblem\(body\.phone\)/);

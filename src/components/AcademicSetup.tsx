@@ -140,9 +140,9 @@ export function AcademicSetup() {
               <option value="">Any department</option>
               {departments.filter((d) => d.active).map((d) => <option key={d.id} value={d.id}>{d.code}</option>)}
             </select>
-            <select className="field" style={{ flex: "1 1 6rem" }} aria-label="Program length"
+            <select className="field" style={{ flex: "1 1 6rem" }} aria-label="Number of years"
               value={course.programYears} onChange={(e) => setCourse((c) => ({ ...c, programYears: e.target.value }))}>
-              <option value="">Length not set</option>
+              <option value="">Years not set</option>
               {YEAR_CHOICES.map((n) => <option key={n} value={n}>{n} years</option>)}
             </select>
             <Button type="submit" variant="primary" disabled={busy}>Add</Button>
@@ -169,7 +169,7 @@ export function AcademicSetup() {
                       {c.departmentId && !deptCode(c.departmentId) ? <span className="text-xs"> unknown</span> : null}
                     </td>
                     <td>
-                      <select className="field" aria-label={`Program length for ${c.code}`} disabled={busy}
+                      <select className="field" aria-label={`Number of years for ${c.code}`} disabled={busy}
                         value={c.programYears ?? ""}
                         onChange={(e) => send("PATCH", { kind: "course", id: c.id, programYears: e.target.value ? Number(e.target.value) : null })}>
                         <option value="">Not set</option>

@@ -207,11 +207,11 @@ export default async function TitlePage({
           )}
         </section>
 
-        {/* While you wait / More like this */}
+        {/* You may also like / More like this */}
         {related.length > 0 && (
           <section aria-labelledby="related-heading" className="mt-10">
             <h2 id="related-heading" className="mb-3 text-lg font-semibold">
-              {summary.action === "hold" ? "While you wait" : `More in ${book.category}`}
+              {summary.action === "hold" ? "You may also like" : `More in ${book.category}`}
             </h2>
             <ul className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))]">
               {related.map((r) => (

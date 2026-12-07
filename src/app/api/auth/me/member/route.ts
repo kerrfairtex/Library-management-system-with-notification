@@ -30,6 +30,6 @@ export async function GET() {
         : null,
     });
   } catch (error) {
-    return serverError("GET /api/auth/me/member", error, { error: "Failed to load your member details." }, 500);
+    return serverError("GET /api/auth/me/member", error, { error: "Your borrower details didn’t load. Try again." }, 500);
   }
 }

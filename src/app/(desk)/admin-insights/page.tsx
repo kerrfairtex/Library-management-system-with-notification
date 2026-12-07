@@ -36,7 +36,7 @@ export default function AdminInsightsPage() {
       fetch(`/api/admin/user-statistics${query ? `?${query}` : ""}`),
       fetch("/api/admin/student-completeness"),
     ]).then(async ([statsRes, auditRes]) => {
-      if (!statsRes.ok || !auditRes.ok) throw new Error("Failed to load insights.");
+      if (!statsRes.ok || !auditRes.ok) throw new Error("Insights didn’t load.");
       const [s, a] = await Promise.all([statsRes.json(), auditRes.json()]);
       if (!cancelled) {
         setStats(s as UserStatistics);
@@ -111,9 +111,9 @@ export default function AdminInsightsPage() {
           <EmptyState title="No accounts yet" body="Create the first accounts in User accounts." />
         )}
       </Card>
-      <Card title="Student data completeness">
+      <Card title="Are student records complete?">
         {loading ? (
-          <div className="space-y-2" aria-busy="true" aria-label="Loading completeness audit">
+          <div className="space-y-2" aria-busy="true" aria-label="Checking student records">
             {[0, 1, 2].map((i) => (
               <div key={i} className="skeleton h-5 w-2/3" />
             ))}
@@ -123,11 +123,11 @@ export default function AdminInsightsPage() {
             <dl className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-1.5 text-sm sm:max-w-md">
               <dt className="text-muted">Student accounts</dt>
               <dd className="font-semibold">{audit.totalStudentAccounts}</dd>
-              <dt className="text-muted">Student member records</dt>
+              <dt className="text-muted">Student borrower records</dt>
               <dd className="font-semibold">{audit.totalStudentMembers}</dd>
-              <dt className="text-muted">Linked accounts</dt>
+              <dt className="text-muted">With a sign-in account</dt>
               <dd className="font-semibold">{audit.linkedStudentAccounts}</dd>
-              <dt className="text-muted">Unlinked records</dt>
+              <dt className="text-muted">Without a sign-in account</dt>
               <dd className="font-semibold">{audit.unlinkedStudentRecords}</dd>
               <dt className="text-muted">Complete profiles</dt>
               <dd className="font-semibold">{audit.completeStudentProfiles}</dd>
@@ -139,14 +139,14 @@ export default function AdminInsightsPage() {
             {audit.recordsRequiringReview.length > 0 && (
               <div className="mt-5">
                 <h3 className="mb-2 text-lg font-semibold">Records to review</h3>
-                <Table caption="Student records to review" columns={["Name", "Missing fields", { label: "Action", hideLabel: true }]}>
+                <Table caption="Student records to review" columns={["Name", "Missing details", { label: "Action", hideLabel: true }]}>
                   {audit.recordsRequiringReview.slice(0, 50).map((r) => (
                     <tr key={r.memberId}>
                       <td>{r.name}</td>
                       <td>{r.missingFields.join(", ")}</td>
                       <td>
                         <Link className={buttonClass("ghost")} href={`/members?edit=${r.memberId}`}>
-                          Correct
+                          Fix
                         </Link>
                       </td>
                     </tr>

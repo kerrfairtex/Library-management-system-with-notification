@@ -64,7 +64,7 @@ export async function PATCH(request: Request, { params }: Params) {
       // account, so it stays admin-only even though librarians edit members.
       if (user.role !== "admin") {
         return NextResponse.json(
-          { error: "Only an admin can link a member to a login account." },
+          { error: "Only an admin can connect a borrower to a sign-in account." },
           { status: 403 }
         );
       }
@@ -73,21 +73,21 @@ export async function PATCH(request: Request, { params }: Params) {
 
     const member = await updateMember(id, updates);
     if (!member) {
-      return NextResponse.json({ error: "Member not found." }, { status: 404 });
+      return NextResponse.json({ error: "Borrower not found." }, { status: 404 });
     }
     return NextResponse.json(member);
   } catch (error) {
     if (error instanceof InputError) {
       return NextResponse.json({ error: error.message }, { status: error.status });
     }
-    const message = error instanceof Error ? error.message : "Failed to update member.";
+    const message = error instanceof Error ? error.message : "The borrower wasn’t updated. Try again.";
     if (message === "Invalid member category." || message.includes("required") || message.includes("valid department ID") || message.includes("valid course ID")) {
       return NextResponse.json({ error: message }, { status: 400 });
     }
     if (message.includes("already exists")) {
       return NextResponse.json({ error: message }, { status: 409 });
     }
-    return serverError("PATCH /api/members/[id]", error, { error: "Failed to update member." }, 500);
+    return serverError("PATCH /api/members/[id]", error, { error: "The borrower wasn’t updated. Try again." }, 500);
   }
 }
 
@@ -104,7 +104,7 @@ export async function DELETE(_request: Request, { params }: Params) {
     const { id } = await params;
     const ok = await deleteMember(id);
     if (!ok) {
-      return NextResponse.json({ error: "Member not found." }, { status: 404 });
+      return NextResponse.json({ error: "Borrower not found." }, { status: 404 });
     }
     return NextResponse.json({ success: true });
   } catch (error) {

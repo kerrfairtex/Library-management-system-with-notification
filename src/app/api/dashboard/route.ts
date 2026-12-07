@@ -14,7 +14,7 @@ export async function GET() {
   try {
     const audience = notificationAudienceFor(user.role);
     if (!audience) {
-      return NextResponse.json({ error: "Unauthorized." }, { status: 403 });
+      return NextResponse.json({ error: "You don’t have access to this." }, { status: 403 });
     }
     if (audience === "member") {
       // Students see their own-facing snapshot only: catalog stats and the

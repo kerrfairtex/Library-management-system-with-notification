@@ -148,9 +148,9 @@ function LoginForm() {
       {showForgot && (
         <div className="login-forgot" role="note">
           <p>
-            Password resets are handled at the library desk for security.
-            Visit us or <a href={`tel:${LIBRARY_PHONE}`}>call the library desk</a> and
-            a librarian will set a temporary password for you.
+            For your safety, only the library desk can reset a password.
+            Visit the desk or <a href={`tel:${LIBRARY_PHONE}`}>call the library desk</a>.
+            A librarian will give you a new password to use for now.
           </p>
         </div>
       )}

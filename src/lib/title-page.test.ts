@@ -73,7 +73,7 @@ test("other statuses use the shared labels", () => {
     { id: "i1", barcode: "B1", status: "in_transit", callNumber: "X", shelfLocation: null },
     book
   );
-  assert.equal(row.status, "In transit");
+  assert.equal(row.status, "Being moved");
 });
 
 test("only well-formed ids and pages are accepted", () => {

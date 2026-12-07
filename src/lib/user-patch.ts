@@ -49,7 +49,7 @@ export type ApplyPatchResult =
   | { kind: "success"; data: unknown };
 
 const MIXED_ERROR =
-  "Role and status changes must be submitted without name or password changes.";
+  "Change the role or status by itself, without changing the name or password.";
 
 export async function applyUserPatch(deps: UserPatchDeps): Promise<ApplyPatchResult> {
   const { actor, target, body } = deps;
@@ -67,7 +67,7 @@ export async function applyUserPatch(deps: UserPatchDeps): Promise<ApplyPatchRes
   if (hasRole && hasStatus) {
     return {
       kind: "error", status: 400,
-      error: "Role and status cannot be changed in the same request.",
+      error: "Change the role and the status one at a time.",
     };
   }
 
@@ -95,7 +95,7 @@ export async function applyUserPatch(deps: UserPatchDeps): Promise<ApplyPatchRes
     }
     const nextRole = body.role as UserRole;
     if (deps.privilegedAssignmentDenied(actor.role, nextRole)) {
-      return { kind: "error", status: 403, error: "Only an admin can assign privileged roles." };
+      return { kind: "error", status: 403, error: "Only an admin can make someone a librarian or admin." };
     }
     const problem = describeRoleChangeProblem({
       actorId: actor.id,
@@ -174,6 +174,6 @@ export async function applyUserPatch(deps: UserPatchDeps): Promise<ApplyPatchRes
     return { kind: "success", data: result.data };
   }
   const updated = await deps.mutateProfile(updates);
-  if (!updated) return { kind: "error", status: 404, error: "Staff account not found." };
+  if (!updated) return { kind: "error", status: 404, error: "That account no longer exists." };
   return { kind: "success", data: updated };
 }

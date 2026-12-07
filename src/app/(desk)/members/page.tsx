@@ -244,10 +244,10 @@ export default function MembersPage() {
         title="Borrowers"
         subtitle={
           restrictedView
-            ? "Only librarians and admins can open the member registry."
+            ? "Only librarians and admins can open the borrower list."
             : canManageMembers
               ? "Add students with their student ID and grade, plus faculty and school staff."
-              : "View the member registry. Only librarians and admins can add or edit members."
+              : "See the borrower list. Only librarians and admins can add or change borrowers."
         }
         action={
           canManageMembers ? (
@@ -361,7 +361,7 @@ export default function MembersPage() {
                               member.courseId ? courseCode.get(member.courseId) : null,
                               member.yearLevel,
                               member.section,
-                            ].filter(Boolean).join(" · ") || member.grade || "No academic details"}
+                            ].filter(Boolean).join(" · ") || member.grade || "No school details"}
                           </p>
                         </>
                       ) : member.studentId ? (
@@ -431,7 +431,7 @@ export default function MembersPage() {
               // Linked to a login account: the category follows the account
               // role, which is set when the account is created.
               disabled={Boolean(editing?.userId)}
-              title={editing?.userId ? "Linked to a login account. Its type was set when the account was created." : undefined}
+              title={editing?.userId ? "This borrower has a sign-in account. Its type was set when the account was made." : undefined}
               onChange={(e) =>
                 setForm((f) => ({
                   ...f,
@@ -461,7 +461,7 @@ export default function MembersPage() {
                 required
                 type={key === "email" ? "email" : "text"}
                 readOnly={key === "email" && Boolean(editing?.userId)}
-                title={key === "email" && editing?.userId ? "Sign-in email of a linked account; not editable here." : undefined}
+                title={key === "email" && editing?.userId ? "This is the email they sign in with. You can’t change it here." : undefined}
                 value={form[key]}
                 onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
               />
@@ -475,14 +475,14 @@ export default function MembersPage() {
                 onChange={(patch) => setForm((f) => ({ ...f, ...patch }))} />
               <div>
                 <label className="label" htmlFor="grade">
-                  Legacy grade / class
+                  Old grade / class
                 </label>
                 <input
                   id="grade"
                   className="field"
                   value={form.grade}
                   onChange={(e) => setForm((f) => ({ ...f, grade: e.target.value }))}
-                  placeholder="Historical value only — not the year level"
+                  placeholder="From old records only. This is not the year level."
                 />
               </div>
             </>

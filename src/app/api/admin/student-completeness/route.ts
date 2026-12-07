@@ -7,12 +7,12 @@ import { getStudentCompletenessAudit } from "@/lib/store";
 export async function GET() {
   const { response } = await requireCapability(
     "members.read",
-    "Only staff can view the student completeness audit."
+    "Only staff can see the student record check."
   );
   if (response) return response;
   try {
     return NextResponse.json(await getStudentCompletenessAudit());
   } catch (error) {
-    return serverError("GET /api/admin/student-completeness", error, { error: "Failed to load audit." }, 500);
+    return serverError("GET /api/admin/student-completeness", error, { error: "The student record check didn’t load." }, 500);
   }
 }

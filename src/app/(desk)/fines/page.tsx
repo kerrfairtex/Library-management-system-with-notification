@@ -28,7 +28,7 @@ type View = "owed" | "settled" | "all";
 
 const VIEWS: readonly (readonly [View, string])[] = [
   ["owed", "Still owed"],
-  ["settled", "Settled"],
+  ["settled", "Paid or waived"],
   ["all", "All"],
 ];
 

@@ -24,7 +24,7 @@ export function describeRoleAssignmentProblem({
 }): string | null {
   if (actorRole === "admin") return null;
   if (nextRole === "admin" || nextRole === "librarian") {
-    return "Only an admin can assign privileged roles.";
+    return "Only an admin can make someone a librarian or admin.";
   }
   return null;
 }
@@ -50,10 +50,10 @@ export function describeAccountManagementProblem({
   if (actorRole === "admin") return null;
   if (actorRole !== "librarian") return "Only librarians and admins can manage accounts.";
   if (targetRole !== undefined && !PATRON_ROLES.includes(targetRole)) {
-    return "Only an admin can edit librarian or admin accounts.";
+    return "Only an admin can change librarian or admin accounts.";
   }
   if (nextRole !== undefined && !PATRON_ROLES.includes(nextRole)) {
-    return "Only an admin can assign privileged roles.";
+    return "Only an admin can make someone a librarian or admin.";
   }
   return null;
 }
@@ -70,7 +70,7 @@ export function describePhoneProblem(value: unknown): string | null {
   const phone = normalizePhone(value);
   if (!phone) return null;
   if (!/^[0-9+()\-.\s]{7,20}$/.test(phone) || (phone.match(/\d/g) ?? []).length < 7) {
-    return "Enter a phone number of 7-20 digits; +, spaces, dashes and parentheses are allowed.";
+    return "Enter a phone number with 7 to 20 numbers. You can use +, spaces, dashes and brackets.";
   }
   return null;
 }
@@ -104,7 +104,7 @@ export function describePasswordProblem(password: string): string | null {
     return "Password must be at most 128 characters.";
   }
   if (BLOCKED_PASSWORDS.has(password.toLowerCase()) || /^(.)\1+$/.test(password)) {
-    return "That password is too common or publicly known. Choose a different one.";
+    return "That password is too easy to guess. Choose a different one.";
   }
   return null;
 }
@@ -133,7 +133,7 @@ export function describeRoleChangeProblem({
     return "You cannot remove your own admin role. Ask another admin to do it.";
   }
   if (adminCount <= 1) {
-    return "The library needs at least one admin. Promote someone else first.";
+    return "The library needs at least one admin. Make someone else an admin first.";
   }
   return null;
 }
@@ -170,7 +170,7 @@ export function describeStatusChangeProblem({
   target: PublicUser;
 }): string | null {
   if (target.id === actorId) {
-    return "You cannot change your own verification status.";
+    return "You cannot approve or change your own verification status.";
   }
   return null;
 }
@@ -195,7 +195,7 @@ export function describeStatusTransitionProblem({
   const deactivatingAdmin =
     target.role === "admin" && target.status === "active" && nextStatus !== "active";
   if (deactivatingAdmin && adminCount <= 1) {
-    return "The library needs at least one active admin. Promote someone else first.";
+    return "The library needs at least one active admin. Make someone else an admin first.";
   }
   return null;
 }
