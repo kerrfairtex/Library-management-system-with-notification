@@ -31,7 +31,7 @@ export async function GET() {
   if (!user) return response;
   try {
     const me = await getMemberByUser(user);
-    if (!me) return NextResponse.json({ error: "No library membership found for your account." }, { status: 404 });
+    if (!me) return NextResponse.json({ error: "Your account has no borrower record yet. Please ask at the library desk." }, { status: 404 });
     const { prefs, available } = await getNotificationPrefs(me.id);
     return NextResponse.json(view(prefs, available));
   } catch (error) {
@@ -52,7 +52,7 @@ export async function PUT(request: Request) {
 
   try {
     const me = await getMemberByUser(user);
-    if (!me) return NextResponse.json({ error: "No library membership found for your account." }, { status: 404 });
+    if (!me) return NextResponse.json({ error: "Your account has no borrower record yet. Please ask at the library desk." }, { status: 404 });
     const { prefs } = await getNotificationPrefs(me.id);
     const next = applyPrefsUpdate(prefs, body);
     if (!next.ok) return NextResponse.json({ error: next.error }, { status: 400 });

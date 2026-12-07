@@ -145,7 +145,7 @@ export function StudentIdField({
         spellCheck={false} maxLength={30} pattern="[A-Za-z0-9][A-Za-z0-9\-\/.]{2,29}"
         placeholder="2026-00125" value={value} onChange={(e) => onChange(e.target.value)} />
       <p className="text-xs" style={{ marginTop: "0.25rem" }}>
-        Enter the official ID exactly as issued. Leading zeros are kept.
+        Type the ID exactly as it is on the ID card, with any zeros at the start.
       </p>
     </div>
   );

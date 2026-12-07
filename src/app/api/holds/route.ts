@@ -73,13 +73,13 @@ export async function POST(request: NextRequest) {
       const me = await getMemberByUser(user);
       if (!me) {
         return NextResponse.json(
-          { error: "No library membership found for your account." },
+          { error: "Your account has no borrower record yet. Please ask at the library desk." },
           { status: 400 }
         );
       }
       if (!me.active) {
         return NextResponse.json(
-          { error: "Your library membership is inactive. Please contact the library." },
+          { error: "Your library membership is inactive (turned off). Please ask at the library desk." },
           { status: 403 }
         );
       }
@@ -104,13 +104,13 @@ export async function POST(request: NextRequest) {
       if (memberError) throw new Error(memberError.message);
       if (!targetMember) {
         return NextResponse.json(
-          { error: "Target member not found." },
+          { error: "Borrower not found." },
           { status: 400 }
         );
       }
       if (!targetMember.active) {
         return NextResponse.json(
-          { error: "Target member is inactive." },
+          { error: "This borrower’s account is turned off." },
           { status: 400 }
         );
       }

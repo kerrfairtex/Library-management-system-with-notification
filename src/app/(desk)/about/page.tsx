@@ -40,32 +40,25 @@ export default function AboutPage() {
 
       <Section title="What is TRAC Library?">
         <p>
-          <strong>TRAC Library</strong> is the web-based Library Management
-          System of the <strong>Tawi-Tawi Regional Agricultural College</strong> in
-          Bongao, Tawi-Tawi, Philippines. It digitizes the library&apos;s day-to-day
-          work: listing books, lending and returning them, reservations, fines,
-          and reminders. It also gives students a modern way to discover and borrow
-          books, including an interactive 3D bookshelf they can browse from any
-          device.
-        </p>
-        <p>
-          The system follows proven academic-library workflows (modeled on the
-          open-source Koha library platform) rebuilt as a modern web
-          application: Next.js, TypeScript, Tailwind CSS, Three.js, and
-          Supabase PostgreSQL.
+          <strong>TRAC Library</strong> is the library website of{" "}
+          <strong>Tawi-Tawi Regional Agricultural College</strong> in Bongao,
+          Tawi-Tawi, Philippines. It helps the library list its books, lend and
+          take back books, keep places in line for books, track fines, and send
+          reminders. Students can also look at the books on a 3D bookshelf from
+          a phone or computer.
         </p>
       </Section>
 
-      <Section title="Features">
+      <Section title="What you can do">
         <ul>
           <li><strong>Find books</strong>: search by title, author, ISBN or subject, and see how many copies are on the shelf.</li>
-          <li><strong>Borrow and return</strong>: librarians lend and take back books at the desk by scanning them, extend due dates, and track what is due.</li>
-          <li><strong>Reservations</strong>: if every copy is borrowed, reserve the book and get in line for the next copy.</li>
-          <li><strong>Fines</strong>: books returned late add a fine for each day late. Each borrower can see what they owe.</li>
-          <li><strong>Notifications</strong>: reminders when a book is almost due or late, and notices when a book is lent, returned or extended.</li>
+          <li><strong>Borrow and return</strong>: librarians lend and take back books at the desk, give more time on a book, and see what is due.</li>
+          <li><strong>Reserve</strong>: if every copy is borrowed, reserve the book and get in line for the next copy.</li>
+          <li><strong>Fines</strong>: a book returned late adds a small fine for each late day. You can see what you owe.</li>
+          <li><strong>Notifications</strong>: reminders when a book is almost due or late, and notices when a book is lent, returned or given more time.</li>
           <li><strong>Reports</strong>: the most borrowed books, the most active borrowers, and late books.</li>
-          <li><strong>3D Bookshelf</strong> — drag to browse the collection, pull a book forward for details, and borrow directly.</li>
-          <li><strong>Member accounts</strong> — borrowers request an account and a librarian checks their school ID before it works; librarians manage the collection.</li>
+          <li><strong>3D bookshelf</strong>: drag to look along the shelf, tap a book to see more, and ask to borrow it.</li>
+          <li><strong>Accounts</strong>: you ask for an account, and a librarian checks your school ID before it works.</li>
         </ul>
       </Section>
 
@@ -73,13 +66,13 @@ export default function AboutPage() {
         <p>
           Only TRAC <strong>students, faculty and teachers</strong> can borrow
           books. People from outside the school can&apos;t have an account. Borrowers
-          can search for books, browse the 3D bookshelf, see the books they
+          can search for books, look at the 3D bookshelf, see the books they
           have and their notifications, and ask to borrow books.
         </p>
         <p>
-          <strong>Librarians and administrators</strong> manage the collection,
-          lend and take back books, handle reservations, record fines, and run reports.
-          Accounts are provisioned by the library administrator.
+          <strong>Librarians and admins</strong> take care of the books, lend
+          and take back books, handle reservations, record fines, and see
+          reports. Only an admin can make librarian and admin accounts.
         </p>
       </Section>
 
@@ -87,7 +80,7 @@ export default function AboutPage() {
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
           <dt><strong>Students</strong></dt><dd>Keep a book 14 days, extend up to 2 times, have up to 3 books at once</dd>
           <dt><strong>School staff</strong></dt><dd>Keep a book 30 days, extend up to 3 times, have up to 10 books at once</dd>
-          <dt><strong>Late fine</strong></dt><dd>₱1.00 for each day late, for students</dd>
+          <dt><strong>Late fine</strong></dt><dd>₱1.00 for each late day, for students</dd>
         </dl>
       </Section>
 
@@ -106,88 +99,87 @@ export default function AboutPage() {
           <li>Adzlina A. Sahidjuan</li>
         </ul>
         <p className="mt-3">
-          Ready to explore? <Link href="/books">Search for books</Link>.
+          Want to start? <Link href="/books">Search for books</Link>.
         </p>
       </Section>
 
       {/* ── Privacy Policy ── */}
       <h2 className="display mb-1 mt-8 text-3xl" id="privacy">Privacy policy</h2>
       <p className="text-muted mb-4 text-sm">
-        Effective date: August 23, 2026 · Applies to trac-library web
-        application and its 3D bookshelf companion site.
+        Starts: August 23, 2026 · For the TRAC Library website and its 3D
+        bookshelf.
       </p>
 
-      <Section level={3} id="privacy-collect" title="1. Information we collect">
+      <Section level={3} id="privacy-collect" title="1. What we keep about you">
         <ul>
-          <li><strong>Account information</strong> — your name, email address, role (student/faculty/teacher/librarian/admin), ID number and, for students, department, course, year and section.</li>
-          <li><strong>Library activity</strong> — which books you borrow, return, extend or reserve; associated dates; and any fines accrued. This is the core record of the library itself.</li>
-          <li><strong>Contact preferences</strong> — phone/email if you provide them for notifications.</li>
-          <li><strong>Technical data</strong> — standard server logs (IP address, user agent, timestamps) used for security rate-limiting and abuse prevention.</li>
+          <li><strong>Your account</strong>: your name, email, account type (student, faculty, teacher, librarian or admin), ID number and, for students, department, course, year and section.</li>
+          <li><strong>Your borrowing</strong>: the books you borrow, return, extend or reserve, the dates, and any fines. The library needs this to work.</li>
+          <li><strong>Your contact details</strong>: your phone or email, if you give them, so we can send you notices.</li>
+          <li><strong>Computer records</strong>: the website keeps simple records of each visit (internet address, browser and time) to keep the site safe and stop misuse.</li>
         </ul>
-        <p>We do <strong>not</strong> collect payment card data. Fines are settled at the library desk in person.</p>
+        <p>We do <strong>not</strong> ask for bank or card details. You pay fines in person at the library desk.</p>
       </Section>
 
-      <Section level={3} title="2. How we use your information">
+      <Section level={3} title="2. How we use it">
         <ul>
-          <li>To run the library: keep track of borrowed books, apply the borrowing limits, and work out due dates and fines.</li>
-          <li>To notify you about due dates, late books, reserved books that are ready, and account status changes.</li>
-          <li>To authenticate you and keep the system secure (session cookies, rate limiting).</li>
-          <li>To produce anonymized or aggregate statistics (e.g., most-borrowed titles) that help the library improve its collection. These reports never expose individual reading histories outside authorized library staff.</li>
+          <li>To run the library: track borrowed books, check borrowing limits, and work out due dates and fines.</li>
+          <li>To tell you about due dates, late books, reserved books that are ready, and changes to your account.</li>
+          <li>To check that it is really you when you sign in, and to keep the website safe.</li>
+          <li>To count things, like the most borrowed books, so the library can buy better books. Only library staff can see what one person borrowed.</li>
         </ul>
       </Section>
 
       <Section level={3} title="3. What we do NOT do">
         <ul>
-          <li>We do not sell or rent your personal information to anyone.</li>
-          <li>We do not use your data for advertising or build marketing profiles.</li>
-          <li>We do not track you across other websites or apps.</li>
+          <li>We do not sell or rent your information to anyone.</li>
+          <li>We do not use your information for ads.</li>
+          <li>We do not follow you on other websites or apps.</li>
         </ul>
       </Section>
 
-      <Section level={3} title="4. Cookies & sessions">
+      <Section level={3} title="4. Cookies">
         <p>
-          TRAC Library uses a single essential session cookie to keep you signed
-          in. It contains no personal data beyond an opaque session token and
-          expires when you log out or after the session lifetime. We do not use
-          advertising or third-party analytics-tracking cookies. Aggregate,
-          cookie-less traffic counting may be performed via Vercel Analytics.
+          A cookie is a small file the website saves in your browser. We use only
+          one cookie, to keep you signed in. It does not hold your name or other
+          details, and it ends when you sign out or after some time. We do not use
+          cookies for ads. We count visits to the website without cookies, using
+          Vercel Analytics.
         </p>
       </Section>
 
-      <Section level={3} title="5. Data sharing">
+      <Section level={3} title="5. Who can see your information">
         <p>
-          Your data stays within the library system. It is stored on Supabase
-          (PostgreSQL cloud hosting) under the Institute&apos;s project, protected
-          by row-level security and encrypted connections. Data is shared only:
+          Your information stays in the library system. It is saved on Supabase,
+          a safe online database, and sent over secure connections. We share it
+          only:
         </p>
         <ul>
-          <li>With authorized library staff performing their duties;</li>
-          <li>When required by law or valid legal process;</li>
-          <li>With service providers strictly as needed to host the system (Supabase, Vercel/Render), bound by their own security obligations.</li>
+          <li>With library staff, when they need it for their work;</li>
+          <li>When the law says we must;</li>
+          <li>With the companies that run the website (Supabase, Vercel and Render), only as much as they need. They must keep it safe.</li>
         </ul>
       </Section>
 
-      <Section level={3} title="6. Data retention & your rights">
+      <Section level={3} title="6. How long we keep it, and your rights">
         <ul>
-          <li><strong>Borrowing records</strong> are retained for as long as your membership remains active plus one academic year, then reviewed for deletion.</li>
-          <li>You may <strong>request access</strong>, <strong>correction</strong>, or <strong>deletion</strong> of your personal information at any time by contacting the library desk or the developer using the contact details below. Deletion of borrowing history may be limited where records are needed for outstanding fines or audit purposes.</li>
+          <li>We keep <strong>borrowing records</strong> while your account is active, plus one school year. Then we check if they can be deleted.</li>
+          <li>You can ask to <strong>see</strong>, <strong>fix</strong> or <strong>delete</strong> your information at any time. Ask at the library desk. We may need to keep some records if you still have unpaid fines, or for checking the library&apos;s accounts.</li>
         </ul>
       </Section>
 
-      <Section level={3} title="7. Security">
+      <Section level={3} title="7. Keeping your information safe">
         <p>
-          Passwords are stored as salted scrypt hashes and are never readable by
-          staff. All traffic runs over HTTPS. Database access uses scoped keys;
-          the public bookshelf feed exposes only anonymous copy counts — never
-          who borrowed what.
+          Your password is locked with strong protection. Nobody, not even the
+          staff, can read it. The website always uses a secure (HTTPS)
+          connection. The public 3D bookshelf shows only how many copies are on
+          the shelf, never who borrowed a book.
         </p>
       </Section>
 
-      <Section level={3} title="8. Changes & contact">
+      <Section level={3} title="8. Changes and questions">
         <p>
-          If this policy changes materially, the updated version will be posted
-          on this page with a new effective date. Questions, data requests, or
-          concerns:
+          If we make a big change to this policy, we will post the new version on
+          this page with a new start date. For questions or requests:
         </p>
         <ul>
           <li>Phone: <a href={`tel:${PHONE}`}>Call the library desk</a></li>

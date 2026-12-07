@@ -10,8 +10,8 @@ export const OFFLINE_MESSAGE = "Couldn’t reach the library server. Check your 
 export function friendlyError(status: number, message?: unknown): string {
   if (status >= 500) return "Something went wrong on the library server. Try again in a moment.";
   if (typeof message === "string" && message.trim()) return message;
-  if (status === 401) return "Your session has ended. Sign in again.";
+  if (status === 401) return "You were signed out. Sign in again.";
   if (status === 403) return "You don’t have access to this.";
-  if (status === 404) return "That record no longer exists.";
+  if (status === 404) return "We couldn’t find that. It may have been removed.";
   return "The request didn’t go through. Try again.";
 }

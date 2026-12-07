@@ -18,7 +18,7 @@ export async function GET() {
   try {
     const audience = notificationAudienceFor(user.role);
     if (!audience) {
-      return NextResponse.json({ error: "Unauthorized notification access." }, { status: 403 });
+      return NextResponse.json({ error: "You can’t see this notification." }, { status: 403 });
     }
     let notifications: Awaited<ReturnType<typeof getNotificationsData>>;
     if (audience === "member") {
@@ -45,7 +45,7 @@ export async function PATCH(request: Request) {
   try {
     const audience = notificationAudienceFor(user.role);
     if (!audience) {
-      return NextResponse.json({ error: "Unauthorized notification access." }, { status: 403 });
+      return NextResponse.json({ error: "You can’t see this notification." }, { status: 403 });
     }
     const body = await request.json();
     let scope: NotificationScope | null;

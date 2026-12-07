@@ -203,7 +203,7 @@ export default function StaffPage() {
       title={isAdmin ? "User accounts" : "Borrower accounts"}
       subtitle={
         isAdmin
-          ? "Create accounts, assign roles, and control sign-in access."
+          ? "Make accounts, choose each person’s role, and control who can sign in."
           : "Create and edit borrower accounts for students and faculty."
       }
         action={
@@ -433,7 +433,7 @@ export default function StaffPage() {
 
           {editing && isPatron(form.role) && (
             <p className="text-xs text-muted">
-              Edit ID numbers and academic details on the Members page.
+              Change ID numbers and school details on the Borrowers page.
             </p>
           )}
           {form.role === "student" && !editing && (

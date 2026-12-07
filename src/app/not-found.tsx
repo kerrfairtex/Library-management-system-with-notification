@@ -13,7 +13,7 @@ export default function NotFound() {
       <ErrorScreen
         eyebrow="404 · Not on the shelf"
         title="We couldn’t find that page"
-        body="The link may be old or mistyped. Search for books, or head back to your library home."
+        body="The link may be old or typed wrong. Search for books, or go back to your library home."
         actions={
           <>
             <ButtonLink href="/catalog" variant="primary">

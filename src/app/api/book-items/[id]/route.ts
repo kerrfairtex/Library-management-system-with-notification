@@ -25,7 +25,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       holdingBranch: holdingBranch !== undefined ? String(holdingBranch).trim() : undefined,
       notes: notes !== undefined ? (notes ? String(notes).trim() : null) : undefined,
     });
-    if (!item) return NextResponse.json({ error: "Book item not found." }, { status: 404 });
+    if (!item) return NextResponse.json({ error: "Book copy not found." }, { status: 404 });
     return NextResponse.json(item);
   } catch (error) {
     return serverError("PATCH /api/book-items/[id]", error, { error: error instanceof Error ? error.message : "Failed to update book item." }, 500);
@@ -42,7 +42,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
   try {
     const { id } = await params;
     const success = await deleteBookItem(id);
-    if (!success) return NextResponse.json({ error: "Book item not found." }, { status: 404 });
+    if (!success) return NextResponse.json({ error: "Book copy not found." }, { status: 404 });
     return NextResponse.json({ success: true });
   } catch (error) {
     return serverError("DELETE /api/book-items/[id]", error, { error: error instanceof Error ? error.message : "Failed to delete book item." }, 500);

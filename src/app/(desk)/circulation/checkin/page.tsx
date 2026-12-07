@@ -106,7 +106,7 @@ export default function CheckinPage() {
 
       <Card className="mb-4">
         <form className="flex flex-col gap-3 sm:flex-row sm:items-end" onSubmit={checkin}>
-          <FormField label="Item" className="min-w-0 flex-1">
+          <FormField label="Book" className="min-w-0 flex-1">
             <input
               id="checkin-barcode"
               className="field"
@@ -120,7 +120,7 @@ export default function CheckinPage() {
               autoFocus
             />
           </FormField>
-          <Button type="submit" variant="primary" busy={busy} busyLabel="Checking in…">
+          <Button type="submit" variant="primary" busy={busy} busyLabel="Returning…">
             Return
           </Button>
         </form>

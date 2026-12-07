@@ -184,7 +184,7 @@ export default function CheckoutPage() {
       {selectedMember && (
         <>
           <Card className="mb-4">
-            <p className="eyebrow">Checking out to</p>
+            <p className="eyebrow">Lending to</p>
             <p className="display mt-1 text-2xl">{selectedMember.name}</p>
             <p className="text-muted mt-1 text-sm">
               {statusLabel(selectedMember.memberType)} · {memberLoans.length} of {loanCap} books borrowed

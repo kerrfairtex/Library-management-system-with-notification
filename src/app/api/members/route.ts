@@ -82,13 +82,13 @@ export async function POST(request: Request) {
     if (error instanceof InputError) {
       return NextResponse.json({ error: error.message }, { status: error.status });
     }
-    const message = error instanceof Error ? error.message : "Failed to create member.";
+    const message = error instanceof Error ? error.message : "The borrower wasn’t added. Try again.";
     if (message === "Invalid member category." || message.includes("required")) {
       return NextResponse.json({ error: message }, { status: 400 });
     }
     if (message.includes("already exists")) {
       return NextResponse.json({ error: message }, { status: 409 });
     }
-    return serverError("POST /api/members", error, { error: "Failed to create member." }, 500);
+    return serverError("POST /api/members", error, { error: "The borrower wasn’t added. Try again." }, 500);
   }
 }

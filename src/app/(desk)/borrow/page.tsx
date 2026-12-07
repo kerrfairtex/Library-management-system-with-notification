@@ -77,18 +77,18 @@ function BorrowInner() {
         body: JSON.stringify({ bookId: book.id, memberId, days }),
       });
       const body = await res.json();
-      if (!res.ok) throw new Error(body.error ?? "Borrow failed.");
+      if (!res.ok) throw new Error(body.error ?? "The book wasn’t lent. Try again.");
       setMessage({
         bookId: book.id,
         tone: "ok",
-        text: `"${book.title}" checked out. Due ${formatDate(body.dueAt)}.`,
+        text: `"${book.title}" is lent. Due ${formatDate(body.dueAt)}.`,
       });
       reload();
     } catch (error) {
       setMessage({
         bookId: book.id,
         tone: "danger",
-        text: error instanceof Error ? error.message : "Borrow failed.",
+        text: error instanceof Error ? error.message : "The book wasn’t lent. Try again.",
       });
     } finally {
       setBusy(false);
@@ -143,7 +143,7 @@ function BorrowInner() {
             action={
               canManage ? (
                 <Link href="/books?add=1" className="btn btn-primary">
-                  Fast cataloging: add it
+                  Add this book
                 </Link>
               ) : (
                 <ButtonLink href="/books">Search for books</ButtonLink>
@@ -180,7 +180,7 @@ function BorrowInner() {
           </dd>
           {canManage && (
             <>
-              <dt className="text-muted">Currently out</dt>
+              <dt className="text-muted">Borrowed now</dt>
               <dd>
                 {activeLoans.length} {activeLoans.length === 1 ? "copy" : "copies"} borrowed
               </dd>

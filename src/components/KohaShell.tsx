@@ -328,7 +328,7 @@ function AccountMenu({ name, signedIn }: { name?: string; signedIn: boolean }) {
               </Link>
               <form action="/api/auth/logout" method="post">
                 <button type="submit" className="desk-popover-item danger">
-                  <LogOut size={16} aria-hidden /> Log out
+                  <LogOut size={16} aria-hidden /> Sign out
                 </button>
               </form>
             </>

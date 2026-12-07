@@ -35,7 +35,7 @@ export function ProgressLibrary() {
 
   /* The details copy is one scroll box reused for every book: start each
    * book at the top, or the title opens scrolled up under the
-   * "Return to shelf / 01 — 30" row. */
+   * "Back to shelf / 01 — 30" row. */
   const detailsCopyRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (detailsCopyRef.current) detailsCopyRef.current.scrollTop = 0;
@@ -118,7 +118,7 @@ export function ProgressLibrary() {
         // eslint-disable-next-line jsx-a11y/no-interactive-element-to-noninteractive-role
         role="application"
         tabIndex={0}
-        aria-label={`Interactive three-dimensional shelf of ${catalog.length} books. Drag or use the arrow keys to browse. Press Enter to inspect the selected book.`}
+        aria-label={`Interactive three-dimensional shelf of ${catalog.length} books. Drag or use the arrow keys to browse. Press Enter to see the chosen book.`}
       />
 
       <ShelfHeader
@@ -148,9 +148,9 @@ export function ProgressLibrary() {
           data-testid="inspect-active"
           disabled={isFocused}
           onClick={() => engineRef.current?.focusBook(activeIndex)}
-          aria-label={`Inspect ${activeBook.title}`}
+          aria-label={`See ${activeBook.title}`}
         >
-          <span>Inspect volume</span>
+          <span>See this book</span>
           <span aria-hidden="true">↗</span>
         </button>
       </section>
@@ -216,7 +216,7 @@ export function ProgressLibrary() {
               onClick={() => engineRef.current?.returnToShelf()}
             >
               <ArrowIcon direction="left" />
-              <span>Return to shelf</span>
+              <span>Back to shelf</span>
             </button>
 
             <div className="book-details__position">
@@ -262,8 +262,8 @@ export function ProgressLibrary() {
               </a>
             </div>
 
-            <div className="focus-controls" aria-label="Inspection controls">
-              <span>Drag to orbit</span>
+            <div className="focus-controls" aria-label="How to look at the book">
+              <span>Drag to turn it</span>
               <span>Pinch or scroll to zoom</span>
               <button
                 type="button"
@@ -290,7 +290,7 @@ export function ProgressLibrary() {
 
       <div className="sr-only" aria-live="polite">
         {isFocused && selectedBook
-          ? `Inspecting ${selectedBook.title} by ${selectedBook.author}.`
+          ? `Looking at ${selectedBook.title} by ${selectedBook.author}.`
           : `Selected ${activeBook.title} by ${activeBook.author}.`}
       </div>
     </main>

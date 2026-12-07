@@ -93,14 +93,14 @@ export function DeskDashboard({
             status: "Action needed",
           },
           {
-            label: "Awaiting pickup",
+            label: "Waiting for pickup",
             value: queues.pickups.length,
             hint: `${queues.waiting.length} reservations waiting for a copy`,
             tone: queues.pickups.length ? "ok" : undefined,
             status: "Ready",
           },
           {
-            label: "Fines outstanding",
+            label: "Unpaid fines",
             value: peso(money.outstanding),
             hint: `${peso(money.paidToday)} collected today · ${money.membersOwing} borrower${money.membersOwing === 1 ? "" : "s"} owe`,
             tone: money.outstanding > 0 ? "warn" : undefined,
@@ -151,7 +151,7 @@ export function DeskDashboard({
           onRetry={holds.reload}
           empty={
             queues.pickups.length + queues.waiting.length === 0
-              ? { title: "No reservations", body: "Nothing to shelve for pickup." }
+              ? { title: "No reservations", body: "No books are waiting for pickup." }
               : null
           }
         >
@@ -222,7 +222,7 @@ export function DeskDashboard({
           title="Notifications"
           href="/notifications"
           linkLabel="All notifications"
-          empty={notifications.length === 0 ? { title: "No notifications", body: "Low stock and overdue notices will appear here." } : null}
+          empty={notifications.length === 0 ? { title: "No notifications", body: "Notices about late books and books running low will appear here." } : null}
         >
           <ul className="space-y-2">
             {notifications.slice(0, 4).map((n) => (

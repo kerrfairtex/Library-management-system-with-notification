@@ -366,7 +366,7 @@ export default function BooksPage() {
                             <div className="border-t border-[var(--line)] py-4">
                               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                                 <div>
-                                  <h2 className="text-lg font-semibold">Physical copies of {"\u201c"}{book.title}{"\u201d"}</h2>
+                                  <h2 className="text-lg font-semibold">Copies of {"\u201c"}{book.title}{"\u201d"}</h2>
                                   {itemsPageData && (
                                     <p className="text-muted text-sm">
                                       {itemsPageData.total} {itemsPageData.total === 1 ? "copy" : "copies"} · {itemsPageData.available} available
@@ -388,11 +388,11 @@ export default function BooksPage() {
                               ) : !itemsPageData ? (
                                 <p className="text-muted text-sm" role="status">{itemsLoading ? "Loading copies…" : ""}</p>
                               ) : items.length === 0 ? (
-                                <p className="text-muted text-sm">No physical copies recorded yet.</p>
+                                <p className="text-muted text-sm">No copies added yet.</p>
                               ) : (
                                 <>
                                 <Table
-                                  caption={`Physical copies of ${book.title}, page ${itemsPageData.page} of ${itemsPageData.pages}`}
+                                  caption={`Copies of ${book.title}, page ${itemsPageData.page} of ${itemsPageData.pages}`}
                                   columns={["Barcode", "Status", "Call number", "Shelf location", "Home branch", "Holding branch", "Notes", { label: "Actions", hideLabel: true }]}
                                 >
                                       {items.map((item) => (
@@ -476,7 +476,7 @@ export default function BooksPage() {
                                     </select>
                                   </div>
                                   <div>
-                                    <label className="label" htmlFor="item-homeBranch">Home Branch *</label>
+                                    <label className="label" htmlFor="item-homeBranch">Library that owns it *</label>
                                     <input
                                       id="item-homeBranch"
                                       className="field"
@@ -487,7 +487,7 @@ export default function BooksPage() {
                                     />
                                   </div>
                                   <div>
-                                    <label className="label" htmlFor="item-holdingBranch">Holding Branch *</label>
+                                    <label className="label" htmlFor="item-holdingBranch">Library where it is now *</label>
                                     <input
                                       id="item-holdingBranch"
                                       className="field"
@@ -524,7 +524,7 @@ export default function BooksPage() {
                                       className="field"
                                       value={itemForm.notes}
                                       onChange={(e) => setItemForm((f) => ({ ...f, notes: e.target.value }))}
-                                      placeholder="Internal notes, condition details, etc."
+                                      placeholder="Notes for staff, like the book’s condition"
                                     />
                                   </div>
                                 </div>

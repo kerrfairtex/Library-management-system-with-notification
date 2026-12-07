@@ -30,7 +30,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Library catalog",
+  title: "Find books",
   description: "Search the TRAC Library collection: titles, authors, shelf locations and live availability.",
 };
 
@@ -145,7 +145,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
 
       <main id="main" className="mx-auto max-w-6xl px-4 pb-12 pt-6">
         <PageHeader
-          title="Search the collection"
+          title="Search for books"
           subtitle="Find a book, see where it is shelved and whether a copy is on the shelf right now."
         />
 
