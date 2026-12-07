@@ -1277,7 +1277,47 @@ export async function returnBook(loanId: string): Promise<Loan> {
   if (error) {
     throw new Error(error.message || "Failed to return book.");
   }
-  return mapLoan(data as LoanRow);
+  const loan = mapLoan(data as LoanRow);
+  // Charge the overdue fine for a late return. The book is already back, so
+  // a fine that can't be written must not undo or fail the return; the
+  // nightly job and the fines page are where staff see it.
+  try {
+    await assessOverdueFines(loan.id);
+  } catch (err) {
+    console.error("[returnBook] overdue fine not charged:", err instanceof Error ? err.message : err);
+  }
+  return loan;
+}
+
+export type FineAssessResult = {
+  loansChecked: number;
+  finesCreated: number;
+  finesUpdated: number;
+  /** True when the database has no assess_overdue_fines() yet (migration 20261210 not run). */
+  skipped?: boolean;
+};
+
+/**
+ * Charges overdue fines via assess_overdue_fines() (migration
+ * 20261210_auto_overdue_fines.sql). With a loan id: that loan, counted up to
+ * its return date. Without: every book still out past its due date, counted
+ * up to today. Days late × the borrower type's fine_per_day; one fine per
+ * loan, topped up as days pass, never lowered, and left alone once waived.
+ */
+export async function assessOverdueFines(loanId?: string): Promise<FineAssessResult> {
+  const { data, error } = await db(supabase).rpc("assess_overdue_fines", {
+    p_loan_id: loanId ?? null,
+  });
+  if (error?.code === "PGRST202") {
+    return { loansChecked: 0, finesCreated: 0, finesUpdated: 0, skipped: true };
+  }
+  if (error) throw new Error(error.message || "Overdue fines could not be charged.");
+  const row = Array.isArray(data) ? data[0] : data;
+  return {
+    loansChecked: row?.loans_checked ?? 0,
+    finesCreated: row?.fines_created ?? 0,
+    finesUpdated: row?.fines_updated ?? 0,
+  };
 }
 
 export async function renewLoan(loanId: string, extraDays = 7): Promise<Loan> {
