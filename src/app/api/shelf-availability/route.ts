@@ -6,7 +6,7 @@ import { corsAllowed } from "@/lib/cors-policy";
 /*
  * Public availability feed for the 3D bookshelf companion site.
  * GET /api/shelf-availability
- *   -> [{ id, isbn, title, author, genre, available_copies, total_copies }, ...]
+ *   -> [{ id, isbn, title, author, genre, available_copies, total_copies, cover_url }, ...]
  *
  * CORS: only the explicitly configured bookshelf origin may read this feed.
  * No wildcard default: an unconfigured deployment fails closed.
@@ -51,6 +51,8 @@ export async function GET(request: Request) {
         genre: b.genre,
         available_copies: b.availableCopies,
         total_copies: b.totalCopies,
+        // Public picture address (the bucket is public), or null.
+        cover_url: b.coverUrl,
       })),
       {
         headers: {

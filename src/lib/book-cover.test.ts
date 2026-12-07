@@ -69,3 +69,12 @@ test("book pages pass the uploaded picture to BookCover", () => {
     assert.match(read(rel), /<BookCover[^>]*src=\{/, rel);
   }
 });
+
+test("the 3D bookshelf gets uploaded pictures from the live book feed", () => {
+  assert.match(read("src/app/api/shelf-availability/route.ts"), /cover_url: b\.coverUrl/);
+  const shelf = read("src/app/shelf/ProgressLibrary.tsx");
+  assert.match(shelf, /book\.coverImage = live\.cover_url/, "kept for a shelf built later");
+  assert.match(shelf, /engineRef\.current\?\.setCover\(index, live\.cover_url\)/, "and put on a shelf already built");
+  assert.match(read("src/app/shelf/ShelfEngine.ts"), /setCrossOrigin\("anonymous"\)/, "WebGL needs CORS for Storage pictures");
+  assert.match(read("next.config.ts"), /img-src 'self' data: blob: https:\/\/\*\.supabase\.co/, "shelf CSP allows Storage pictures");
+});
