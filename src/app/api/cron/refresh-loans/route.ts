@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { serverError } from "@/lib/server-error";
-import { dispatchNotificationEmails, expireStaleHolds, remindExpiringHolds, sweepLoanStatuses, trapAllHolds } from "@/lib/store";
+import { assessOverdueFines, dispatchNotificationEmails, expireStaleHolds, remindExpiringHolds, sweepLoanStatuses, trapAllHolds } from "@/lib/store";
 import { cronPolicy } from "@/lib/cron-policy";
 
 /**
- * Stamps overdue loans, sends due-date reminders, expires ready holds whose
+ * Stamps overdue loans, charges or tops up their overdue fines, sends
+ * due-date reminders, expires ready holds whose
  * pickup window has passed, gives free copies to the next member in each
  * hold queue (catch-up for anything missed during the day), then e-mails the new member notices
  * (only when RESEND_API_KEY and EMAIL_FROM are set). Scheduled in vercel.json;
@@ -39,6 +40,14 @@ async function run(request: Request) {
 
   try {
     const result = await sweepLoanStatuses();
+    // A fine failure must not stop hold expiry, the hold queue or e-mail;
+    // it is reported in the response and retried on the next run.
+    let fines: Awaited<ReturnType<typeof assessOverdueFines>> | { error: string };
+    try {
+      fines = await assessOverdueFines();
+    } catch (err) {
+      fines = { error: err instanceof Error ? err.message : "Overdue fines could not be charged." };
+    }
     const expiredHolds = await expireStaleHolds();
     const holdsReady = await trapAllHolds();
     const pickupReminders = await remindExpiringHolds();
@@ -50,7 +59,7 @@ async function run(request: Request) {
     } catch (err) {
       email = { error: err instanceof Error ? err.message : "E-mail dispatch failed." };
     }
-    return NextResponse.json({ ranAt: new Date().toISOString(), ...result, expiredHolds, holdsReady, pickupReminders, email });
+    return NextResponse.json({ ranAt: new Date().toISOString(), ...result, fines, expiredHolds, holdsReady, pickupReminders, email });
   } catch (error) {
     return serverError("GET/POST /api/cron/refresh-loans", error, { error: error instanceof Error ? error.message : "Loan sweep failed." }, 500);
   }
