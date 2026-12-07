@@ -17,7 +17,6 @@ import { LoginShell } from "@/components/LoginShell";
 const TYPE_LABEL: Record<RequestableRole, string> = {
   student: "Student",
   faculty: "Faculty",
-  teacher: "Teacher",
 };
 
 const EMPTY = {
@@ -89,7 +88,7 @@ function RequestForm() {
       <header className="login-form-header">
         <h2 className="login-form-title">Request an account</h2>
         <p className="login-form-subtitle">
-          For TRAC students, faculty and teachers. A librarian checks your school ID before your account works.
+          For TRAC students and faculty. A librarian checks your school ID before your account works.
         </p>
         <p className="request-required-note">* required</p>
       </header>

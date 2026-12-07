@@ -113,7 +113,7 @@ export default function UserGuidelinesPage() {
             Open <Link href="https://trac-library-bookshelf.vercel.app" style={{ color: "var(--jade-deep)", fontWeight: 600 }}>trac-library-bookshelf.vercel.app</Link> in a browser. The <strong>3D Bookshelf</strong> is the home page and needs no sign-in. The <strong>Library Desk</strong> (all other pages) requires sign-in.
           </p>
           <p style={{ marginTop: "0.75rem", lineHeight: 1.7 }}>
-            <strong>Getting an account:</strong> students, faculty and teachers click <strong>Request an account</strong> on the sign-in page, then show their school ID at the library desk. Librarian and admin accounts are created by an admin. Nobody shares a login.
+            <strong>Getting an account:</strong> students and faculty click <strong>Request an account</strong> on the sign-in page, then show their school ID at the library desk. Librarian and admin accounts are created by an admin. Nobody shares a login.
           </p>
         </section>
 
@@ -127,7 +127,7 @@ export default function UserGuidelinesPage() {
           <p style={{ lineHeight: 1.7 }}>Open <Link href="/login" style={{ color: "var(--jade-deep)" }}>/login</Link>. Enter your email and password, then click <strong>Sign in</strong>. The page shows accessible error messages if sign-in fails.</p>
 
           <h3 id="request-account" style={{ fontSize: "1.05rem", fontWeight: 700, margin: "1.25rem 0 0.5rem" }}>3.2 Request an Account</h3>
-          <p style={{ lineHeight: 1.7 }}>New students, faculty and teachers click <strong>Request an account</strong> on the sign-in page (<Link href="/request-account" style={{ color: "var(--jade-deep)" }}>/request-account</Link>). They fill in their name, email, ID number, department (and course, year and section for students) and choose a password. There is no Google sign-in, so only people the library has checked get an account.</p>
+          <p style={{ lineHeight: 1.7 }}>New students and faculty click <strong>Request an account</strong> on the sign-in page (<Link href="/request-account" style={{ color: "var(--jade-deep)" }}>/request-account</Link>). They fill in their name, email, ID number, department (and course, year and section for students) and choose a password. There is no Google sign-in, so only people the library has checked get an account.</p>
 
           <h3 id="pending-account" style={{ fontSize: "1.05rem", fontWeight: 700, margin: "1.25rem 0 0.5rem" }}>3.3 Waiting for Approval</h3>
           <p style={{ lineHeight: 1.7 }}>A request can&apos;t sign in yet. The borrower brings their school ID to the library desk; a librarian compares it with the request and clicks <strong>Approve</strong> under <strong>Account requests</strong> at <Link href="/staff" style={{ color: "var(--jade-deep)" }}>/staff</Link>. Their borrower record turns on at the same time. An admin can <strong>Reject</strong> a request that can&apos;t be checked.</p>
@@ -217,7 +217,6 @@ export default function UserGuidelinesPage() {
             {[
               ["Create user account", "/staff → Add user"],
               ["Approve an account request", "/staff → Approve"],
-              ["Change user role", "/staff → Edit, Make librarian or Make admin"],
               ["Delete user account", "/staff → Delete"],
               ["Add borrower", "/members → Add borrower"],
               ["Edit / activate / deactivate member", "/members → Edit"],
@@ -448,7 +447,7 @@ export default function UserGuidelinesPage() {
                   ["Book /books", "Call number", "No", "text", "Librarian/Admin", "Spine label"],
                   ["Book /books", "Total copies", "Yes", "number (min=1)", "Librarian/Admin", ""],
                   ["Book /books", "Year", "Yes", "number (1000–2100)", "Librarian/Admin", ""],
-                  ["Member /members", "Borrower type", "Yes", "select", "Admin", "Student/Faculty/Teacher/Staff"],
+                  ["Member /members", "Borrower type", "Yes", "select", "Admin", "Student/Faculty/Staff"],
                   ["Member /members", "Full name", "Yes", "text", "Admin", ""],
                   ["Member /members", "Email", "Yes", "email", "Admin", "Immutable when editing"],
                   ["Member /members", "Phone", "Yes", "text", "Admin", ""],
@@ -510,7 +509,6 @@ export default function UserGuidelinesPage() {
                   ["Waive (fine)", "/fines", "Staff", "Cancels fine"],
                   ["Approve (pending user)", "/staff", "Admin", "Activates account"],
                   ["Reject (pending user)", "/staff", "Admin", "Deletes pending account"],
-                  ["Make librarian / Make admin", "/staff", "Admin", "Changes user role"],
                   ["Save name", "/profile", "All", "Updates display name"],
                   ["Change password", "/profile", "All", "Updates password"],
                   ["Reserve a book", "/borrow", "Student", "POSTs reservation"],

@@ -31,10 +31,10 @@ test("a complete request is cleaned up", () => {
   assert.equal(r.input.academic.studentId, "2024-0012");
 });
 
-test("only borrower types can be requested, never staff", () => {
+test("only students and faculty can request an account: never staff, no new teachers", () => {
   assert.equal(isRequestableRole("student"), true);
-  assert.equal(isRequestableRole("teacher"), true);
-  for (const role of ["librarian", "admin", "", undefined]) {
+  assert.equal(isRequestableRole("faculty"), true);
+  for (const role of ["teacher", "librarian", "admin", "", undefined]) {
     assert.equal(isRequestableRole(role), false);
     assert.equal(parseAccountRequest({ ...good, role }).ok, false);
   }
@@ -43,7 +43,7 @@ test("only borrower types can be requested, never staff", () => {
 test("an ID number is required, so the desk can check the school ID", () => {
   const r = parseAccountRequest({ ...good, studentId: " " });
   assert.deepEqual(r, { ok: false, error: "Enter your student ID number." });
-  const t = parseAccountRequest({ ...good, role: "teacher", studentId: "" });
+  const t = parseAccountRequest({ ...good, role: "faculty", studentId: "" });
   assert.deepEqual(t, { ok: false, error: "Enter your employee ID number." });
 });
 
@@ -62,8 +62,8 @@ test("the hidden website field marks a bot", () => {
   assert.equal(!r.ok && r.bot, true);
 });
 
-test("teachers don't carry course, year or section", () => {
-  const r = parseAccountRequest({ ...good, role: "teacher" });
+test("faculty don't carry course, year or section", () => {
+  const r = parseAccountRequest({ ...good, role: "faculty" });
   assert.equal(r.ok, true);
   if (!r.ok) return;
   assert.equal(r.input.academic.courseId, null);
