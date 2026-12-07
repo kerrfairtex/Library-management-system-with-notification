@@ -60,6 +60,8 @@ type RuntimeBook = {
   targetHover: number;
   idleAmount: number;
   textures: THREE.Texture[];
+  /** The uploaded cover picture asked for last, so it loads only once. */
+  coverRequested?: string;
 };
 
 const shelfTop = 0.34;
@@ -1258,10 +1260,25 @@ export class ShelfEngine {
     return promise;
   }
 
+  /**
+   * Puts a cover picture on a book that is already on the shelf (the live
+   * book feed can arrive after the shelf is built).
+   */
+  setCover(index: number, coverImage: string) {
+    const runtime = this.runtimeBooks[index];
+    if (runtime) void this.loadCustomCover(runtime, coverImage);
+  }
+
   private async loadCustomCover(runtime: RuntimeBook, coverImage: string) {
+    if (runtime.coverRequested === coverImage) return;
+    runtime.coverRequested = coverImage;
     try {
-      const texture = await new THREE.TextureLoader().loadAsync(coverImage);
-      if (this.isDisposed) {
+      const loader = new THREE.TextureLoader();
+      // Uploaded covers come from Supabase Storage, another origin: ask for
+      // CORS so WebGL may use the picture.
+      loader.setCrossOrigin("anonymous");
+      const texture = await loader.loadAsync(coverImage);
+      if (this.isDisposed || runtime.coverRequested !== coverImage) {
         texture.dispose();
         return;
       }

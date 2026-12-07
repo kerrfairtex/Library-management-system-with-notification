@@ -26,7 +26,8 @@ const shelfCSP =
   "default-src 'self'; " +
   "script-src 'self' 'unsafe-inline'; " +
   "style-src 'self' 'unsafe-inline'; " +
-  "img-src 'self' data: blob:; " +
+  // Uploaded book covers live in Supabase Storage.
+  "img-src 'self' data: blob: https://*.supabase.co; " +
   "font-src 'self'; " +
   "connect-src 'self'; " +
   "worker-src 'self' blob:";

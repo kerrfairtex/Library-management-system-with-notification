@@ -49,19 +49,25 @@ export function ProgressLibrary() {
     let cancelled = false;
     fetch("/api/shelf-availability", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { isbn: string; available_copies: number; total_copies: number }[] | null) => {
+      .then((data: { isbn: string; available_copies: number; total_copies: number; cover_url?: string | null }[] | null) => {
         if (cancelled || !Array.isArray(data)) return;
         const byIsbn = new Map(data.map((d) => [d.isbn, d]));
-        for (const book of catalog) {
+        catalog.forEach((book, index) => {
           const live = book.isbn ? byIsbn.get(book.isbn) : undefined;
-          if (!live) continue;
+          if (!live) return;
+          // A picture uploaded in the Book list replaces the drawn cover.
+          // Set on the shared catalog entry too, for a shelf built later.
+          if (live.cover_url && /^https:\/\//.test(live.cover_url)) {
+            book.coverImage = live.cover_url;
+            engineRef.current?.setCover(index, live.cover_url);
+          }
           book.availableCopies = live.available_copies;
           book.totalCopies = live.total_copies;
           book.availability =
             live.available_copies > 0
               ? `${live.available_copies} of ${live.total_copies} available`
               : "All copies borrowed";
-        }
+        });
         setAvailabilityTick((t) => t + 1);
       })
       .catch(() => {
