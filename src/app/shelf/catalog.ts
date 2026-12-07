@@ -2,54 +2,8 @@
 // Same-site /borrow path (the shelf is part of the desk app).
 import { borrowUrl } from "./site-config";
 
-export type BookMotif =
-  | "lattice"
-  | "corrosion"
-  | "efficiency"
-  | "network"
-  | "boom"
-  | "organization"
-  | "schematic"
-  | "flight"
-  | "circuit"
-  | "orbit"
-  | "branches"
-  | "wave"
-  | "runner"
-  | "gather"
-  | "maze"
-  | "fracture"
-  | "continuum"
-  | "windows"
-  | "steps";
-
-export type CatalogBook = {
-  id: string;
-  title: string;
-  shortTitle: string;
-  author: string;
-  description: string;
-  quote: string;
-  quoteBy: string;
-  format: string;
-  /** Static fallback; ProgressLibrary refreshes from /api/shelf-availability. */
-  availability: string;
-  url: string;
-  cover: string;
-  accent: string;
-  ink: string;
-  motif: BookMotif;
-  height: number;
-  thickness: number;
-  /** Live copy counts, refreshed client-side. */
-  totalCopies?: number;
-  availableCopies?: number;
-  isbn?: string;
-  /** Optional local front-cover art under public/books/<id>/. */
-  coverImage?: string;
-  linkLabel?: string;
-  living?: boolean;
-};
+export type { BookMotif, CatalogBook } from "@/lib/shelf-books";
+import type { CatalogBook } from "@/lib/shelf-books";
 
 /**
  * TRAC Library catalog — generated from trac_library.books

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { catalog } from "./catalog";
+import { buildShelf, type CatalogBook, type ShelfFeedBook } from "@/lib/shelf-books";
 import type { ShelfMode } from "./ShelfEngine";
 import { siteConfig } from "./site-config";
 import { ShelfHeader } from "./ShelfHeader";
@@ -25,11 +26,15 @@ export function ProgressLibrary() {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [mode, setMode] = useState<ShelfMode>("browse");
   const [ready, setReady] = useState(false);
+  // The books on the shelf: the live book list once it arrives (new books
+  // included), or the built-in list if the library can't be reached.
+  const [books, setBooks] = useState<CatalogBook[]>(catalog);
+  const [booksLoaded, setBooksLoaded] = useState(false);
 
-  const activeBook = catalog[activeIndex];
+  const activeBook = books[activeIndex] ?? books[0];
   const selectedBook = useMemo(
-    () => (selectedIndex === null ? null : catalog[selectedIndex]),
-    [selectedIndex],
+    () => (selectedIndex === null ? null : books[selectedIndex] ?? null),
+    [selectedIndex, books],
   );
   const isFocused = mode !== "browse";
 
@@ -41,57 +46,41 @@ export function ProgressLibrary() {
     if (detailsCopyRef.current) detailsCopyRef.current.scrollTop = 0;
   }, [selectedIndex]);
 
-  /* Live availability: refresh copy counts from the TRAC desk API so the
-   * shelf never shows stale build-time numbers. Falls back silently to the
-   * static snapshot if the desk is unreachable. */
-  const [, setAvailabilityTick] = useState(0);
+  /* Live book list: every book in the library, with copy counts and
+   * uploaded pictures. The 3D shelf is built once it arrives. If the library
+   * can't be reached within a few seconds, the built-in list is used. */
   useEffect(() => {
     let cancelled = false;
+    const done = (next: CatalogBook[] | null) => {
+      if (cancelled) return;
+      cancelled = true;
+      if (next && next.length > 0) setBooks(next);
+      setBooksLoaded(true);
+    };
+    const timer = window.setTimeout(() => done(null), 4000);
     fetch("/api/shelf-availability", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { isbn: string; available_copies: number; total_copies: number; cover_url?: string | null }[] | null) => {
-        if (cancelled || !Array.isArray(data)) return;
-        const byIsbn = new Map(data.map((d) => [d.isbn, d]));
-        catalog.forEach((book, index) => {
-          const live = book.isbn ? byIsbn.get(book.isbn) : undefined;
-          if (!live) return;
-          // A picture uploaded in the Book list replaces the drawn cover.
-          // Set on the shared catalog entry too, for a shelf built later.
-          if (live.cover_url && /^https:\/\//.test(live.cover_url)) {
-            book.coverImage = live.cover_url;
-            engineRef.current?.setCover(index, live.cover_url);
-          }
-          book.availableCopies = live.available_copies;
-          book.totalCopies = live.total_copies;
-          book.availability =
-            live.available_copies > 0
-              ? `${live.available_copies} of ${live.total_copies} available`
-              : "All copies borrowed";
-        });
-        setAvailabilityTick((t) => t + 1);
-      })
-      .catch(() => {
-        /* offline / desk unreachable — keep static snapshot */
-      });
+      .then((data: ShelfFeedBook[] | null) => done(Array.isArray(data) ? buildShelf(catalog, data) : null))
+      .catch(() => done(null));
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
     };
   }, []);
-
 
   useEffect(() => {
     let cancelled = false;
     let engine: import("./ShelfEngine").ShelfEngine | null = null;
 
     async function start() {
-      if (!canvasRef.current) return;
+      if (!booksLoaded || !canvasRef.current) return;
       const [{ ShelfEngine }] = await Promise.all([
         import("./ShelfEngine"),
         document.fonts.ready,
       ]);
       if (cancelled || !canvasRef.current) return;
 
-      engine = new ShelfEngine(canvasRef.current, catalog, {
+      engine = new ShelfEngine(canvasRef.current, books, {
         onActiveIndex: setActiveIndex,
         onMode: (nextMode, index) => {
           setMode(nextMode);
@@ -108,7 +97,7 @@ export function ProgressLibrary() {
       engine?.dispose();
       engineRef.current = null;
     };
-  }, []);
+  }, [booksLoaded, books]);
 
   return (
     <main
@@ -124,7 +113,7 @@ export function ProgressLibrary() {
         // eslint-disable-next-line jsx-a11y/no-interactive-element-to-noninteractive-role
         role="application"
         tabIndex={0}
-        aria-label={`Interactive three-dimensional shelf of ${catalog.length} books. Drag or use the arrow keys to browse. Press Enter to see the chosen book.`}
+        aria-label={`Interactive three-dimensional shelf of ${books.length} books. Drag or use the arrow keys to browse. Press Enter to see the chosen book.`}
       />
 
       <ShelfHeader
@@ -144,7 +133,7 @@ export function ProgressLibrary() {
         <p className="eyebrow">
           <span>{String(activeIndex + 1).padStart(2, "0")}</span>
           <span className="eyebrow__line" />
-          <span>{String(catalog.length).padStart(2, "0")}</span>
+          <span>{String(books.length).padStart(2, "0")}</span>
         </p>
         <h1>{activeBook.shortTitle}</h1>
         <p className="browse-caption__author">{activeBook.author}</p>
@@ -176,7 +165,7 @@ export function ProgressLibrary() {
         className="shelf-arrow shelf-arrow--right"
         data-testid="browse-next"
         aria-label="Next book"
-        disabled={isFocused || activeIndex === catalog.length - 1}
+        disabled={isFocused || activeIndex === books.length - 1}
         onClick={() => engineRef.current?.browseBy(1)}
       >
         <ArrowIcon direction="right" />
@@ -184,7 +173,7 @@ export function ProgressLibrary() {
 
       <nav className="shelf-index" aria-label="Shelf position">
         <div className="shelf-index__ticks">
-          {catalog.map((book, index) => (
+          {books.map((book, index) => (
             <button
               key={book.id}
               type="button"
@@ -227,7 +216,7 @@ export function ProgressLibrary() {
 
             <div className="book-details__position">
               <span>{String(selectedIndex! + 1).padStart(2, "0")}</span>
-              <span>{String(catalog.length).padStart(2, "0")}</span>
+              <span>{String(books.length).padStart(2, "0")}</span>
             </div>
 
             <div className="book-details__copy" ref={detailsCopyRef}>
@@ -289,7 +278,7 @@ export function ProgressLibrary() {
           <span />
           <span />
         </div>
-        <p>Assembling {catalog.length} volumes</p>
+        <p>{booksLoaded ? `Setting out ${books.length} books` : "Finding the books"}</p>
       </div>
 
       <p className="independent-note">{siteConfig.independentNote}</p>
