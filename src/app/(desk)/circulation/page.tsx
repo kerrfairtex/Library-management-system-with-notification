@@ -73,7 +73,7 @@ export default function CirculationHomePage() {
 
       {error && <ErrorState message={error} onRetry={reload} />}
 
-      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-5 md:grid-cols-2">
         <Card title="Desk actions">
           <div className="grid gap-2">
             <ButtonLink href="/circulation/checkout" variant="primary" className="justify-start">
@@ -91,20 +91,10 @@ export default function CirculationHomePage() {
           </div>
         </Card>
 
-        <Card title="Desk shortcuts">
+        <Card title="Right now">
           <ul className="space-y-1">
             <Shortcut href="/loans?filter=active" label="Books out now" count={count(open.length)} />
-            <Shortcut href="/holds" label="Reservations & requests" />
-            <Shortcut href="/fines" label="Fines" />
-            <Shortcut href="/members" label="Borrowers" />
-          </ul>
-        </Card>
-
-        <Card title="Overdue & reports">
-          <ul className="space-y-1">
             <Shortcut href="/loans?filter=overdue" label="Overdue books" count={count(overdue.length)} danger={overdue.length > 0} />
-            <Shortcut href="/reports" label="Reports" />
-            <Shortcut href="/notifications" label="Notifications" />
           </ul>
         </Card>
       </div>

@@ -80,3 +80,31 @@ test("shell: no emoji, no More menu, drawer closes on Esc and navigation, booksh
   assert.equal(/NEXT_PUBLIC_SHELF_ORIGIN|Not configured/.test(read("src/app/(desk)/settings/page.tsx")), false);
   assert.match(read("src/app/(desk)/about/page.tsx"), /Daluddin/);
 });
+
+test("staff menu: no Lend a book / Return a book entries; Borrow & return stays lit on those pages", () => {
+  for (const role of ["librarian", "admin"] as UserRole[]) {
+    const links = hrefs(role);
+    assert.equal(links.includes("/circulation/checkout"), false, `${role}: no Lend a book in the menu`);
+    assert.equal(links.includes("/circulation/checkin"), false, `${role}: no Return a book in the menu`);
+    assert.ok(links.includes("/circulation"), `${role}: Borrow & return is still there`);
+    assert.equal(activeHref("/circulation/checkout", links), "/circulation");
+    assert.equal(activeHref("/circulation/checkin", links), "/circulation");
+  }
+});
+
+test("no two menu entries open the same page", () => {
+  for (const role of ["student", "faculty", "teacher", "librarian", "admin"] as UserRole[]) {
+    const pages = hrefs(role).map((h) => h.split("#")[0]);
+    assert.equal(new Set(pages).size, pages.length, `${role}: ${pages.join(", ")}`);
+  }
+});
+
+test("each thing lives in one place: fines on My fines; Borrow & return doesn't repeat the menu", () => {
+  const myLoans = read("src/app/(desk)/my-loans/page.tsx");
+  assert.equal(/title="Fines"/.test(myLoans), false, "no second fines list on My borrowed books");
+  assert.match(myLoans, /href="\/fines"/);
+  const desk = read("src/app/(desk)/circulation/page.tsx");
+  for (const repeat of ['href="/holds"', 'href="/fines"', 'href="/members"', 'href="/reports"', 'href="/notifications"']) {
+    assert.equal(desk.includes(repeat), false, `Borrow & return repeats the menu link ${repeat}`);
+  }
+});

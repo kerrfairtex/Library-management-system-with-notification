@@ -8,8 +8,8 @@
  */
 
 import { useState } from "react";
+import Link from "next/link";
 import { csrfHeaders, useApi } from "@/lib/hooks";
-import { LIBRARY_PHONE } from "@/lib/site";
 import { daysUntil, formatDate } from "@/lib/utils";
 import { dueHint } from "@/lib/loan-list";
 import { deriveLoanStatus } from "@/lib/loan-status";
@@ -189,7 +189,7 @@ export default function MyLoansPage() {
     <div className="space-y-5">
       <PageHeader
         title="My borrowed books"
-        subtitle="Books you have, reservations, borrow requests and fines."
+        subtitle="Books you have, your reservations and your borrow requests."
         action={<ButtonLink href="/books">Find books</ButtonLink>}
       />
 
@@ -204,6 +204,14 @@ export default function MyLoansPage() {
         ]}
       />
 
+      {totalOwed > 0 && (
+        <Notice>
+          You owe {peso(totalOwed)} in fines. Pay at the library desk.{" "}
+          <Link className="link" href="/fines">
+            See My fines
+          </Link>
+        </Notice>
+      )}
       {actionError && <ErrorState message={actionError} />}
       {renewed && <Notice>{renewed}</Notice>}
       {dialogs.element}
@@ -351,33 +359,6 @@ export default function MyLoansPage() {
         </Table>
       </Card>
 
-      <Card title="Fines" anchorId="fines">
-        <Table
-          caption="Fines"
-          columns={["Description", "Date", "Amount", "Outstanding"]}
-          {...state}
-          isEmpty={fines.length === 0}
-          empty={{ title: "No outstanding fines", body: "Keep returning books on time." }}
-        >
-          {fines.map((f) => (
-            <tr key={f.id}>
-              <td>{f.description ?? "Library fine"}</td>
-              <td>{formatDate(f.created_at)}</td>
-              <td>{peso(f.amount)}</td>
-              <td className="font-semibold">{peso(f.amount_outstanding)}</td>
-            </tr>
-          ))}
-        </Table>
-        {fines.length > 0 && (
-          <p className="text-muted mt-3 text-sm">
-            Settle fines at the library desk. Questions?{" "}
-            <a className="link" href={`tel:${LIBRARY_PHONE}`}>
-              Call the library desk
-            </a>
-            .
-          </p>
-        )}
-      </Card>
       {returned.length > 0 && (
         <Card title="Returned books" anchorId="returned">
           <Table caption="Returned books" columns={["Title", "Borrowed", "Returned"]}>

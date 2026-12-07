@@ -48,6 +48,7 @@ test("staff page: plain actions, place in line per book, confirm before cancelli
 
 test("borrowers manage reservations on My borrowed books, not a second, thinner page", () => {
   assert.match(read("src/app/(desk)/holds/page.tsx"), /router\.replace\("\/my-loans#holds"\)/);
-  assert.match(read("src/lib/nav.ts"), /href: "\/my-loans#holds", label: "My reservations"/);
+  // My borrowed books (one menu entry) holds the reservations section.
+  assert.equal(/label: "My reservations"/.test(read("src/lib/nav.ts")), false);
   assert.match(read("src/components/dashboard/PatronDashboard.tsx"), /href="\/my-loans#holds"/);
 });

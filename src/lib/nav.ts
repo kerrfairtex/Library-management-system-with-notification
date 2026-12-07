@@ -21,7 +21,6 @@ const PATRON: NavSection[] = [
       { href: "/", label: "Home", icon: "home" },
       { href: "/books", label: "Find books", icon: "search", capability: "books.read" },
       { href: "/my-loans", label: "My borrowed books", icon: "book" },
-      { href: "/my-loans#holds", label: "My reservations", icon: "hourglass" },
       { href: "/fines", label: "My fines", icon: "wallet" },
     ],
   },
@@ -39,8 +38,6 @@ const STAFF: NavSection[] = [
     heading: "Desk",
     links: [
       { href: "/", label: "Home", icon: "home" },
-      { href: "/circulation/checkout", label: "Lend a book", icon: "checkout", capability: "loans.manage" },
-      { href: "/circulation/checkin", label: "Return a book", icon: "checkin", capability: "loans.manage" },
       { href: "/circulation", label: "Borrow & return", icon: "exchange", capability: "loans.manage" },
       { href: "/loans", label: "Borrowed books", icon: "loans", capability: "loans.manage" },
       { href: "/holds", label: "Reservations & requests", icon: "hourglass", capability: "loans.manage" },
