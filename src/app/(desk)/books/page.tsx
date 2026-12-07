@@ -55,45 +55,9 @@ export default function BooksPage() {
   const [form, setForm] = useState(emptyForm);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-  const [lookupBusy, setLookupBusy] = useState(false);
-  const [lookupNote, setLookupNote] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const dialogs = useDialogs();
 
-  // Copy-cataloging: fill empty fields from Open Library by ISBN. Never
-  // overwrites what the librarian already typed.
-  async function lookupIsbn() {
-    if (!form.isbn.trim()) {
-      setFormError("Enter an ISBN first.");
-      return;
-    }
-    setLookupBusy(true);
-    setFormError(null);
-    setLookupNote(null);
-    try {
-      const meta = await apiJson<{
-        isbn: string;
-        title: string;
-        author: string;
-        publishedYear: number | null;
-        genre: string;
-        publisher: string | null;
-      }>(`/api/isbn-lookup?isbn=${encodeURIComponent(form.isbn)}`);
-      setForm((f) => ({
-        ...f,
-        isbn: meta.isbn,
-        title: f.title.trim() ? f.title : meta.title,
-        author: f.author.trim() ? f.author : meta.author,
-        genre: f.genre.trim() ? f.genre : meta.genre,
-        publishedYear: meta.publishedYear ?? f.publishedYear,
-      }));
-      setLookupNote(`Filled from Open Library${meta.publisher ? ` (${meta.publisher})` : ""}. Check before saving.`);
-    } catch (err) {
-      setFormError(err instanceof Error ? err.message : "ISBN lookup failed.");
-    } finally {
-      setLookupBusy(false);
-    }
-  }
   const [itemsTab, setItemsTab] = useState<string | null>(null);
   const [itemsPage, setItemsPage] = useState(1);
   // Physical copies (barcodes, branches, staff notes) are for catalog
@@ -163,7 +127,6 @@ export default function BooksPage() {
     setEditing(null);
     setForm(emptyForm);
     setFormError(null);
-    setLookupNote(null);
     setOpen(true);
   }
 
@@ -591,45 +554,12 @@ export default function BooksPage() {
       >
         <form className="space-y-3" onSubmit={onSubmit}>
           {formError && <ErrorState message={formError} />}
-          {!editing && (
-            <div>
-              <label className="label" htmlFor="isbn-lookup">
-                Quick add by ISBN
-              </label>
-              <div className="flex gap-2">
-                <input
-                  id="isbn-lookup"
-                  className="field"
-                  required
-                  inputMode="numeric"
-                  placeholder="Scan or type ISBN, then Look up"
-                  value={form.isbn}
-                  onChange={(e) => setForm((f) => ({ ...f, isbn: e.target.value }))}
-                  onKeyDown={(e) => {
-                    // Barcode scanners send Enter after the digits.
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      void lookupIsbn();
-                    }
-                  }}
-                />
-                <Button variant="ghost" className="shrink-0" onClick={lookupIsbn} busy={lookupBusy} busyLabel="Looking up…">
-                  Look up
-                </Button>
-              </div>
-              {lookupNote && (
-                <p role="status" className="field-hint text-[var(--ok)]">{lookupNote}</p>
-              )}
-            </div>
-          )}
           {([
             ["title", "Title"],
             ["author", "Author"],
             ["isbn", "ISBN"],
             ["genre", "Genre"],
           ] as const)
-            // When adding, the ISBN is entered in the quick-add box above.
-            .filter(([key]) => editing || key !== "isbn")
             .map(([key, label]) => (
             <div key={key}>
               <label className="label" htmlFor={key}>

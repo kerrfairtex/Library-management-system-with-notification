@@ -9,8 +9,6 @@ import { MIN_PASSWORD_LENGTH } from "@/lib/staff-rules";
 import { Badge, Button, Card, EmptyState, ErrorState, Modal, PageHeader, Table, useDialogs } from "@/components/ui";
 import { AcademicSetup } from "@/components/AcademicSetup";
 import { AcademicFields, StudentIdField, type AcademicMaster } from "@/components/AcademicFields";
-import { acceptsIdNumber, idNumberLabel, isIdNumberRequired, sharesIdNumberKind } from "@/lib/academic";
-import { memberTypeForRole } from "@/lib/role-transition";
 
 // Force dynamic rendering - this page needs session and database access
 export const dynamic = "force-dynamic";
@@ -29,7 +27,10 @@ const emptyForm = {
 };
 
 const academicRoles: UserRole[] = ["student", "faculty", "teacher"];
-const allRoles: UserRole[] = [...academicRoles, "librarian", "admin"];
+// New accounts: no teacher (faculty covers teaching staff). Existing teacher
+// accounts keep working.
+const createRoles: UserRole[] = ["student", "faculty"];
+const allCreateRoles: UserRole[] = [...createRoles, "librarian", "admin"];
 
 const roleBlurbs: Record<UserRole, string> = {
   admin: "Full control, including staff accounts, roles and settings.",
@@ -43,22 +44,12 @@ function roleBlurb(role: UserRole): string {
   return roleBlurbs[role];
 }
 
-/**
- * True when changing `from` -> `to` needs a new ID number entered: the new
- * type uses a different kind of ID (a Student ID is not an Employee ID).
- * Faculty <-> teacher keep theirs. Mirrors the server rule.
- */
-function roleChangeNeedsId(from: UserRole, to: UserRole): boolean {
-  const next = memberTypeForRole(to);
-  return from !== to && acceptsIdNumber(next) && !sharesIdNumberKind(memberTypeForRole(from), next);
-}
-
 export default function StaffPage() {
   const { session: me } = useDeskSession();
   const isAdmin = me?.user?.role === "admin";
   // Librarians manage patron accounts only; the API enforces the same scope.
   const canManageAccounts = canAccess(me?.user, "members.write");
-  const roleOptions = isAdmin ? allRoles : academicRoles;
+  const roleOptions = isAdmin ? allCreateRoles : createRoles;
   const canEditPerson = (person: PublicUser) => isAdmin || isPatron(person);
 
   const { data, loading, error, reload } = useApi<PublicUser[]>(
@@ -88,13 +79,6 @@ export default function StaffPage() {
   const staff = useMemo(() => data ?? [], [data]);
   const adminCount = staff.filter((person) => person.role === "admin").length;
 
-  // Edit modal: a staff account only moves between librarian and admin, and
-  // nobody changes their own role or demotes the last admin from here.
-  const editingSelf = Boolean(editing && editing.id === me?.user?.id);
-  const editingLastAdmin = editing?.role === "admin" && adminCount <= 1;
-  const roleLocked = editingSelf || editingLastAdmin;
-  const editRoleOptions: UserRole[] =
-    editing && !isPatron(editing) ? ["librarian", "admin"] : roleOptions;
   const pending = useMemo(() => staff.filter((p) => p.status === "pending"), [staff]);
 
   if (me && !canManageAccounts) {
@@ -137,8 +121,8 @@ export default function StaffPage() {
     setFormError(null);
     try {
       if (editing) {
-        // The API takes profile changes and a role change as separate
-        // requests, so send each only when it actually changed.
+        // A role is chosen when the account is created and isn't changed
+        // here. Send the profile only when it actually changed.
         const profile: Record<string, unknown> = {};
         if (form.name.trim() !== editing.name) profile.name = form.name;
         if (form.password) profile.password = form.password;
@@ -146,16 +130,6 @@ export default function StaffPage() {
           await apiJson(`/api/users/${editing.id}`, {
             method: "PATCH",
             body: JSON.stringify(profile),
-          });
-        }
-        if (form.role !== editing.role) {
-          const roleBody: Record<string, unknown> = { role: form.role };
-          if (roleChangeNeedsId(editing.role, form.role) && form.studentId.trim()) {
-            roleBody.studentId = form.studentId;
-          }
-          await apiJson(`/api/users/${editing.id}`, {
-            method: "PATCH",
-            body: JSON.stringify(roleBody),
           });
         }
       } else {
@@ -190,32 +164,6 @@ export default function StaffPage() {
       void reload();
     } finally {
       setBusy(false);
-    }
-  }
-
-  async function changeRole(person: PublicUser, role: UserRole) {
-    const body: Record<string, unknown> = { role };
-    const next = memberTypeForRole(role);
-    if (roleChangeNeedsId(person.role, role) && isIdNumberRequired(next)) {
-      const entered = await dialogs.prompt({
-        title: `Change ${person.name} to ${roleLabel(role)}?`,
-        label: idNumberLabel(next),
-        hint: "Enter it exactly as issued.",
-        required: true,
-        confirmLabel: "Change role",
-      });
-      if (entered === null) return;
-      body.studentId = entered;
-    }
-    setActionError(null);
-    try {
-      await apiJson(`/api/users/${person.id}`, {
-        method: "PATCH",
-        body: JSON.stringify(body),
-      });
-      await reload();
-    } catch (err) {
-      setActionError(err instanceof Error ? err.message : "The role wasn’t changed. Try again.");
     }
   }
 
@@ -256,7 +204,7 @@ export default function StaffPage() {
       subtitle={
         isAdmin
           ? "Create accounts, assign roles, and control sign-in access."
-          : "Create and edit borrower accounts for students, faculty and teachers."
+          : "Create and edit borrower accounts for students and faculty."
       }
         action={
           <Button variant="primary" onClick={openCreate}>
@@ -316,7 +264,7 @@ export default function StaffPage() {
           error={error}
           onRetry={reload}
           isEmpty={staff.length === 0}
-          empty={{ title: "No accounts yet", body: "Add a student, faculty member or teacher to get started." }}
+          empty={{ title: "No accounts yet", body: "Add a student or faculty member to get started." }}
         >
                 {staff.map((person) => {
                   const isSelf = person.id === me?.user?.id;
@@ -349,43 +297,6 @@ export default function StaffPage() {
                           >
                             Edit
                           </Button>
-                          {!isAdmin ? null : person.role === "librarian" ? (
-                            <Button variant="ghost"
-                              onClick={() => changeRole(person, "admin")}
-                            >
-                              Make admin
-                            </Button>
-                          ) : (
-                            <Button variant="ghost"
-                              onClick={() => changeRole(person, "librarian")}
-                              disabled={isSelf || lastAdmin}
-                              title={
-                                isSelf
-                                  ? "Another admin has to change your role"
-                                  : lastAdmin
-                                    ? "The library needs at least one admin"
-                                    : undefined
-                              }
-                            >
-                              Make librarian
-                            </Button>
-                          )}
-                          {isPatron(person) && academicRoles
-                            .filter((r) => r !== person.role)
-                            .map((r) => (
-                              <Button key={r} variant="ghost"
-                                onClick={() => changeRole(person, r)}
-                                disabled={isSelf || lastAdmin}
-                                title={
-                                  isSelf
-                                    ? "Another admin has to change your role"
-                                    : lastAdmin
-                                      ? "The library needs at least one admin"
-                                      : undefined
-                                }>
-                                Make {roleLabel(r).toLowerCase()}
-                              </Button>
-                            ))}
                           {isAdmin && (
                           <Button variant="danger"
                             onClick={() => onDelete(person)}
@@ -457,23 +368,24 @@ export default function StaffPage() {
             <label className="label" htmlFor="role">
               Role
             </label>
-            <select
-              id="role"
-              className="field"
-              value={form.role}
-              disabled={roleLocked}
-              onChange={(e) => setForm((f) => ({ ...f, role: e.target.value as UserRole }))}
-            >
-              {editRoleOptions.map((r) => (
-                <option key={r} value={r}>{roleLabel(r)}</option>
-              ))}
-            </select>
-            {roleLocked && (
-              <p className="mt-1 text-xs text-muted">
-                {editingSelf
-                  ? "Another admin has to change your role."
-                  : "The library needs at least one admin, so this role can't change."}
-              </p>
+            {editing ? (
+              <>
+                <p id="role" className="field bg-transparent">{roleLabel(editing.role)}</p>
+                <p className="mt-1 text-xs text-muted">
+                  The role is set when the account is created and can&apos;t be changed here.
+                </p>
+              </>
+            ) : (
+              <select
+                id="role"
+                className="field"
+                value={form.role}
+                onChange={(e) => setForm((f) => ({ ...f, role: e.target.value as UserRole }))}
+              >
+                {roleOptions.map((r) => (
+                  <option key={r} value={r}>{roleLabel(r)}</option>
+                ))}
+              </select>
             )}
             <p className="mt-1 text-xs text-muted">
               {roleBlurb(form.role)}
@@ -519,10 +431,6 @@ export default function StaffPage() {
           )}
 
 
-          {editing && roleChangeNeedsId(editing.role, form.role) && (
-            <StudentIdField memberType={memberTypeForRole(form.role)} value={form.studentId}
-              onChange={(studentId) => setForm((f) => ({ ...f, studentId }))} />
-          )}
           {editing && isPatron(form.role) && (
             <p className="text-xs text-muted">
               Edit ID numbers and academic details on the Members page.

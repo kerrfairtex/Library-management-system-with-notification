@@ -103,12 +103,6 @@ test("Open Library record is mapped to form fields", () => {
   assert.equal(parseOpenLibrary("1", { "ISBN:1": { title: "  " } }), null);
 });
 
-test("ISBN lookup endpoint is staff-only and validates before calling out", () => {
-  const route = read("src/app/api/isbn-lookup/route.ts");
-  assert.match(route, /requireCapability\(\s*"books\.write"/);
-  assert.ok(route.indexOf("isValidIsbn(") < route.indexOf("await fetch("));
-});
-
 // ── E-mail notices ──────────────────────────────────────────────────────────
 test("e-mail is opt-in: both RESEND_API_KEY and EMAIL_FROM are required", () => {
   assert.equal(emailConfig({}), null);

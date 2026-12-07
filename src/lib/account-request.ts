@@ -10,7 +10,8 @@ import { describePasswordProblem, describePhoneProblem, normalizePhone } from ".
 import type { UserRole } from "./types";
 
 /** Only borrower types can be requested. Staff accounts are made by an admin. */
-export const REQUESTABLE_ROLES = ["student", "faculty", "teacher"] as const;
+// No teacher: new teaching staff sign up as faculty.
+export const REQUESTABLE_ROLES = ["student", "faculty"] as const;
 export type RequestableRole = (typeof REQUESTABLE_ROLES)[number];
 
 export function isRequestableRole(value: unknown): value is RequestableRole {
@@ -51,7 +52,7 @@ export function parseAccountRequest(
 
   const role = body.role;
   if (!isRequestableRole(role)) {
-    return { ok: false, error: "Choose whether you are a student, faculty member or teacher." };
+    return { ok: false, error: "Choose whether you are a student or a faculty member." };
   }
   const name = text(body.name, 120);
   if (name.length < 2) return { ok: false, error: "Enter your full name." };

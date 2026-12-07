@@ -429,9 +429,9 @@ export default function MembersPage() {
               className="field"
               value={form.memberType}
               // Linked to a login account: the category follows the account
-              // role, which is changed in Administration.
+              // role, which is set when the account is created.
               disabled={Boolean(editing?.userId)}
-              title={editing?.userId ? "Linked to a login account. Change the role in Administration." : undefined}
+              title={editing?.userId ? "Linked to a login account. Its type was set when the account was created." : undefined}
               onChange={(e) =>
                 setForm((f) => ({
                   ...f,
@@ -441,7 +441,8 @@ export default function MembersPage() {
             >
               <option value="student">Student</option>
               <option value="faculty">Faculty</option>
-              <option value="teacher">Teacher</option>
+              {/* No new teachers; an existing teacher record still shows its type. */}
+              {editing?.memberType === "teacher" && <option value="teacher">Teacher</option>}
               <option value="staff">Staff</option>
                           </select>
           </div>
