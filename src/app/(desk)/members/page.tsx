@@ -28,7 +28,7 @@ const emptyForm = {
 };
 
 
-const typeFilters: Array<"all" | MemberType> = ["all", "student", "faculty", "teacher", "staff"];
+const typeFilters: Array<"all" | MemberType> = ["all", "student", "faculty", "staff"];
 
 function typeLabel(type: MemberType): string {
   if (type === "student") return "Student";
@@ -246,7 +246,7 @@ export default function MembersPage() {
           restrictedView
             ? "Only librarians and admins can open the member registry."
             : canManageMembers
-              ? "Add students with their student ID and grade, plus faculty, teachers and school staff."
+              ? "Add students with their student ID and grade, plus faculty and school staff."
               : "View the member registry. Only librarians and admins can add or edit members."
         }
         action={
@@ -441,8 +441,6 @@ export default function MembersPage() {
             >
               <option value="student">Student</option>
               <option value="faculty">Faculty</option>
-              {/* No new teachers; an existing teacher record still shows its type. */}
-              {editing?.memberType === "teacher" && <option value="teacher">Teacher</option>}
               <option value="staff">Staff</option>
                           </select>
           </div>
