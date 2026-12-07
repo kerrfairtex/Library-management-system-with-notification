@@ -14,6 +14,7 @@ import {
 const book = (p: Partial<PublicCatalogEntry>): PublicCatalogEntry => ({
   id: p.title ?? "x",
   title: "Untitled",
+  coverUrl: null,
   author: "Anon",
   isbn: "9780000000000",
   genre: "",

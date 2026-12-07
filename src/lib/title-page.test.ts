@@ -91,7 +91,7 @@ test("JSON-LD cannot break out of its script tag", () => {
     {
       id: "x", title: "</script><script>alert(1)</script>", author: "A", isbn: "1",
       genre: "", category: "General", shelfLocation: null, callNumber: null,
-      totalCopies: 1, availableCopies: 1, publishedYear: 2020, createdAt: "",
+      totalCopies: 1, availableCopies: 1, publishedYear: 2020, coverUrl: null, createdAt: "",
     },
     "/catalog/x",
     true

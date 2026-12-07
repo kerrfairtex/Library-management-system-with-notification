@@ -232,7 +232,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
                     return (
                       <li key={b.id} className="panel flex gap-3 p-3">
                         <Link href={`/catalog/${b.id}`} tabIndex={-1} aria-hidden="true" className="w-16 shrink-0">
-                          <BookCover isbn={b.isbn} title={b.title} size="S" />
+                          <BookCover isbn={b.isbn} title={b.title} src={b.coverUrl} size="S" />
                         </Link>
                         <div className="flex min-w-0 flex-1 flex-col gap-1">
                           <h3 className="font-semibold leading-snug">

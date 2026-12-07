@@ -109,7 +109,7 @@ export default async function TitlePage({
 
         {/* Record: cover · details · availability */}
         <section className="grid gap-5 md:grid-cols-[180px_1fr_300px] md:items-start">
-          <BookCover isbn={book.isbn} title={book.title} size="L" className="mx-auto w-40 md:w-full" />
+          <BookCover isbn={book.isbn} title={book.title} src={book.coverUrl} size="L" className="mx-auto w-40 md:w-full" />
 
           <div className="min-w-0">
             <h1 className="text-2xl font-bold leading-tight sm:text-3xl">{book.title}</h1>
@@ -217,7 +217,7 @@ export default async function TitlePage({
               {related.map((r) => (
                 <li key={r.id}>
                   <Link href={`/catalog/${r.id}`} className="group block">
-                    <BookCover isbn={r.isbn} title={r.title} size="M" />
+                    <BookCover isbn={r.isbn} title={r.title} src={r.coverUrl} size="M" />
                     <span className="mt-2 block text-sm font-semibold leading-snug group-hover:underline">{r.title}</span>
                     <span className="text-muted block text-xs">{r.author}</span>
                     <span className="text-muted block text-xs">

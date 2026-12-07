@@ -106,12 +106,20 @@ function ShelfCard({ book, color, canRequestBorrow }: { book: Book; color: strin
   const out = book.availableCopies === 0;
   return (
     <article
-      className={`flex h-52 w-36 shrink-0 flex-col justify-between rounded-r-lg rounded-l-sm bg-gradient-to-b ${color} p-3 text-white shadow-[var(--shadow)] select-none`}
+      className={`relative flex h-52 w-36 shrink-0 flex-col justify-between overflow-hidden rounded-r-lg rounded-l-sm bg-gradient-to-b ${color} p-3 text-white shadow-[var(--shadow)] select-none`}
     >
-      <p className="text-xs font-semibold uppercase tracking-wider opacity-90">
+      {book.coverUrl && (
+        <>
+          {/* The uploaded cover fills the card; a dark wash keeps the words readable. */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- remote Storage picture, see BookCover */}
+          <img src={book.coverUrl} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+          <span aria-hidden className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/45 to-black/80" />
+        </>
+      )}
+      <p className="relative text-xs font-semibold uppercase tracking-wider opacity-90">
         {book.author}
       </p>
-      <div className="flex flex-col flex-1">
+      <div className="relative flex flex-col flex-1">
         <h4 className="font-serif text-sm font-semibold leading-snug">{book.title}</h4>
         <p className="mt-1 text-xs opacity-90">{book.publishedYear}</p>
         {book.callNumber && (
@@ -123,7 +131,7 @@ function ShelfCard({ book, color, canRequestBorrow }: { book: Book; color: strin
           </p>
         )}
       </div>
-      <div className="flex flex-col gap-1.5 mt-2">
+      <div className="relative flex flex-col gap-1.5 mt-2">
         <span
           className={`badge self-start ${out ? "tone-danger" : "tone-ok"}`}
         >
