@@ -55,6 +55,8 @@ export type Book = {
   totalCopies: number;
   availableCopies: number;
   publishedYear: number;
+  /** Uploaded picture of the cover; null shows the ISBN cover or a letter. */
+  coverUrl: string | null;
   createdAt: string;
 };
 

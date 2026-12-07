@@ -4,7 +4,10 @@ import Link from "next/link";
 import React, { useEffect, useMemo, useState, type FormEvent } from "react";
 import { canAccess, roleLabel } from "@/lib/permissions";
 import type { Book, BookItem, PublicUser } from "@/lib/types";
-import { apiJson, useApi } from "@/lib/hooks";
+import { apiJson, csrfHeaders, useApi } from "@/lib/hooks";
+import { friendlyError } from "@/lib/errors";
+import { shrinkPicture } from "@/lib/shrink-picture";
+import { BookCover } from "@/components/BookCover";
 import { useDeskSession } from "@/components/DeskSessionProvider";
 import { Badge, Button, buttonClass, ErrorState, Modal, PageHeader, Table, useDialogs } from "@/components/ui";
 import { statusLabel, statusTone } from "@/lib/status-tone";
@@ -55,6 +58,10 @@ export default function BooksPage() {
   const [form, setForm] = useState(emptyForm);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  // Book picture chosen in the form: a new file, or a request to remove it.
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [coverPreview, setCoverPreview] = useState<string | null>(null);
+  const [removeCover, setRemoveCover] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const dialogs = useDialogs();
 
@@ -127,7 +134,45 @@ export default function BooksPage() {
     setEditing(null);
     setForm(emptyForm);
     setFormError(null);
+    resetCover();
     setOpen(true);
+  }
+
+  function resetCover() {
+    setCoverFile(null);
+    setCoverPreview((old) => {
+      if (old) URL.revokeObjectURL(old);
+      return null;
+    });
+    setRemoveCover(false);
+  }
+
+  function chooseCover(file: File | undefined) {
+    if (!file) return;
+    setCoverFile(file);
+    setRemoveCover(false);
+    setCoverPreview((old) => {
+      if (old) URL.revokeObjectURL(old);
+      return URL.createObjectURL(file);
+    });
+  }
+
+  /** Uploads the chosen picture, or removes the old one. Throws a plain message. */
+  async function saveCover(bookId: string, hadCover: boolean) {
+    if (coverFile) {
+      const body = new FormData();
+      body.append("file", await shrinkPicture(coverFile), "cover.jpg");
+      const res = await fetch(`/api/books/${bookId}/cover`, {
+        method: "POST",
+        credentials: "include",
+        headers: csrfHeaders(),
+        body,
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(friendlyError(res.status, json.error));
+    } else if (removeCover && hadCover) {
+      await apiJson(`/api/books/${bookId}/cover`, { method: "DELETE" });
+    }
   }
 
   function openEdit(book: Book) {
@@ -145,6 +190,7 @@ export default function BooksPage() {
       publishedYear: book.publishedYear,
     });
     setFormError(null);
+    resetCover();
     setOpen(true);
   }
 
@@ -161,22 +207,26 @@ export default function BooksPage() {
     if (!canManageBooks) return;
     setBusy(true);
     setFormError(null);
+    let saved: Book | null = null;
     try {
-      if (editing) {
-        await apiJson(`/api/books/${editing.id}`, {
-          method: "PATCH",
-          body: JSON.stringify(form),
-        });
-      } else {
-        await apiJson("/api/books", {
-          method: "POST",
-          body: JSON.stringify(form),
-        });
-      }
+      saved = editing
+        ? await apiJson<Book>(`/api/books/${editing.id}`, { method: "PATCH", body: JSON.stringify(form) })
+        : await apiJson<Book>("/api/books", { method: "POST", body: JSON.stringify(form) });
+      await saveCover(saved.id, Boolean(editing?.coverUrl));
       setOpen(false);
+      resetCover();
       await reload();
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : "Save failed");
+      const reason = err instanceof Error ? err.message : "Try again.";
+      if (saved) {
+        // The book itself is saved; keep the form open as an edit so a
+        // second try only sends the picture again.
+        setEditing(saved);
+        setFormError(`The book was saved, but the picture wasn\u2019t. ${reason}`);
+        await reload();
+      } else {
+        setFormError(reason || "The book wasn\u2019t saved. Try again.");
+      }
     } finally {
       setBusy(false);
     }
@@ -301,10 +351,13 @@ export default function BooksPage() {
                     <React.Fragment key={book.id}>
                       <tr>
                         <td>
-                          <p className="font-semibold">{book.title}</p>
-                          <p className="text-xs text-muted">
-                            {book.isbn}
-                          </p>
+                          <div className="flex items-start gap-3">
+                            <BookCover isbn={book.isbn} title={book.title} src={book.coverUrl} size="S" className="w-10 shrink-0" />
+                            <div className="min-w-0">
+                              <p className="font-semibold">{book.title}</p>
+                              <p className="text-xs text-muted">{book.isbn}</p>
+                            </div>
+                          </div>
                         </td>
                         <td>{book.author}</td>
                         <td>
@@ -554,6 +607,58 @@ export default function BooksPage() {
       >
         <form className="space-y-3" onSubmit={onSubmit}>
           {formError && <ErrorState message={formError} />}
+          <fieldset className="flex items-start gap-4">
+            <legend className="label mb-1">Book picture</legend>
+            <div className="w-24 shrink-0">
+              {coverPreview ? (
+                // A local preview of the chosen file (blob: URL); next/image can't load it.
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={coverPreview}
+                  alt="The chosen book cover"
+                  className="aspect-[2/3] w-full rounded-md border border-[var(--line)] object-cover"
+                />
+              ) : (
+                <BookCover
+                  isbn={form.isbn}
+                  title={form.title || "?"}
+                  src={removeCover ? null : editing?.coverUrl}
+                  size="M"
+                />
+              )}
+            </div>
+            <div className="flex min-w-0 flex-col gap-2 text-sm">
+              <p className="text-muted">
+                Take a photo of the front cover, or choose a picture. JPG, PNG or WebP.
+              </p>
+              <label className={`${buttonClass("secondary")} cursor-pointer self-start focus-within:ring-2 focus-within:ring-[var(--jade)]`}>
+                {coverPreview || (editing?.coverUrl && !removeCover) ? "Change picture" : "Add picture"}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="sr-only"
+                  onChange={(e) => {
+                    chooseCover(e.target.files?.[0]);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+              {(coverPreview || (editing?.coverUrl && !removeCover)) && (
+                <Button
+                  variant="ghost"
+                  className="self-start"
+                  onClick={() => {
+                    // A newly chosen file goes back to the saved picture;
+                    // otherwise the saved picture is removed on save.
+                    if (coverPreview) resetCover();
+                    else setRemoveCover(true);
+                  }}
+                >
+                  Remove picture
+                </Button>
+              )}
+            </div>
+          </fieldset>
           {([
             ["title", "Title"],
             ["author", "Author"],

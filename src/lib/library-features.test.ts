@@ -13,6 +13,7 @@ const read = (rel: string) => readFileSync(join(ROOT, rel.replace(/\.js$/, ".ts"
 const book = (o: Partial<PublicCatalogEntry>): PublicCatalogEntry => ({
   id: o.id ?? o.title ?? "x",
   title: "Untitled",
+  coverUrl: null,
   author: "Anon",
   isbn: "978-0-00-000000-0",
   genre: "General",

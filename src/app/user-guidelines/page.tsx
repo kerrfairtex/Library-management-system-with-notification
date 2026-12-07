@@ -314,6 +314,10 @@ export default function UserGuidelinesPage() {
                 Press <strong>Add book</strong> to add a new title. Fill in the title, author, category, shelf and
                 number of copies.
               </li>
+              <li>
+                Press <strong>Add picture</strong> to add a photo of the front cover. You can take the photo with your
+                phone. Books with no picture show the cover from the ISBN, if one is found.
+              </li>
               <li>Open a book to see each copy and its barcode. You can mark a copy as damaged, lost or library use only.</li>
             </ul>
           </Topic>

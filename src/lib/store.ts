@@ -1,4 +1,5 @@
 import { randomUUID } from "crypto";
+import { COVER_NOT_SET_UP } from "./book-cover";
 import { plainName } from "./display-name";
 import { supabase, db } from "./supabase";
 import { hashPassword, toPublicUser, verifyPassword } from "./auth";
@@ -66,6 +67,8 @@ type BookRow = {
   total_copies: number;
   available_copies: number;
   published_year: number;
+  /** Added by 20261211_book_covers.sql; missing until that runs. */
+  cover_url?: string | null;
   created_at: string;
 };
 
@@ -133,6 +136,7 @@ function mapBook(row: BookRow): Book {
     totalCopies: row.total_copies,
     availableCopies: row.available_copies,
     publishedYear: row.published_year,
+    coverUrl: row.cover_url ?? null,
     createdAt: row.created_at,
   };
 }
@@ -899,7 +903,7 @@ export async function getNotificationsData(filter?: NotificationFilter): Promise
 }
 
 export async function createBook(
-  input: Omit<Book, "id" | "availableCopies" | "createdAt">
+  input: Omit<Book, "id" | "availableCopies" | "createdAt" | "coverUrl">
 ): Promise<Book> {
   const row = {
     id: randomUUID(),
@@ -981,6 +985,37 @@ export async function updateBook(
     );
   }
   return updated;
+}
+
+/**
+ * Saves (or clears, with null) a book's picture address. Returns the book
+ * and the address it had before, so the caller can remove the old file.
+ * Fails with a plain message until 20261211_book_covers.sql has run.
+ */
+export async function setBookCover(
+  id: string,
+  coverUrl: string | null
+): Promise<{ book: Book; previous: string | null } | null> {
+  const { data: existing, error: fetchError } = await db(supabase)
+    .from("books")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+  throwIfError(fetchError, "Failed to load book.");
+  if (!existing) return null;
+  const previous = (existing as BookRow).cover_url ?? null;
+
+  const { data, error } = await db(supabase)
+    .from("books")
+    .update({ cover_url: coverUrl })
+    .eq("id", id)
+    .select("*")
+    .single();
+  if (error && /cover_url/.test(error.message ?? "")) {
+    throw new Error(COVER_NOT_SET_UP);
+  }
+  throwIfError(error, "Failed to save the book picture.");
+  return { book: mapBook(data as BookRow), previous };
 }
 
 /**

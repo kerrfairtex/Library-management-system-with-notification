@@ -16,6 +16,7 @@ export type PublicCatalogEntry = {
   publishedYear: number;
   availableCopies: number;
   totalCopies: number;
+  coverUrl: string | null;
 };
 
 export const CATALOG_PAGE_SIZE = 24;
@@ -33,6 +34,7 @@ export function toPublicEntry(b: Book): PublicCatalogEntry {
     publishedYear: b.publishedYear,
     availableCopies: b.availableCopies,
     totalCopies: b.totalCopies,
+    coverUrl: b.coverUrl,
   };
 }
 
