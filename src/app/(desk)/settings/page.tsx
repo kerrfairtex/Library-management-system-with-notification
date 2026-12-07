@@ -26,7 +26,8 @@ type NumberKey = Exclude<keyof CirculationSettings, "loan_period_options">;
 /** The form keeps what the admin typed, so a field can be emptied while typing. */
 type SettingsForm = Record<NumberKey, string> & { loan_period_options: string };
 
-const ACCOUNT_TYPES: MemberType[] = ["student", "faculty", "teacher", "staff"];
+// No teacher: those accounts were retired (faculty covers teaching staff).
+const ACCOUNT_TYPES: MemberType[] = ["student", "faculty", "staff"];
 
 const FIELDS: { heading: string; items: { key: keyof SettingsForm; hint: string; min: number; max: number }[] }[] = [
   {
@@ -127,7 +128,8 @@ export default function SettingsPage() {
   const [actionError, setActionError] = useState<string | null>(null);
   const dialogs = useDialogs();
 
-  const rules = rulesData?.circulationRules ?? [];
+  // The database still holds an unused teacher rule; show only types in use.
+  const rules = (rulesData?.circulationRules ?? []).filter((r) => ACCOUNT_TYPES.includes(r.memberType));
   const typesWithoutRule = ACCOUNT_TYPES.filter((t) => !rules.some((r) => r.memberType === t));
   const dirty = (Object.keys(form) as (keyof SettingsForm)[]).some((k) => form[k].trim() !== saved[k].trim());
   // Never let the defaults shown while loading be saved over the real values.
