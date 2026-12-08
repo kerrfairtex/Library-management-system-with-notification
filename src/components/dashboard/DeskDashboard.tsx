@@ -22,7 +22,7 @@ import {
   peso,
   type DeskHoldRow,
 } from "@/lib/dashboard-stats";
-import { ActionBar, Greeting, KpiRow, Panel } from "./DashboardKit";
+import { Greeting, KpiRow, Panel } from "./DashboardKit";
 import { Badge, buttonClass, Table } from "@/components/ui";
 
 const muted = "text-muted";
@@ -33,14 +33,12 @@ export function DeskDashboard({
   books,
   members,
   adminPanels,
-  extraActions = [],
 }: {
   user: PublicUser;
   notifications: Notification[];
   books: Book[];
   members: Member[];
   adminPanels?: ReactNode;
-  extraActions?: { href: string; label: string }[];
 }) {
   const loans = useApi<{ data: EnrichedLoan[]; hasMore: boolean }>("/api/loans?pageSize=1000");
   const holds = useApi<{ holds: DeskHoldRow[] }>("/api/holds");
@@ -71,15 +69,7 @@ export function DeskDashboard({
         }
       />
 
-      <ActionBar
-        actions={[
-          // Desk lending lives under Borrow & return, not on the dashboard.
-          { href: "/circulation/checkin", label: "Check in", primary: true },
-          { href: "/members", label: "Find or add a borrower" },
-          { href: "/fines", label: "Fines" },
-          ...extraActions,
-        ]}
-      />
+      {/* No buttons here: Check in, Borrowers and Fines are already in the menu. */}
 
       <KpiRow
         loading={kpiLoading}
