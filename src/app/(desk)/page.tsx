@@ -74,15 +74,8 @@ export default function DashboardPage() {
       notifications={notifications}
       books={data.books}
       members={data.members}
+      // Admin setup links live once, in the Setup box of AdminPanels.
       adminPanels={user.role === "admin" ? <AdminPanels /> : undefined}
-      extraActions={
-        user.role === "admin"
-          ? [
-              { href: "/staff#academic-setup", label: "Academic setup" },
-              { href: "/settings", label: "System settings" },
-            ]
-          : []
-      }
     />
   );
 }
