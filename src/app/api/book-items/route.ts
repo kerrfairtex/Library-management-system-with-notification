@@ -14,7 +14,7 @@ import type { BookItemStatus } from "@/lib/types";
 export async function GET(request: Request) {
   const { user, response } = await requireCapability(
     "books.read",
-    "Only librarians and admins can view book items."
+    "Only librarians and admins can see book copies."
   );
   if (!user) return response;
 
@@ -41,7 +41,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const { user, response } = await requireCapability(
     "books.write",
-    "Only librarians and admins can add book items."
+    "Only librarians and admins can add book copies."
   );
   if (!user) return response;
 

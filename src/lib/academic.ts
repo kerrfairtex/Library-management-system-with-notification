@@ -92,7 +92,7 @@ export function validateAcademicInput(input: AcademicInput): string[] {
     const problems: string[] = [];
     // Faculty/teachers may carry an optional department; validate its shape.
     if (DEPARTMENT_MEMBER_TYPES.includes(input.memberType) && !blank(input.departmentId) && !isUuid(input.departmentId)) {
-      problems.push("departmentId must be a valid department ID.");
+      problems.push("Choose a department from the list.");
     }
     problems.push(...idNumberProblems(input.memberType, input.studentId));
     return problems;
@@ -101,10 +101,10 @@ export function validateAcademicInput(input: AcademicInput): string[] {
     (field) => `${field} is required for student members.`
   );
   if (!blank(input.departmentId) && !isUuid(input.departmentId)) {
-    problems.push("departmentId must be a valid department ID.");
+    problems.push("Choose a department from the list.");
   }
   if (!blank(input.courseId) && !isUuid(input.courseId)) {
-    problems.push("courseId must be a valid course ID.");
+    problems.push("Choose a course from the list.");
   }
   if (!blank(input.studentId) && !STUDENT_ID_PATTERN.test(String(input.studentId).trim())) {
     problems.push("Student ID Number must be 3 to 30 characters: letters, numbers, - / or . only. Type it exactly as it is on the ID card.");
@@ -113,7 +113,7 @@ export function validateAcademicInput(input: AcademicInput): string[] {
     problems.push(`yearLevel must be one of: ${YEAR_LEVELS.join(", ")}.`);
   }
   if (!blank(input.section) && !SECTION_PATTERN.test(String(input.section).trim())) {
-    problems.push("section must be a short code (1-10 letters, digits, spaces or '-').");
+    problems.push("Section must be short: 1 to 10 letters, numbers, spaces or -.");
   }
   return problems;
 }
@@ -258,13 +258,13 @@ export function academicReferenceProblems(
   const problems: string[] = [];
   const { department, course } = found;
   if (chosen.departmentId) {
-    if (!department) problems.push("Selected department does not exist.");
+    if (!department) problems.push("That department is no longer in the list. Choose another.");
     else if (!department.active && chosen.departmentId !== current.departmentId) {
       problems.push(`Department ${department.code} is turned off.`);
     }
   }
   if (chosen.courseId) {
-    if (!course) problems.push("Selected course does not exist.");
+    if (!course) problems.push("That course is no longer in the list. Choose another.");
     else {
       if (!course.active && chosen.courseId !== current.courseId) {
         problems.push(`Course ${course.code} is turned off.`);
@@ -278,7 +278,7 @@ export function academicReferenceProblems(
       }
       if (chosen.yearLevel && !yearLevelsForProgram(course.programYears).includes(chosen.yearLevel)) {
         problems.push(
-          `${course.code} is a ${course.programYears}-year program; ${chosen.yearLevel} is not available.`
+          `${course.code} has only ${course.programYears} years, so ${chosen.yearLevel} can’t be chosen.`
         );
       }
     }

@@ -107,7 +107,7 @@ export default function ProfilePage() {
           </div>
         )}
         {patron && (ownMember.loading || master.loading) && (
-          <div className="mt-3 space-y-2" aria-busy="true" aria-label="Loading academic details">
+          <div className="mt-3 space-y-2" aria-busy="true" aria-label="Loading school details">
             <div className="skeleton h-4 w-56 max-w-full" />
             <div className="skeleton h-4 w-44 max-w-full" />
           </div>
@@ -126,7 +126,7 @@ export default function ProfilePage() {
           </p>
         )}
         {detailRows.length > 0 && (
-          <p className="text-muted mt-3 text-xs">Ask the library desk to correct your ID or academic details.</p>
+          <p className="text-muted mt-3 text-xs">Ask the library desk to fix your ID or school details.</p>
         )}
       </Card>
 

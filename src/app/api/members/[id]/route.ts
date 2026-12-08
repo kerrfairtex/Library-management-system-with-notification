@@ -81,7 +81,7 @@ export async function PATCH(request: Request, { params }: Params) {
       return NextResponse.json({ error: error.message }, { status: error.status });
     }
     const message = error instanceof Error ? error.message : "The borrower wasn’t updated. Try again.";
-    if (message === BORROWER_TYPE_PROBLEM || message.includes("required") || message.includes("valid department ID") || message.includes("valid course ID")) {
+    if (message === BORROWER_TYPE_PROBLEM || message.includes("required") || message.includes("department from the list") || message.includes("course from the list")) {
       return NextResponse.json({ error: message }, { status: 400 });
     }
     if (message.includes("already exists")) {

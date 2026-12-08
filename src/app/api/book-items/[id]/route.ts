@@ -7,7 +7,7 @@ import type { BookItemStatus } from "@/lib/types";
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { user, response } = await requireCapability(
     "books.write",
-    "Only librarians and admins can update book items."
+    "Only librarians and admins can change book copies."
   );
   if (!user) return response;
 
@@ -35,7 +35,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { user, response } = await requireCapability(
     "books.write",
-    "Only librarians and admins can delete book items."
+    "Only librarians and admins can delete book copies."
   );
   if (!user) return response;
 

@@ -25,7 +25,7 @@ export function AdminPanels() {
         className="lg:col-span-2"
         title="Accounts by role"
         href="/admin-insights"
-        linkLabel="Insights"
+        linkLabel="Account summary"
         loading={stats.loading}
         error={stats.error}
         onRetry={stats.reload}
