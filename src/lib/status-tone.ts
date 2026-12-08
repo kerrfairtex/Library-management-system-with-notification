@@ -46,6 +46,7 @@ const LABELS: Record<string, string> = {
   outstanding: "Unpaid",
   fulfilled: "Done",
   waived: "Removed",
+  withdrawn: "No longer used",
 };
 
 /** "not_for_loan" → "Library use only", "pending" → "Pending". */

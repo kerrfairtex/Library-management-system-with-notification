@@ -26,7 +26,7 @@ export const EMAIL_PREF_OPTIONS: readonly PrefOption[] = [
   },
   { type: "hold_ready", label: "Reserved book ready", description: "When a book you reserved is waiting for you." },
   { type: "hold_expiring", label: "Pickup reminders", description: "The day before your last day to pick up a reserved book." },
-  { type: "hold_expired", label: "Reservation expired", description: "When a reserved book wasn't picked up in time." },
+  { type: "hold_expired", label: "Reserved book not picked up", description: "When a reserved book wasn't picked up in time." },
   {
     type: "borrow_request_approved",
     label: "Borrow request approved",
@@ -34,7 +34,7 @@ export const EMAIL_PREF_OPTIONS: readonly PrefOption[] = [
   },
   {
     type: "borrow_request_rejected",
-    label: "Borrow request declined",
+    label: "Borrow request not approved",
     description: "When the library can't approve a request.",
   },
 ];

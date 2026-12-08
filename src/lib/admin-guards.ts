@@ -67,7 +67,7 @@ export async function deleteUserGuarded(
     p_user_id: userId,
     p_actor_id: actorId,
   });
-  if (error) return { ok: false, error: rpcFailure(error, "Deletion failed.") };
+  if (error) return { ok: false, error: rpcFailure(error, "It wasn’t deleted. Try again.") };
   if (typeof data !== "boolean") return { ok: false, error: "Deletion returned unexpected data." };
   return { ok: true, data };
 }

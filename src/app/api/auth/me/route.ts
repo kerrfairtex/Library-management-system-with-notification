@@ -51,7 +51,7 @@ export async function PATCH(request: Request) {
     });
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Update failed." },
+      { error: error instanceof Error ? error.message : "Not saved. Try again." },
       { status: 400 }
     );
   }

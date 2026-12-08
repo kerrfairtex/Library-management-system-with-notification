@@ -62,7 +62,7 @@ const WORDS: [word: string, meaning: string][] = [
   ["Removed (fine)", "The library removed the fine. You do not need to pay it."],
   ["Library use only", "You can read this book in the library, but you cannot take it home."],
   ["Damaged / Lost", "This copy cannot be borrowed."],
-  ["Withdrawn", "This copy was taken out of the library for good."],
+  ["No longer used", "This copy was taken out of the library for good."],
 ];
 
 export default function UserGuidelinesPage() {
