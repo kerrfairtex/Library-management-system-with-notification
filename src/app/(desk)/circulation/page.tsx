@@ -80,7 +80,7 @@ export default function CirculationHomePage() {
               <ArrowUpFromLine size={18} aria-hidden /> Check out
             </ButtonLink>
             <ButtonLink href="/circulation/checkin" variant="primary" className="justify-start">
-              <ArrowDownToLine size={18} aria-hidden /> Return a book
+              <ArrowDownToLine size={18} aria-hidden /> Check in
             </ButtonLink>
             <ButtonLink href="/loans?filter=renew" className="justify-start">
               <RefreshCw size={18} aria-hidden /> Extend due date

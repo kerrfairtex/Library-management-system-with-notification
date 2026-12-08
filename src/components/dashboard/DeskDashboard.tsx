@@ -74,7 +74,7 @@ export function DeskDashboard({
       <ActionBar
         actions={[
           // Desk lending lives under Borrow & return, not on the dashboard.
-          { href: "/circulation/checkin", label: "Return a book", primary: true },
+          { href: "/circulation/checkin", label: "Check in", primary: true },
           { href: "/members", label: "Find or add a borrower" },
           { href: "/fines", label: "Fines" },
           ...extraActions,

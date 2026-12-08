@@ -88,7 +88,7 @@ export default function CheckinPage() {
   if (!canManage) {
     return (
       <div>
-        <PageHeader title="Return a book" />
+        <PageHeader title="Check in" />
         <Card>
           <EmptyState title="Librarians and admins only" body="This page is only available to library staff." />
         </Card>
@@ -99,7 +99,7 @@ export default function CheckinPage() {
   return (
     <div>
       <PageHeader
-        title="Return a book"
+        title="Check in"
         subtitle="Scan or type each returned book."
         action={<ButtonLink href="/circulation/checkout">Switch to Check out</ButtonLink>}
       />
@@ -120,8 +120,8 @@ export default function CheckinPage() {
               autoFocus
             />
           </FormField>
-          <Button type="submit" variant="primary" busy={busy} busyLabel="Returning…">
-            Return
+          <Button type="submit" variant="primary" busy={busy} busyLabel="Checking in…">
+            Check in
           </Button>
         </form>
       </Card>
