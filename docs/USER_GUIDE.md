@@ -208,7 +208,7 @@ The student dashboard shows:
 | Task | Where to go |
 |---|---|
 | Check out | `/circulation/checkout` |
-| Return a book | `/circulation/checkin` |
+| Check in | `/circulation/checkin` |
 | Extend a due date | `/loans` → Extend button |
 | Manage reservations | `/holds` → Fulfill or Cancel |
 | Manage fines | `/fines` → Mark paid or Waive |
@@ -496,7 +496,7 @@ Select a borrower, find a book, set the days to borrow, and confirm the lending.
 | Select | Borrower match row | Sets the borrower; hides borrower table, shows summary + book search |
 | Clear borrower | Scan bar (shown after selection) | Clears borrower, resets to borrower search |
 | Lend | Book match row | Lends the book; disabled if no copies available |
-| Switch to Return a book | Top-right | Navigates to `/circulation/checkin` |
+| Switch to Check in | Top-right | Navigates to `/circulation/checkin` |
 
 ### Borrowed book Cap
 
@@ -522,7 +522,7 @@ The limit is **3 borrowed books per borrower**. Trying to lend a 4th book produc
 
 ---
 
-## 13. Return a book
+## 13. Check in
 
 **Route:** `/circulation/checkin`
 
@@ -1105,7 +1105,7 @@ The detailed `ProgressLibrary.tsx` component (Three.js scene) was not fully audi
 | Select (borrower row) | Sets borrower, shows borrower summary |
 | Clear borrower | Clears selection, resets to borrower search |
 | Lend (book row) | POSTs borrowed book; shows success/error chip |
-| Switch to Return a book | Navigate to `/circulation/checkin` |
+| Switch to Check in | Navigate to `/circulation/checkin` |
 
 ### Return (`/circulation/checkin`)
 

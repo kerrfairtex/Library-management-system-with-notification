@@ -263,10 +263,10 @@ export default function UserGuidelinesPage() {
             </p>
           </Topic>
 
-          <Topic title="Return a book">
+          <Topic title="Check in">
             <ol className="ml-5 list-decimal">
               <li>
-                Go to <strong>Borrow &amp; return</strong>, then <strong>Return a book</strong>.
+                Go to <strong>Borrow &amp; return</strong>, then <strong>Check in</strong>.
               </li>
               <li>Scan the barcode, or type the title, and press Enter.</li>
               <li>The book shows in the list as returned. If it was late, a fine is added for you.</li>

@@ -17,11 +17,11 @@ export function noticeLink(type: string, audience: NoticeAudience | null | undef
     case "due_soon":
       return member
         ? { href: "/my-loans#checkouts", label: "See or extend your borrowed books" }
-        : { href: "/circulation/checkin", label: "Go to Return a book" };
+        : { href: "/circulation/checkin", label: "Go to Check in" };
     case "overdue":
       return member
         ? { href: "/my-loans#checkouts", label: "See your borrowed books" }
-        : { href: "/circulation/checkin", label: "Go to Return a book" };
+        : { href: "/circulation/checkin", label: "Go to Check in" };
     case "renewed":
     case "checked_out":
     case "returned":
