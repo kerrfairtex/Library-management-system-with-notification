@@ -44,7 +44,7 @@ export async function DELETE(
     const { memberType } = await params;
 
     if (!isRuleMemberType(memberType)) {
-      return NextResponse.json({ error: "Choose an account type: student, faculty, teacher or staff." }, { status: 400 });
+      return NextResponse.json({ error: "Choose an account type: student, faculty or staff." }, { status: 400 });
     }
 
     const deleted = await deleteCirculationRule(memberType);

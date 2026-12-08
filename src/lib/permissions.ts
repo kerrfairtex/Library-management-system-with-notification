@@ -50,7 +50,7 @@ const roleCapabilities: Record<UserRole, readonly AppCapability[]> = {
 const roleLabels: Record<UserRole, string> = {
   student: "Student",
   faculty: "Faculty",
-  teacher: "Teacher",
+  teacher: "Faculty", // retired role: shown as Faculty
   librarian: "Librarian",
   admin: "Admin",
 };

@@ -90,7 +90,7 @@ export async function applyUserPatch(deps: UserPatchDeps): Promise<ApplyPatchRes
     if (!isUserRole(body.role)) {
       return {
         kind: "error", status: 400,
-        error: "Role must be student, faculty, teacher, librarian or admin.",
+        error: "Role must be student, faculty, librarian or admin.",
       };
     }
     const nextRole = body.role as UserRole;

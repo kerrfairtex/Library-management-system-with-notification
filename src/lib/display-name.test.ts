@@ -11,7 +11,7 @@ test("Demo names show as the role", () => {
   assert.equal(plainName("Demo Admin", "admin"), "Admin");
   assert.equal(plainName("Demo Librarian", "librarian"), "Librarian");
   assert.equal(plainName("demo student", "student"), "Student");
-  assert.equal(plainName("Demo", "teacher"), "Teacher");
+  assert.equal(plainName("Demo", "teacher"), "Faculty", "Teacher is retired");
   assert.equal(plainName("Demo Staff", "staff"), "Staff");
 });
 

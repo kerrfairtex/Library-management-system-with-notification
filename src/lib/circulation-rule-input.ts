@@ -25,7 +25,7 @@ export function parseRuleInput(
   body: Record<string, unknown>
 ): { ok: true; rule: Omit<CirculationRule, "id"> } | { ok: false; error: string } {
   if (!isRuleMemberType(memberType)) {
-    return { ok: false, error: "Choose an account type: student, faculty, teacher or staff." };
+    return { ok: false, error: "Choose an account type: student, faculty or staff." };
   }
   const values = {} as Record<keyof typeof LIMITS, number>;
   for (const [key, limit] of Object.entries(LIMITS) as [keyof typeof LIMITS, Limits][]) {

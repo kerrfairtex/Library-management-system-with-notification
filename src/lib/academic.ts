@@ -320,4 +320,4 @@ export function profileMissingFields(row: {
 }
 
 /** Shown when a borrower type is missing or unknown. */
-export const BORROWER_TYPE_PROBLEM = "Choose a borrower type: student, faculty, teacher or staff.";
+export const BORROWER_TYPE_PROBLEM = "Choose a borrower type: student, faculty or staff.";

@@ -45,7 +45,7 @@ export async function POST(request: Request) {
     }
     if (!isUserRole(role)) {
       return NextResponse.json(
-        { error: "Role must be student, faculty, teacher, librarian or admin." },
+        { error: "Role must be student, faculty, librarian or admin." },
         { status: 400 }
       );
     }

@@ -199,8 +199,8 @@ export function pendingSignups<T extends { status?: string }>(users: readonly T[
 export function roleCounts(stats: UserStatistics): { role: UserRole; count: number; share: number }[] {
   const rows: { role: UserRole; count: number }[] = [
     { role: "student", count: stats.students },
-    { role: "faculty", count: stats.faculty },
-    { role: "teacher", count: stats.teachers },
+    // Teacher is retired: any old teacher accounts count as Faculty.
+    { role: "faculty", count: stats.faculty + stats.teachers },
     { role: "librarian", count: stats.librarians },
     { role: "admin", count: stats.admins },
   ];
