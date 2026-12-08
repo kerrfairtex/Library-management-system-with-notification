@@ -55,7 +55,13 @@ test("Borrowed books: 'Out now' matches 'Books out now', Check in wording, a mes
   assert.match(page, />\s*Check in\s*</);
   assert.equal(/>\s*Return\s*</.test(page), false);
   assert.match(page, /It’s now due/);
+});
+
+test("Borrow & return has only Check out and Check in; nothing that repeats another page", () => {
   const desk = read("src/app/(desk)/circulation/page.tsx");
-  assert.match(desk, /const open = loans\.filter\(\(l\) => l\.status !== "returned"\)/);
-  assert.match(desk, /href="\/loans\?filter=active" label="Books out now"/);
+  assert.match(desk, /href="\/circulation\/checkout"/);
+  assert.match(desk, /href="\/circulation\/checkin"/);
+  for (const repeat of ['href="/loans', 'href="/books', "Quick add book", "Extend due date", "Books out now", "Overdue books"]) {
+    assert.equal(desk.includes(repeat), false, `Borrow & return repeats: ${repeat}`);
+  }
 });

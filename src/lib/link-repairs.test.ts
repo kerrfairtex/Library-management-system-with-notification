@@ -28,7 +28,6 @@ test("the login card has no 3D bookshelf link (the bookshelf is the home page)",
 test("no live UI link points to the nonexistent /books/new route", () => {
   for (const rel of [
     "src/app/(desk)/borrow/page.tsx",
-    "src/app/(desk)/circulation/page.tsx",
   ]) {
     const text = src(rel);
     assert.equal(text.includes('href="/books/new"'), false, `${rel} has dead link`);
