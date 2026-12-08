@@ -77,7 +77,7 @@ export default function CirculationHomePage() {
         <Card title="Desk actions">
           <div className="grid gap-2">
             <ButtonLink href="/circulation/checkout" variant="primary" className="justify-start">
-              <ArrowUpFromLine size={18} aria-hidden /> Lend a book
+              <ArrowUpFromLine size={18} aria-hidden /> Check out
             </ButtonLink>
             <ButtonLink href="/circulation/checkin" variant="primary" className="justify-start">
               <ArrowDownToLine size={18} aria-hidden /> Return a book

@@ -101,7 +101,7 @@ export default function CheckinPage() {
       <PageHeader
         title="Return a book"
         subtitle="Scan or type each returned book."
-        action={<ButtonLink href="/circulation/checkout">Switch to Lend a book</ButtonLink>}
+        action={<ButtonLink href="/circulation/checkout">Switch to Check out</ButtonLink>}
       />
 
       <Card className="mb-4">

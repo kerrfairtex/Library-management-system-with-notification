@@ -100,7 +100,7 @@ export function navSectionsFor(user: PublicUser | null | undefined, shelfOrigin 
 
 /**
  * The single link to highlight: the longest href that matches the path, so
- * /circulation/checkout lights "Lend a book", not "Borrow & return" as well.
+ * /circulation/checkout lights "Check out", not "Borrow & return" as well.
  */
 export function activeHref(pathname: string, hrefs: readonly string[]): string | null {
   let best: string | null = null;
