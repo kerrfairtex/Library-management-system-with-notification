@@ -171,7 +171,7 @@ test("createStaff checks everything before writing the account", () => {
 test("member edits cannot desync a linked login account", () => {
   const store = read("src/lib/store.ts");
   const fn = store.slice(store.indexOf("export async function updateMember"), store.indexOf("export async function deleteMember"));
-  assert.match(fn, /if \(current\.userId\)[\s\S]*Change the account type in User accounts/);
+  assert.match(fn, /if \(current\.userId\)[\s\S]*so their type can’t be changed/);
   assert.match(fn, /can’t be changed here/);
   assert.match(fn, /assertAcademicReferences\(/);
 });
@@ -254,8 +254,8 @@ test("suggested catalog seed is optional, inactive and never overwrites", () => 
   assert.match(read("supabase/migrations/20261120_course_department.sql"), /program_years between 1 and 6/);
 });
 
-test("both admin forms use the shared cascading academic fields", () => {
-  for (const page of ["src/app/(desk)/staff/page.tsx", "src/app/(desk)/members/page.tsx"]) {
+test("the one Add borrower form uses the shared cascading academic fields", () => {
+  for (const page of ["src/app/(desk)/members/page.tsx"]) {
     const text = read(page);
     assert.match(text, /<AcademicFields mode="student"/, page);
     assert.match(text, /<AcademicFields mode="department"/, page);
@@ -328,5 +328,5 @@ test("optional phone on new patron accounts is validated and saved to the member
   assert.match(users, /describePhoneProblem\(body\.phone\)/);
   assert.match(users, /phone: normalizePhone\(body\.phone\)/);
   assert.match(read("src/lib/store.ts"), /\.\.\.\(input\.phone \? \{ phone: input\.phone \} : \{\}\)/);
-  assert.match(read("src/app/(desk)/staff/page.tsx"), /htmlFor="phone">Phone \(optional\)/);
+  assert.match(read("src/app/(desk)/members/page.tsx"), /"Phone \(optional\)"/);
 });

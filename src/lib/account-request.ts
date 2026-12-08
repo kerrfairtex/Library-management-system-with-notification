@@ -4,7 +4,7 @@
  *
  * There is no self sign-up: a request creates a *pending* account that can't
  * sign in. A librarian checks the person's school ID at the desk and then
- * approves it under User accounts, so only people on campus get access.
+ * approves it on the Borrowers page, so only people on campus get access.
  */
 import { describePasswordProblem, describePhoneProblem, normalizePhone } from "./staff-rules";
 import type { UserRole } from "./types";
@@ -101,6 +101,6 @@ export function requestNotice(input: { name: string; email: string; role: UserRo
     message:
       `${input.name} (${input.email}) asked for a ${kind} account` +
       (input.studentId ? `, ID number ${input.studentId}` : "") +
-      ". Check their school ID at the desk, then approve it in User accounts.",
+      ". Check their school ID at the desk, then approve it in Borrowers.",
   };
 }

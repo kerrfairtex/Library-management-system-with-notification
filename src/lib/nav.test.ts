@@ -33,11 +33,14 @@ test("patrons get self-service links only", () => {
   }
 });
 
-test("librarians manage patron accounts; admins manage all accounts", () => {
+test("borrowers and their accounts are one menu item; staff accounts are admin-only", () => {
   const label = (role: UserRole) =>
     navSectionsFor(as(role)).flatMap((s) => s.links).find((l) => l.href === "/staff")?.label;
-  assert.equal(label("librarian"), "Borrower accounts");
-  assert.equal(label("admin"), "User accounts");
+  assert.equal(label("librarian"), undefined, "librarians add borrowers (with sign-in) on Borrowers");
+  assert.equal(label("admin"), "Staff accounts");
+  for (const role of ["librarian", "admin"] as const) {
+    assert.ok(hrefs(role).includes("/members"), `${role} has Borrowers`);
+  }
 });
 
 test("no 'More' menu and every link has a section heading and an icon", () => {
@@ -115,4 +118,15 @@ test("the admin home links each setup page once (Setup box only, no repeat butto
   const panels = read("src/components/dashboard/AdminPanels.tsx");
   assert.equal((panels.match(/href="\/settings"/g) ?? []).length, 1);
   assert.equal((panels.match(/href="\/staff#academic-setup"/g) ?? []).length, 1);
+});
+
+test("one place to add borrowers: Borrowers adds with or without sign-in; Staff accounts is staff only", () => {
+  const borrowers = read("src/app/(desk)/members/page.tsx");
+  assert.match(borrowers, /Can sign in to the website/);
+  assert.match(borrowers, /apiJson\("\/api\/users", \{ method: "POST"/, "sign-in borrowers are made as accounts");
+  assert.match(borrowers, /apiJson\("\/api\/members", \{\s*method: "POST"/, "desk-only borrowers are borrower records");
+  assert.match(borrowers, /Account requests/, "requests are approved on Borrowers");
+  const staff = read("src/app/(desk)/staff/page.tsx");
+  assert.match(staff, /const staffRoles: UserRole\[\] = \["librarian", "admin"\]/);
+  assert.equal(/AcademicFields|StudentIdField|"student"|"faculty"/.test(staff), false, "no borrower form on Staff accounts");
 });

@@ -29,7 +29,7 @@ export function AdminPanels() {
         loading={stats.loading}
         error={stats.error}
         onRetry={stats.reload}
-        empty={stats.data && stats.data.totalAccounts === 0 ? { title: "No accounts yet", body: "Create the first accounts in User accounts." } : null}
+        empty={stats.data && stats.data.totalAccounts === 0 ? { title: "No accounts yet", body: "Add borrowers on the Borrowers page, and staff in Staff accounts." } : null}
       >
         <RankedBars
           caption="Accounts by role"
@@ -54,7 +54,7 @@ export function AdminPanels() {
               System settings
             </Link>
             <Link href="/staff" className="btn btn-ghost justify-start">
-              User accounts &amp; roles
+              Staff accounts
             </Link>
           </div>
         </Panel>

@@ -322,17 +322,19 @@ export default function UserGuidelinesPage() {
             </ul>
           </Topic>
 
-          <Topic title="Borrowers and borrower accounts">
+          <Topic title="Borrowers">
             <ul>
               <li>
-                <strong>Borrowers</strong>: find a borrower, change their details, or turn their account off and on.
+                Everyone who borrows books is on the <strong>Borrowers</strong> page. Find a borrower, change their
+                details, or turn them off and on.
               </li>
               <li>
-                <strong>Borrower accounts</strong>: make sign-in accounts for students and faculty.
+                <strong>Add borrower</strong>: fill in their details. Tick <strong>Can sign in to the website</strong> and
+                give a password if they should use the website. Leave it unticked for desk-only borrowers.
               </li>
               <li>
-                <strong>Account requests</strong>: check the person&apos;s school ID at the desk first. Then press{" "}
-                <strong>Approve</strong>.
+                <strong>Account requests</strong> are at the top of the page. Check the person&apos;s school ID at the
+                desk first. Then press <strong>Approve</strong>.
               </li>
             </ul>
           </Topic>
@@ -350,7 +352,7 @@ export default function UserGuidelinesPage() {
             <p>Admins can do everything a librarian can do. They can also:</p>
             <ul>
               <li>
-                <strong>User accounts</strong>: make, change or remove any account, including librarians and admins.
+                <strong>Staff accounts</strong>: add, change or remove librarian and admin accounts.
               </li>
               <li>
                 <strong>Account summary</strong>: see how many accounts there are, and which student records are missing
