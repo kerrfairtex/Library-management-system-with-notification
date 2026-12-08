@@ -52,7 +52,7 @@ export default function AboutPage() {
       <Section title="What you can do">
         <ul>
           <li><strong>Find books</strong>: search by title, author, ISBN or subject, and see how many copies are on the shelf.</li>
-          <li><strong>Borrow and return</strong>: librarians lend and take back books at the desk, give more time on a book, and see what is due.</li>
+          <li><strong>Borrow and return</strong>: librarians check books out and in at the desk, give more time on a book, and see what is due.</li>
           <li><strong>Reserve</strong>: if every copy is borrowed, reserve the book and get in line for the next copy.</li>
           <li><strong>Fines</strong>: a book returned late adds a small fine for each late day. You can see what you owe.</li>
           <li><strong>Notifications</strong>: reminders when a book is almost due or late, and notices when a book is checked out, returned or given more time.</li>
