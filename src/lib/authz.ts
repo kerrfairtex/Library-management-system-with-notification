@@ -48,7 +48,7 @@ export async function requireSession(): Promise<Allowed | Denied> {
     return {
       user: null,
       response: NextResponse.json(
-        { error: "Your account is awaiting librarian approval." },
+        { error: "Your account is waiting for a librarian to approve it. Bring your school ID to the library desk." },
         { status: 403 }
       ),
     };

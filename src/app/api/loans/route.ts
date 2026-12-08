@@ -57,7 +57,7 @@ export async function POST(request: Request) {
     const loanDays = days === undefined || days === null || days === "" ? 7 : Number(days);
     if (!Number.isInteger(loanDays) || loanDays < 1 || loanDays > max_loan_days) {
       return NextResponse.json(
-        { error: `days must be an integer between 1 and ${max_loan_days}.` },
+        { error: `Days to borrow must be a whole number from 1 to ${max_loan_days}.` },
         { status: 400 }
       );
     }

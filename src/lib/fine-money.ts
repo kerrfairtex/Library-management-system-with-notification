@@ -37,7 +37,7 @@ export function paymentProblem(amount: unknown, outstanding: number): string | n
   const n = typeof amount === "string" ? Number(amount.trim()) : Number(amount);
   if (amount === null || amount === undefined || amount === "" || !Number.isFinite(n)) return "Enter the amount paid, in pesos.";
   if (n <= 0) return "The amount paid must be more than ₱0.";
-  if (Math.abs(cents(n) - n) > 1e-9) return "Use at most two decimals, e.g. 12.50.";
+  if (Math.abs(cents(n) - n) > 1e-9) return "Use at most two numbers after the dot, like 12.50.";
   if (cents(n) > cents(outstanding)) return `That’s more than the ₱${cents(outstanding).toFixed(2)} still owed.`;
   return null;
 }

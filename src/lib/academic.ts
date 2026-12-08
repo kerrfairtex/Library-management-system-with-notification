@@ -304,3 +304,6 @@ export function profileMissingFields(row: {
 }): string[] {
   return REQUIRED_STUDENT_FIELDS.filter((field) => blank(row[field]));
 }
+
+/** Shown when a borrower type is missing or unknown. */
+export const BORROWER_TYPE_PROBLEM = "Choose a borrower type: student, faculty, teacher or staff.";

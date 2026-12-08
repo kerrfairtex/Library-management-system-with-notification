@@ -68,7 +68,7 @@ export async function PATCH(request: Request) {
       }
       return NextResponse.json(notification);
     }
-    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+    return NextResponse.json({ error: "Something was wrong with the request. Try again." }, { status: 400 });
   } catch (error) {
     return serverError("PATCH /api/notifications", error, { error: error instanceof Error ? error.message : "Couldn’t update notifications. Try again." }, 500);
   }

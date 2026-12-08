@@ -61,7 +61,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     const url = new URL(request.url);
     const barcode = url.searchParams.get("barcode");
     if (!barcode) {
-      return NextResponse.json({ error: "barcode query parameter required." }, { status: 400 });
+      return NextResponse.json({ error: "Scan or type a barcode first." }, { status: 400 });
     }
     const notes = await getBookItemNotes(barcode);
     return NextResponse.json({ notes });

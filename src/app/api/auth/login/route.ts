@@ -60,7 +60,7 @@ export async function POST(request: Request) {
     const user = await authenticateUser(email, password);
     if (!user) {
       return NextResponse.json(
-        { error: "Invalid email or password." },
+        { error: "Wrong email or password." },
         { status: 401 }
       );
     }

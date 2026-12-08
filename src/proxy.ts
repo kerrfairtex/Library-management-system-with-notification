@@ -97,7 +97,7 @@ export async function proxy(request: NextRequest) {
     const cookieToken = request.cookies.get(CSRF_COOKIE)?.value;
     if (!csrfTokensMatch(headerToken, cookieToken)) {
       return NextResponse.json(
-        { error: headerToken && cookieToken ? "CSRF token mismatch." : "CSRF token missing." },
+        { error: "This page is out of date. Refresh the page and try again." },
         { status: 403 }
       );
     }
