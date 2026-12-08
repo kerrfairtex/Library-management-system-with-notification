@@ -19,7 +19,7 @@ test("admin-only links are admin-only", () => {
       assert.equal(hrefs(role).includes(href), false, `${role} must not see ${href}`);
     }
   }
-  assert.equal(headings("librarian").includes("Administration"), false, "empty section dropped");
+  assert.equal(headings("librarian").includes("Admin"), false, "empty section dropped");
 });
 
 test("patrons get self-service links only", () => {

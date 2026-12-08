@@ -293,11 +293,14 @@ export default function BooksPage() {
   return (
     <div>
       <PageHeader
-        title="Book list"
+        // Borrowers reach this page from "Find books"; staff from "Book list".
+        title={canManageBooks || !canRequestBorrow ? "Book list" : "Find books"}
         subtitle={
           canManageBooks
             ? "Add books and see how many copies are on the shelf."
-            : me?.user
+            : canRequestBorrow
+              ? "Search for a book. If a copy is on the shelf, press Request to borrow."
+              : me?.user
               ? `Signed in as ${roleLabel(me.user.role)}. You can browse the books, but only librarians and admins can change the list.`
               : "You can browse the books here. Only librarians and admins can change the list."
         }
