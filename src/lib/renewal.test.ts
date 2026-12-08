@@ -70,7 +70,7 @@ test("database refusals are reworded in plain words; anything else becomes a saf
   assert.match(renewalErrorForPatron(limit), /used all your extensions/);
   assert.match(renewalErrorForPatron("Cannot renew: another member is waiting for this title. Please return it by the due date."), /Someone else has reserved this book/);
   assert.equal(renewalErrorForPatron("Cannot renew a returned loan."), "This book was already returned.");
-  assert.match(renewalErrorForPatron("Member is inactive."), /membership is inactive/);
+  assert.match(renewalErrorForPatron("Member is inactive."), /account is turned off/);
   for (const db of [limit, "Cannot renew a returned loan."]) {
     assert.doesNotMatch(renewalErrorForPatron(db), /\b(loan|renew)/i, "no library jargon reaches borrowers");
   }

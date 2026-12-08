@@ -241,7 +241,7 @@ Same as librarian dashboard, plus:
 | Change user role | `/staff` → Make admin / Make librarian / Make student |
 | Delete user account | `/staff` → Delete (disabled for self, last admin) |
 | Add student/member | `/members` → Add student / member |
-| Edit / activate / deactivate member | `/members` → Edit or Activate/Deactivate |
+| Edit / turn on / turn off member | `/members` → Edit or Turn on/Turn off |
 | Delete member | `/members` → Delete |
 
 ---
@@ -390,7 +390,7 @@ Matches across: `name`, `email`, `phone`, `studentId`, `grade` (case-insensitive
 | Contact | Email; phone below in small text |
 | Joined | Join date |
 | Status | active (green) or inactive (amber) badge |
-| Actions | Edit, Activate/Deactivate, Delete — admin only |
+| Actions | Edit, Turn on/Turn off, Delete — admin only |
 
 ### 10.4 Restricted View
 
@@ -419,10 +419,10 @@ Users without `members.read` (librarians without explicit write) see an empty st
 **Button:** "Edit" (per-row)
 Email is **immutable** when editing — field is disabled and shows: *"Email is how this person signs in and cannot be changed here."*
 
-### 10.7 Activate / Deactivate Member
+### 10.7 Turn a Member On / Off
 
 **Button:** "Activate" or "Deactivate" (per-row, toggle)
-Member history is preserved through activation/deactivation.
+Member history is preserved when an account is turned on or off.
 
 ### 10.8 Delete Member
 
@@ -1083,8 +1083,8 @@ The detailed `ProgressLibrary.tsx` component (Three.js scene) was not fully audi
 |---|---|---|
 | Add student / member | Admin | Opens Add Member modal |
 | Edit (per row) | Admin | Opens Edit Member modal |
-| Activate (per row) | Admin | PATCH active:true |
-| Deactivate (per row) | Admin | PATCH active:false |
+| Turn on (per row) | Admin | PATCH active:true |
+| Turn off (per row) | Admin | PATCH active:false |
 | Delete (per row) | Admin | `window.confirm` → DELETE request |
 | All / Student / Faculty / Teacher / Staff (filters) | All | Toggles member type filter |
 

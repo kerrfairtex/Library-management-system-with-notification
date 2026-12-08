@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
       }
       if (!me.active) {
         return NextResponse.json(
-          { error: "Your library membership is inactive (turned off). Please ask at the library desk." },
+          { error: "Your library account is turned off. Please ask at the library desk." },
           { status: 403 }
         );
       }

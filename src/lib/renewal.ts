@@ -68,7 +68,7 @@ const KNOWN_REFUSALS: ReadonlyArray<[RegExp, string]> = [
   [/^Renewal limit reached/, "You've used all your extensions for this book. Please return it by the due date."],
   [/^Cannot renew: another member is waiting/, "Someone else has reserved this book, so it can't be extended. Please return it by the due date."],
   [/^Cannot renew a returned loan/, "This book was already returned."],
-  [/^Member is inactive/, "Your library membership is inactive (turned off). Please ask at the library desk."],
+  [/^Member is inactive/, "Your library account is turned off. Please ask at the library desk."],
 ];
 
 export function renewalErrorForPatron(message: string | null | undefined): string {

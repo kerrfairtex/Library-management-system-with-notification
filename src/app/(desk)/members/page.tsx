@@ -387,7 +387,7 @@ export default function MembersPage() {
                     </td>
                     <td>{formatDate(member.joinedAt)}</td>
                     <td>
-                      <Badge tone={member.active ? "ok" : "warn"}>{member.active ? "Active" : "Inactive"}</Badge>
+                      <Badge tone={member.active ? "ok" : "warn"}>{member.active ? "Active" : "Turned off"}</Badge>
                     </td>
                     <td>
                       <div className="flex flex-wrap justify-end gap-2">
@@ -397,7 +397,7 @@ export default function MembersPage() {
                               Edit
                             </Button>
                             <Button variant="ghost" onClick={() => toggleActive(member)}>
-                              {member.active ? "Deactivate" : "Activate"}
+                              {member.active ? "Turn off" : "Turn on"}
                             </Button>
                             {canDeleteMembers && (
                               <Button variant="danger" onClick={() => onDelete(member.id)}>
