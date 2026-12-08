@@ -983,7 +983,7 @@ export async function updateBook(
   if (updated.availableCopies === 0) {
     await insertNotification(
       "low_stock",
-      "No copies available",
+      "No copies on the shelf",
       `"${updated.title}" has 0 available copies.`,
       updated.id
     );

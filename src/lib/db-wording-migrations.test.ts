@@ -75,3 +75,14 @@ test("renew_loan's error text is left alone: the app and the verify script match
   assert.doesNotMatch(code(NOTICE_UP), /Renewal limit reached|Cannot renew/);
   assert.match(read("scripts/verify-loan-guards.sh"), /Cannot renew a returned loan\./);
 });
+
+test("the check-out notice says 'Book checked out', guarded and safe to rerun", () => {
+  const up = readFileSync(join(ROOT, "supabase/migrations/20261212_checked_out_notice.sql"), "utf8");
+  assert.match(up, /v_old constant text := \$q\$'Book lent'\$q\$/);
+  assert.match(up, /v_new constant text := \$q\$'Book checked out'\$q\$/);
+  assert.match(up, /do not look like TRAC tables/);
+  assert.match(up, /already says Book checked out, skipped/);
+  assert.match(up, /update public\.notifications set title = 'Book checked out' where title = 'Book lent'/);
+  const down = readFileSync(join(ROOT, "supabase/migrations/20261212_checked_out_notice_down.sql"), "utf8");
+  assert.match(down, /set title = 'Book lent' where title = 'Book checked out'/);
+});
