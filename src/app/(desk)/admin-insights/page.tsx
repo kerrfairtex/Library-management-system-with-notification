@@ -60,7 +60,7 @@ export default function AdminInsightsPage() {
       <div>
         <PageHeader title="Insights" />
         <Card>
-          <EmptyState title="Administrators only" body="Ask an admin if you need account statistics." />
+          <EmptyState title="Admins only" body="Ask an admin if you need these account numbers." />
         </Card>
       </div>
     );

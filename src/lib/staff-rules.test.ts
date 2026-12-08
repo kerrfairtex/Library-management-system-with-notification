@@ -50,7 +50,7 @@ test("pending and active are the only user statuses", () => {
 test("an admin cannot change their own verification status", () => {
   assert.match(
     String(describeStatusChangeProblem({ actorId: admin.id, target: admin })),
-    /your own verification status/
+    /status of your own account/
   );
 });
 

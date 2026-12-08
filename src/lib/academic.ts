@@ -167,7 +167,7 @@ function idNumberProblems(memberType: MemberType, value: unknown): string[] {
   const id = normalizeIdNumber(value);
   const label = idNumberLabel(memberType);
   if (!id) {
-    return isIdNumberRequired(memberType) ? [`${label} is required for ${memberType} members.`] : [];
+    return isIdNumberRequired(memberType) ? [`${label} is needed for a ${memberType} account.`] : [];
   }
   if (!STUDENT_ID_PATTERN.test(id)) {
     return [`${label} must be 3-30 letters, digits, '-', '/' or '.' (kept exactly as typed, leading zeros included).`];

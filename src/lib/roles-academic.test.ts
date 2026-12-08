@@ -269,8 +269,8 @@ test("both admin forms use the shared cascading academic fields", () => {
 // ── ID numbers per patron type (members.student_id) ─────────────────────────
 test("ID number is required for student, faculty and teacher", async () => {
   const { idNumberLabel } = await import("./academic.ts");
-  assert.match(validateAcademicInput({ memberType: "faculty" }).join(), /Employee\/Faculty ID is required/);
-  assert.match(validateAcademicInput({ memberType: "teacher", studentId: "   " }).join(), /Employee\/Faculty ID is required/);
+  assert.match(validateAcademicInput({ memberType: "faculty" }).join(), /Employee\/Faculty ID is needed/);
+  assert.match(validateAcademicInput({ memberType: "teacher", studentId: "   " }).join(), /Employee\/Faculty ID is needed/);
   assert.deepEqual(validateAcademicInput({ memberType: "staff", studentId: "anything goes" }), [], "staff carry no ID");
   assert.equal(idNumberLabel("student"), "Student ID");
   assert.equal(idNumberLabel("teacher"), "Employee/Faculty ID");
@@ -308,7 +308,7 @@ test("member type changes are blocked while loans are open, on both paths", asyn
   assert.equal(describeOpenLoansTypeChangeProblem(0), null);
   assert.equal(
     describeOpenLoansTypeChangeProblem(1),
-    "Return or transfer this member's 1 borrowed book before changing their account type."
+    "This borrower still has 1 borrowed book. Check it in before changing their account type."
   );
   const store = read("src/lib/store.ts");
   const update = store.slice(store.indexOf("export async function updateMember"), store.indexOf("export async function deleteMember"));

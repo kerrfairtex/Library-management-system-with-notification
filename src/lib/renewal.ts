@@ -54,7 +54,7 @@ export function renewalFineBlock(outstanding: number, threshold: number | null):
   if (threshold === null || !(outstanding >= threshold)) return null;
   return (
     `Can't extend: you owe ₱${outstanding.toFixed(2)} in unpaid fines ` +
-    `(limit ₱${threshold.toFixed(2)}). Settle fines at the library desk first.`
+    `(limit ₱${threshold.toFixed(2)}). Pay your fines at the library desk first.`
   );
 }
 

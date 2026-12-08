@@ -81,7 +81,7 @@ export function describePhoneProblem(value: unknown): string | null {
  */
 export function describeOpenLoansTypeChangeProblem(openLoans: number): string | null {
   if (openLoans <= 0) return null;
-  return `Return or transfer this member's ${openLoans} borrowed book${openLoans === 1 ? "" : "s"} before changing their account type.`;
+  return `This borrower still has ${openLoans} borrowed book${openLoans === 1 ? "" : "s"}. Check ${openLoans === 1 ? "it" : "them"} in before changing their account type.`;
 }
 
 /**
@@ -170,7 +170,7 @@ export function describeStatusChangeProblem({
   target: PublicUser;
 }): string | null {
   if (target.id === actorId) {
-    return "You cannot approve or change your own verification status.";
+    return "You cannot approve or change the status of your own account.";
   }
   return null;
 }

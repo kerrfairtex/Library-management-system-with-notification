@@ -45,7 +45,7 @@ test("a new book gets a steady, valid design with its own borrow link", () => {
   assert.ok(a.thickness >= 0.19 && a.thickness <= 0.35, String(a.thickness));
   assert.equal(a.url, "/borrow?isbn=978-1");
   assert.equal(a.coverImage, "https://x.supabase.co/c.jpg");
-  assert.match(a.description, /published 2021.*under Science/);
+  assert.match(a.description, /published 2021.*Science section/);
   assert.equal(generatedShelfBook(live("z", "1", { cover_url: "javascript:alert(1)" })).coverImage, undefined, "only https pictures");
 });
 

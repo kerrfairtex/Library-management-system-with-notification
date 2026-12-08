@@ -14,7 +14,7 @@ export function parseFineThreshold(raw: string | undefined): number | null {
 export function fineBlockMessage(outstanding: number, threshold: number | null): string | null {
   if (threshold === null || !(outstanding >= threshold)) return null;
   return (
-    `Can't lend: this borrower owes ₱${outstanding.toFixed(2)} in unpaid fines ` +
-    `(limit ₱${threshold.toFixed(2)}). Settle fines at the desk first.`
+    `Can't check out: this borrower owes ₱${outstanding.toFixed(2)} in unpaid fines ` +
+    `(limit ₱${threshold.toFixed(2)}). They must pay at the library desk first.`
   );
 }

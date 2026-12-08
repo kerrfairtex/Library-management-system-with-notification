@@ -90,5 +90,5 @@ export function holdExpiringMessage(title: string, expiresAt: string): string {
     year: "numeric",
     timeZone: "Asia/Manila",
   }).format(new Date(expiresAt));
-  return `"${title}" is still waiting for you at the library desk. Pick it up by ${when}, or it goes to the next member in line.`;
+  return `"${title}" is still waiting for you at the library desk. Pick it up by ${when}, or it goes to the next person in line.`;
 }

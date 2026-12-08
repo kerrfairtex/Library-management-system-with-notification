@@ -54,7 +54,7 @@ const FIELDS: { heading: string; items: { key: keyof SettingsForm; hint: string;
     heading: "Reminders",
     items: [
       { key: "due_soon_window_days", hint: "When the “due soon” notice goes out.", min: 1, max: 30 },
-      { key: "overdue_alert_cooldown_days", hint: "So an overdue borrower isn’t notified every day.", min: 1, max: 30 },
+      { key: "overdue_alert_cooldown_days", hint: "So a borrower with a late book doesn’t get a notice every day.", min: 1, max: 30 },
     ],
   },
 ];
@@ -138,7 +138,7 @@ export default function SettingsPage() {
   if (!isAdmin) {
     return (
       <div>
-        <PageHeader title="System settings" subtitle="Only administrators can change system settings." />
+        <PageHeader title="System settings" subtitle="Only admins can change system settings." />
         <Card>
           <EmptyState title="Admins only" body="Ask an admin to change your role if you need to manage system settings." />
         </Card>

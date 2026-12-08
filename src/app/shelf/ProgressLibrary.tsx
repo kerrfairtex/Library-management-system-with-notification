@@ -113,7 +113,7 @@ export function ProgressLibrary() {
         // eslint-disable-next-line jsx-a11y/no-interactive-element-to-noninteractive-role
         role="application"
         tabIndex={0}
-        aria-label={`Interactive three-dimensional shelf of ${books.length} books. Drag or use the arrow keys to browse. Press Enter to see the chosen book.`}
+        aria-label={`3D bookshelf with ${books.length} books. Drag or use the arrow keys to browse. Press Enter to see the chosen book.`}
       />
 
       <ShelfHeader
