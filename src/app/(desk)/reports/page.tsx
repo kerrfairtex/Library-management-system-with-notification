@@ -32,7 +32,7 @@ export const dynamic = "force-dynamic";
 const TYPE_LABEL: Record<MemberType, string> = {
   student: "Students",
   faculty: "Faculty",
-  teacher: "Teachers",
+  teacher: "Faculty",
   staff: "Staff",
 };
 
@@ -88,7 +88,8 @@ export default function ReportsPage() {
     const returned = loans.filter((l) => inPeriod(l.returnedAt, start));
     const byType = new Map<MemberType, number>();
     for (const l of borrowed) {
-      const t = l.member?.memberType;
+      // Teacher is retired: count any old teacher loans as Faculty.
+      const t = l.member?.memberType === "teacher" ? "faculty" : l.member?.memberType;
       if (t) byType.set(t, (byType.get(t) ?? 0) + 1);
     }
     return {

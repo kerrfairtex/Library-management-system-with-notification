@@ -64,7 +64,7 @@ export default function AboutPage() {
 
       <Section title="Who can use it">
         <p>
-          Only TRAC <strong>students, faculty and teachers</strong> can borrow
+          Only TRAC <strong>students and faculty</strong> can borrow
           books. People from outside the school can&apos;t have an account. Borrowers
           can search for books, look at the 3D bookshelf, see the books they
           have and their notifications, and ask to borrow books.
@@ -112,7 +112,7 @@ export default function AboutPage() {
 
       <Section level={3} id="privacy-collect" title="1. What we keep about you">
         <ul>
-          <li><strong>Your account</strong>: your name, email, account type (student, faculty, teacher, librarian or admin), ID number and, for students, department, course, year and section.</li>
+          <li><strong>Your account</strong>: your name, email, account type (student, faculty, librarian or admin), ID number and, for students, department, course, year and section.</li>
           <li><strong>Your borrowing</strong>: the books you borrow, return, extend or reserve, the dates, and any fines. The library needs this to work.</li>
           <li><strong>Your contact details</strong>: your phone or email, if you give them, so we can send you notices.</li>
           <li><strong>Computer records</strong>: the website keeps simple records of each visit (internet address, browser and time) to keep the site safe and stop misuse.</li>

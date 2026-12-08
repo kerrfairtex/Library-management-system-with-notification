@@ -47,6 +47,7 @@ const LABELS: Record<string, string> = {
   fulfilled: "Done",
   waived: "Removed",
   withdrawn: "No longer used",
+  teacher: "Faculty", // retired type: shown as Faculty
   expired: "Not picked up",
   // Notification types, shown as a badge on each notice.
   hold_ready: "Reserved book ready",

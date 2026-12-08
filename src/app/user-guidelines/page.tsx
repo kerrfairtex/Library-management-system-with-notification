@@ -117,7 +117,7 @@ export default function UserGuidelinesPage() {
             <ul>
               <li>Anyone can search for books and see if a copy is on the shelf. No account is needed.</li>
               <li>To borrow or reserve a book, you need an account.</li>
-              <li>Only TRAC students, faculty and teachers can get an account.</li>
+              <li>Only TRAC students and faculty can get an account.</li>
             </ul>
           </Topic>
 
@@ -157,7 +157,7 @@ export default function UserGuidelinesPage() {
           </Topic>
         </Section>
 
-        <Section id="borrowers" title="For borrowers (students, faculty and teachers)">
+        <Section id="borrowers" title="For borrowers (students and faculty)">
           <Topic title="Find a book">
             <ul>
               <li>

@@ -39,3 +39,7 @@ test("notice badges and fine types never show internal codes", () => {
     assert.doesNotMatch(statusLabel(code), /\b(hold|member|renew|invoice|forgive|loan|stock)\b/i, code);
   }
 });
+
+test("the retired Teacher type never shows as 'Teacher'", () => {
+  assert.equal(statusLabel("teacher"), "Faculty");
+});

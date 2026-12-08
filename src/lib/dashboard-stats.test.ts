@@ -160,14 +160,14 @@ test("pendingSignups keeps only accounts awaiting approval", () => {
 });
 
 // ── Admin ───────────────────────────────────────────────────────────────────
-test("roleCounts lists all five roles with whole-percent shares", () => {
+test("roleCounts lists four roles (Teacher folded into Faculty) with whole-percent shares", () => {
   const rows = roleCounts({
     totalAccounts: 10, activeAccounts: 9, pendingAccounts: 1,
     students: 6, faculty: 1, teachers: 1, librarians: 1, admins: 1,
     totalMemberProfiles: 8, incompleteStudentProfiles: 2,
   });
-  assert.deepEqual(rows.map((r) => r.role), ["student", "faculty", "teacher", "librarian", "admin"]);
-  assert.deepEqual(rows.map((r) => r.share), [60, 10, 10, 10, 10]);
+  assert.deepEqual(rows.map((r) => r.role), ["student", "faculty", "librarian", "admin"], "no Teacher row");
+  assert.deepEqual(rows.map((r) => r.share), [60, 20, 10, 10], "old teacher accounts count as Faculty");
   assert.equal(roleCounts({
     totalAccounts: 0, activeAccounts: 0, pendingAccounts: 0, students: 0, faculty: 0, teachers: 0,
     librarians: 0, admins: 0, totalMemberProfiles: 0, incompleteStudentProfiles: 0,

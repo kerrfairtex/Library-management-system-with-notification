@@ -33,8 +33,8 @@ const typeFilters: Array<"all" | MemberType> = ["all", "student", "faculty", "st
 function typeLabel(type: MemberType): string {
   if (type === "student") return "Student";
   if (type === "staff") return "Staff";
-  if (type === "faculty") return "Faculty";
-  return "Teacher";
+  // Teacher accounts are retired; any old record shows as Faculty.
+  return "Faculty";
 }
 
 export default function MembersPage() {

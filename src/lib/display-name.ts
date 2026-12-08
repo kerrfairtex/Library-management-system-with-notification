@@ -10,7 +10,7 @@ const LABELS: Record<string, string> = {
   librarian: "Librarian",
   student: "Student",
   faculty: "Faculty",
-  teacher: "Teacher",
+  teacher: "Faculty",
   staff: "Staff",
 };
 
