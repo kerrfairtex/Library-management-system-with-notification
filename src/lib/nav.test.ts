@@ -108,3 +108,11 @@ test("each thing lives in one place: fines on My fines; Borrow & return doesn't 
     assert.equal(desk.includes(repeat), false, `Borrow & return repeats the menu link ${repeat}`);
   }
 });
+
+test("the admin home links each setup page once (Setup box only, no repeat buttons)", () => {
+  const home = read("src/app/(desk)/page.tsx");
+  assert.equal(/href: "\/settings"|href: "\/staff#academic-setup"/.test(home), false, "no second Settings / Departments button at the top");
+  const panels = read("src/components/dashboard/AdminPanels.tsx");
+  assert.equal((panels.match(/href="\/settings"/g) ?? []).length, 1);
+  assert.equal((panels.match(/href="\/staff#academic-setup"/g) ?? []).length, 1);
+});
