@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { serverError } from "@/lib/server-error";
 import { requireSession } from "@/lib/authz";
 import { roleDashboardTitle } from "@/lib/permissions";
-import { computeDashboardStats, getLibraryData, listBooks, getNotificationsData } from "@/lib/store";
+import { computeDashboardStats, getLibraryData, listBooks, getRecentNotifications } from "@/lib/store";
 import type { DashboardStats } from "@/lib/types";
 import { notificationAudienceFor } from "@/lib/notification-policy";
 import { enrichLoans, sortNotifications } from "@/lib/utils";
@@ -27,7 +27,7 @@ export async function GET() {
       const [books, studentNotifications] = await Promise.all([
         listBooks(),
         myMemberId
-          ? getNotificationsData({ kind: "member", memberId: myMemberId })
+          ? getRecentNotifications({ kind: "member", memberId: myMemberId })
           : Promise.resolve([]),
       ]);
       const stats: DashboardStats = {

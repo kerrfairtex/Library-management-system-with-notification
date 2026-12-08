@@ -47,6 +47,10 @@ import { resolveDeploymentOrigin } from "@/lib/deploy-config";
 import { useDeskSession } from "./DeskSessionProvider";
 import { INSTITUTION, INSTITUTION_PLACE } from "@/lib/site";
 import { NOTIFICATIONS_CHANGED } from "@/lib/events";
+import { noticeLink } from "@/lib/notices";
+
+/** How often the bell checks for new notices while the tab is open. */
+const BELL_REFRESH_MS = 60_000;
 
 // Fail closed: no production fallback. When the origin is missing the link
 // falls back to this app's own /shelf.
@@ -351,6 +355,19 @@ function NotificationBell() {
     window.addEventListener(NOTIFICATIONS_CHANGED, refresh);
     return () => window.removeEventListener(NOTIFICATIONS_CHANGED, refresh);
   }, [reload]);
+  // New notices (a borrow request, a reserved book ready) arrive while people
+  // work: check every minute while the tab is open, and when they come back.
+  useEffect(() => {
+    const refreshIfVisible = () => {
+      if (document.visibilityState === "visible") void reload();
+    };
+    const timer = window.setInterval(refreshIfVisible, BELL_REFRESH_MS);
+    document.addEventListener("visibilitychange", refreshIfVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refreshIfVisible);
+    };
+  }, [reload]);
   const notifications = Array.isArray(data) ? data : [];
   const unread = notifications.filter((n) => !n.read).length;
 
@@ -369,10 +386,16 @@ function NotificationBell() {
       {open && (
         <div className="desk-popover desk-popover-wide">
           {notifications.slice(0, 6).map((n) => (
-            <div key={n.id} className={`desk-notif ${!n.read ? "unread" : ""}`}>
+            // Each notice opens the page where you can act on it.
+            <Link
+              key={n.id}
+              href={noticeLink(n.type, n.audience)?.href ?? "/notifications"}
+              onClick={() => setOpen(false)}
+              className={`desk-notif block hover:bg-[var(--mist)] ${!n.read ? "unread" : ""}`}
+            >
               <strong>{n.title}</strong>
               <p>{n.message}</p>
-            </div>
+            </Link>
           ))}
           {notifications.length === 0 && <p className="desk-notif">No notifications.</p>}
           <Link href="/notifications" className="desk-popover-item justify-center font-semibold text-[var(--jade-deep)]">

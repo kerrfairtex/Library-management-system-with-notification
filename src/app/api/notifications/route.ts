@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 import { requireSession } from "@/lib/authz";
 import { notificationAudienceFor } from "@/lib/notification-policy";
 import {
-  getNotificationsData,
+  getRecentNotifications,
   markAllNotificationsRead,
   markNotificationRead,
   type NotificationScope,
@@ -20,17 +20,17 @@ export async function GET() {
     if (!audience) {
       return NextResponse.json({ error: "You can’t see this notification." }, { status: 403 });
     }
-    let notifications: Awaited<ReturnType<typeof getNotificationsData>>;
+    let notifications: Awaited<ReturnType<typeof getRecentNotifications>>;
     if (audience === "member") {
       const me = await getMemberByUser(user);
       const myMemberId = (me as { id: string } | null)?.id;
       // No member record means nothing is addressed to this account.
       notifications = myMemberId
-        ? await getNotificationsData({ kind: "member", memberId: myMemberId })
+        ? await getRecentNotifications({ kind: "member", memberId: myMemberId })
         : [];
     } else {
       // Staff inbox: staff-addressed alerts plus legacy rows with no recipient.
-      notifications = await getNotificationsData({ kind: "staff" });
+      notifications = await getRecentNotifications({ kind: "staff" });
     }
     return NextResponse.json(sortNotifications(notifications));
   } catch (error) {
