@@ -193,7 +193,7 @@ function BorrowInner() {
         <StudentBorrowPanel bookId={book.id} available={available} />
       ) : !available ? (
         <Card>
-          <EmptyState title="All copies are borrowed" body="Reserve it at the library desk. We'll hold the next copy that comes back." />
+          <EmptyState title="All copies are borrowed" body="Reserve it at the library desk. We’ll keep the next copy that comes back for you." />
         </Card>
       ) : (
         <Card title="Check out to a borrower">

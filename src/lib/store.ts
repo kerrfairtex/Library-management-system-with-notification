@@ -1,5 +1,6 @@
 import { randomUUID } from "crypto";
 import { COVER_NOT_SET_UP } from "./book-cover";
+import { plainDbError, plainDbMessage } from "./db-messages";
 import { plainName } from "./display-name";
 import { supabase, db } from "./supabase";
 import { hashPassword, toPublicUser, verifyPassword } from "./auth";
@@ -343,6 +344,8 @@ export function describeSupabaseError(
   error: { code?: string; message?: string },
   fallback: string
 ): string {
+  const plain = plainDbMessage(error.message);
+  if (plain) return plain;
   if (isSchemaCacheMiss(error)) {
     return (
       `${fallback} Supabase says: "${error.message}". Fix this by:\n` +
@@ -597,7 +600,7 @@ export async function setHoldPaused(holdId: string, memberId: string, paused: bo
     if (error.code === "PGRST204" || error.code === "42703") {
       throw new InputError("Pausing reservations isn't available yet. Ask the library desk.", 409);
     }
-    throw new Error(error.message || "Couldn't update the reservation.");
+    throw new Error(plainDbError(error.message, "Couldn't update the reservation."));
   }
   const rows = (data ?? []) as { book_id: string }[];
   // Resuming may let this hold take a copy that is already waiting.
@@ -1296,7 +1299,7 @@ export async function checkoutBook(
     p_issued_by: issuedBy ?? null,
   });
   if (error) {
-    throw new Error(error.message || "Couldn't check out the book.");
+    throw new Error(plainDbError(error.message, "Couldn't check out the book."));
   }
   return mapLoan(data as LoanRow);
 }
@@ -1310,7 +1313,7 @@ export async function returnBook(loanId: string): Promise<Loan> {
     p_loan_id: loanId,
   });
   if (error) {
-    throw new Error(error.message || "Couldn’t return book. Try again.");
+    throw new Error(plainDbError(error.message, "Couldn’t return book. Try again."));
   }
   const loan = mapLoan(data as LoanRow);
   // Charge the overdue fine for a late return. The book is already back, so
@@ -1365,7 +1368,7 @@ export async function renewLoan(loanId: string, extraDays = 7): Promise<Loan> {
     p_extra_days: extraDays,
   });
   if (error) {
-    throw new Error(error.message || "Couldn't extend the due date.");
+    throw new Error(plainDbError(error.message, "Couldn't extend the due date."));
   }
   return mapLoan(data as LoanRow);
 }
@@ -1734,7 +1737,7 @@ export async function getBorrowRequests(memberId?: string) {
       : query.in("status", ["pending", "ready", "approved"]);
     return query.order("placed_at", { ascending: false }).order("id");
   });
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(plainDbError(error.message, "Couldn’t load borrow requests. Try again."));
   return data.map((h) => ({
     id: h.id,
     bookId: h.book_id,
@@ -1813,7 +1816,7 @@ export async function approveBorrowRequest(id: string, reviewedBy: string) {
     .select("*")
     .single();
 
-  if (error) throw new Error(error.message || "Couldn’t approve request. Try again.");
+  if (error) throw new Error(plainDbError(error.message, "Couldn’t approve request. Try again."));
   const hold = mapHold(data);
 
   const [{ data: bookData, error: bookErr }, { data: memberData, error: memberErr }] = await Promise.all([
@@ -1851,7 +1854,7 @@ export async function rejectBorrowRequest(id: string, reviewedBy: string, reason
     .select("*")
     .single();
 
-  if (error) throw new Error(error.message || "Couldn’t reject request. Try again.");
+  if (error) throw new Error(plainDbError(error.message, "Couldn’t reject request. Try again."));
   const hold = mapHold(data);
 
   const [{ data: bookData, error: bookErr }, { data: memberData, error: memberErr }] = await Promise.all([
@@ -1890,7 +1893,7 @@ export async function cancelBorrowRequest(id: string, memberId: string) {
     .select("id")
     .single();
 
-  if (error) throw new Error(error.message || "Couldn’t cancel request. Try again.");
+  if (error) throw new Error(plainDbError(error.message, "Couldn’t cancel request. Try again."));
   return true;
 }
 
