@@ -22,13 +22,16 @@ function greetingFor(hour: number): string {
 
 export function Greeting({ name, role, subtitle }: { name: string; role: UserRole; subtitle: string }) {
   const first = name.trim().split(/\s+/)[0] || name;
+  // An account named just "Admin" would read "Good evening, Admin [Admin]":
+  // show the role badge only when it adds something.
+  const showRole = first.toLowerCase() !== roleLabel(role).toLowerCase();
   return (
     <header className="mb-5">
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="display text-3xl md:text-4xl">
           {greetingFor(new Date().getHours())}, {first}
         </h1>
-        <Badge tone={role === "admin" ? "info" : role === "librarian" ? "warn" : "ok"}>{roleLabel(role)}</Badge>
+        {showRole && <Badge tone={role === "admin" ? "info" : role === "librarian" ? "warn" : "ok"}>{roleLabel(role)}</Badge>}
       </div>
       <p className="text-muted mt-1 max-w-2xl text-sm">{subtitle}</p>
     </header>

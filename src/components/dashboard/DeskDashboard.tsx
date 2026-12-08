@@ -66,8 +66,8 @@ export function DeskDashboard({
         role={user.role}
         subtitle={
           user.role === "admin"
-            ? "Today's desk, plus accounts and system setup."
-            : "Today's desk: what went out, what came back, and what needs you."
+            ? "Today's work at the library desk, plus accounts and setup."
+            : "Today's work at the library desk: what went out, what came back, and what needs you."
         }
       />
 
