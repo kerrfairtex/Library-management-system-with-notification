@@ -15,7 +15,7 @@ function parseMemberType(value: unknown): MemberType {
 export async function GET() {
   const { user, response } = await requireCapability(
     "members.read",
-    "Only librarians and admins can view members."
+    "Only librarians and admins can see borrowers."
   );
   if (!user) return response;
 

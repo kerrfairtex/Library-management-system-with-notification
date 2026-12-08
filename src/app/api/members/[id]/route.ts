@@ -18,7 +18,7 @@ function parseMemberType(value: unknown): MemberType | undefined {
 export async function PATCH(request: Request, { params }: Params) {
   const { user, response } = await requireCapability(
     "members.write",
-    "Only librarians and admins can update members."
+    "Only librarians and admins can change borrowers."
   );
   if (!user) return response;
 

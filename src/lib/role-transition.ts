@@ -52,7 +52,7 @@ export async function changeUserRoleAtomically(
   args: { userId: string; nextRole: UserRole; actorId: string; idNumber?: string | null }
 ): Promise<{ data: unknown; error: { message: string } | null }> {
   if (!isUserRole(args.nextRole)) {
-    return { data: null, error: { message: "Invalid role." } };
+    return { data: null, error: { message: "That role can’t be used." } };
   }
   const params: Record<string, unknown> = {
     p_user_id: args.userId,

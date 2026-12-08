@@ -1596,7 +1596,7 @@ export async function createStaff(input: {
     const { error: undoError } = await db(supabase).from("users").delete().eq("id", row.id);
     if (undoError) {
       throw new Error(
-        "The account was created but its library membership could not be, and the account could not be removed. Delete it and try again."
+        "The account was made, but its borrower record wasn’t, and the account couldn’t be removed. Delete the account and try again."
       );
     }
     if (memberError.code === "23505") {

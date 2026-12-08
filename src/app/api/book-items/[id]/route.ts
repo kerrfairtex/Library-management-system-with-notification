@@ -52,7 +52,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { user, response } = await requireCapability(
     "books.write",
-    "Only librarians and admins can view book item notes."
+    "Only librarians and admins can see notes on book copies."
   );
   if (!user) return response;
 
