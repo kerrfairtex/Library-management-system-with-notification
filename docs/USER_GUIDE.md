@@ -85,7 +85,7 @@ Open [trac-library-bookshelf.vercel.app](https://trac-library-bookshelf.vercel.a
 **Behaviors:**
 
 - **Successful login** → redirects to `next` query-param URL, or `/` (dashboard)
-- **Invalid credentials** → red error banner: *"Invalid email or password."* (aria-live: assertive)
+- **Invalid credentials** → red error banner: *"Wrong email or password."* (aria-live: assertive)
 - **Account request not yet approved** → error: *"Your account is waiting for a librarian to approve it. Bring your school ID to the library desk."*
 - **Rate limit exceeded** → *"Too many login attempts. Try again later."* (HTTP 429, Retry-After header respected)
 - Password field has `aria-invalid` and `aria-describedby` set when an error is showing
@@ -1256,7 +1256,7 @@ No action buttons — read-only display.
 
 | Condition | Message |
 |---|---|
-| Invalid credentials | "Invalid email or password." |
+| Invalid credentials | "Wrong email or password." |
 | Account request not yet approved | "Your account is waiting for a librarian to approve it. Bring your school ID to the library desk." |
 | Rate limit (IP) | "Too many login attempts. Try again later." |
 | Rate limit (email) | "Too many login attempts for this account. Try again later." |

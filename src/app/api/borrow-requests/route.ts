@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
   // The requesting account must be active, not pending approval.
   if (await isAccountPending(user.email)) {
     return NextResponse.json(
-      { error: "Your account is awaiting librarian approval." },
+      { error: "Your account is waiting for a librarian to approve it. Bring your school ID to the library desk." },
       { status: 403 }
     );
   }
@@ -210,7 +210,7 @@ export async function PATCH(request: NextRequest) {
       const days = Number(body.days ?? loan_period_days);
       if (!Number.isInteger(days) || days < 1 || days > max_loan_days) {
         return NextResponse.json(
-          { error: `days must be an integer between 1 and ${max_loan_days}.` },
+          { error: `Days to borrow must be a whole number from 1 to ${max_loan_days}.` },
           { status: 400 }
         );
       }

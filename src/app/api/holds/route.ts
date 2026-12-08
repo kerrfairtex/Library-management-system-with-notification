@@ -88,7 +88,7 @@ export async function POST(request: NextRequest) {
       memberId = String(body.memberId ?? "").trim();
       if (!memberId) {
         return NextResponse.json(
-          { error: "memberId is required for staff placement." },
+          { error: "Choose a borrower first." },
           { status: 400 }
         );
       }
@@ -217,7 +217,7 @@ export async function PATCH(request: NextRequest) {
 
     if (!["cancel", "fulfill"].includes(action)) {
       return NextResponse.json(
-        { error: "action must be 'cancel' or 'fulfill'." },
+        { error: "That action can’t be used here." },
         { status: 400 }
       );
     }

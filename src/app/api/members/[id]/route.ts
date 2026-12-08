@@ -3,7 +3,7 @@ import { serverError } from "@/lib/server-error";
 import { requireCapability } from "@/lib/authz";
 import { deleteMember, updateMember } from "@/lib/store";
 import type { MemberType } from "@/lib/types";
-import { InputError } from "@/lib/academic";
+import { BORROWER_TYPE_PROBLEM, InputError } from "@/lib/academic";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -12,7 +12,7 @@ function parseMemberType(value: unknown): MemberType | undefined {
   if (value === "staff" || value === "student" || value === "faculty" || value === "teacher") {
     return value;
   }
-  throw new Error("Invalid member category.");
+  throw new Error(BORROWER_TYPE_PROBLEM);
 }
 
 export async function PATCH(request: Request, { params }: Params) {
@@ -81,7 +81,7 @@ export async function PATCH(request: Request, { params }: Params) {
       return NextResponse.json({ error: error.message }, { status: error.status });
     }
     const message = error instanceof Error ? error.message : "The borrower wasn’t updated. Try again.";
-    if (message === "Invalid member category." || message.includes("required") || message.includes("valid department ID") || message.includes("valid course ID")) {
+    if (message === BORROWER_TYPE_PROBLEM || message.includes("required") || message.includes("valid department ID") || message.includes("valid course ID")) {
       return NextResponse.json({ error: message }, { status: 400 });
     }
     if (message.includes("already exists")) {

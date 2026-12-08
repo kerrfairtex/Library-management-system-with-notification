@@ -2,7 +2,7 @@ export const siteConfig = {
   title: "TRAC Library — 3D Bookshelf",
   applicationName: "TRAC Library",
   description:
-    "Browse the TRAC Library collection on a tactile 3D bookshelf. Pull a book forward to see details and request to borrow it.",
+    "Look at TRAC Library books on a 3D bookshelf. Pull a book forward to see more, and ask to borrow it.",
   wordmark: "TRAC LIBRARY",
   collectionName: "INTERACTIVE 3D BOOKSHELF",
   /** Header lockup, sentence case (the uppercase wordmark is for covers). */

@@ -185,7 +185,7 @@ export default function LoansPage() {
                   </td>
                   <td>
                     {loan.status === "overdue" ? (
-                      <span className="font-semibold tabular-nums" title="Estimate. The final fine follows the borrower’s rules and is set when the book comes back.">
+                      <span className="font-semibold tabular-nums" title="This is only a guess. The final fine follows the borrower’s rules and is set when the book comes back.">
                         ₱{overdueFine(loan.dueAt)}
                       </span>
                     ) : (

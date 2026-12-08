@@ -32,7 +32,7 @@ export async function PATCH(request: Request, { params }: Params) {
       const { max_renewal_days } = await getCirculationSettings();
       if (!Number.isInteger(extraDays) || extraDays < 1 || extraDays > max_renewal_days) {
         return NextResponse.json(
-          { error: `extraDays must be an integer between 1 and ${max_renewal_days}.` },
+          { error: `Extra days must be a whole number from 1 to ${max_renewal_days}.` },
           { status: 400 }
         );
       }

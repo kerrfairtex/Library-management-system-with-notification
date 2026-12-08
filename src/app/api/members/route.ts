@@ -3,13 +3,13 @@ import { serverError } from "@/lib/server-error";
 import { requireCapability } from "@/lib/authz";
 import { createMember, listMembers } from "@/lib/store";
 import type { MemberType } from "@/lib/types";
-import { InputError, validateAcademicInput } from "@/lib/academic";
+import { BORROWER_TYPE_PROBLEM, InputError, validateAcademicInput } from "@/lib/academic";
 
 function parseMemberType(value: unknown): MemberType {
   if (value === "staff" || value === "student" || value === "faculty" || value === "teacher") {
     return value;
   }
-  throw new Error("Invalid member category.");
+  throw new Error(BORROWER_TYPE_PROBLEM);
 }
 
 export async function GET() {
@@ -83,7 +83,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: error.message }, { status: error.status });
     }
     const message = error instanceof Error ? error.message : "The borrower wasn’t added. Try again.";
-    if (message === "Invalid member category." || message.includes("required")) {
+    if (message === BORROWER_TYPE_PROBLEM || message.includes("required")) {
       return NextResponse.json({ error: message }, { status: 400 });
     }
     if (message.includes("already exists")) {

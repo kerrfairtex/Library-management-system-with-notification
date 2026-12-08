@@ -31,7 +31,7 @@ test("a payment must be more than ₱0, at most what's owed, at most two decimal
   assert.match(paymentProblem(60, 50)!, /more than the ₱50\.00 still owed/);
   assert.match(paymentProblem("abc", 50)!, /Enter the amount/);
   assert.match(paymentProblem(undefined, 50)!, /Enter the amount/);
-  assert.match(paymentProblem(1.234, 50)!, /two decimals/);
+  assert.match(paymentProblem(1.234, 50)!, /two numbers after the dot/);
 });
 
 test("'collected today' counts payments, not waived fines", () => {
