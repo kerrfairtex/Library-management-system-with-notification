@@ -80,7 +80,7 @@ export function AcademicSetup() {
         <p className="text-muted text-sm">
           Used when adding students. Set each course&apos;s department so a student can only be placed in a course
           their department offers, and its length so only valid year levels appear (a 4-year program offers 1st&ndash;4th
-          Year, plus Irregular and Graduate Student). Deactivate instead of deleting; existing student records keep
+          Year, plus Irregular and Graduate Student). Turn off instead of deleting; existing student records keep
           their values.
         </p>
       </div>
@@ -113,13 +113,13 @@ export function AcademicSetup() {
                   <tr key={d.id}>
                     <td className="font-semibold">{d.code}</td>
                     <td>{d.name}</td>
-                    <td><Badge tone={d.active ? "ok" : "warn"}>{d.active ? "Active" : "Inactive"}</Badge></td>
+                    <td><Badge tone={d.active ? "ok" : "warn"}>{d.active ? "Active" : "Turned off"}</Badge></td>
                     <td>
                       <div className="flex flex-wrap justify-end gap-2">
                       <Button variant="ghost" disabled={busy} onClick={() => rename("department", d)}>Rename</Button>
                       <Button variant="ghost" disabled={busy}
                         onClick={() => send("PATCH", { kind: "department", id: d.id, active: !d.active })}>
-                        {d.active ? "Deactivate" : "Activate"}
+                        {d.active ? "Turn off" : "Turn on"}
                       </Button>
                       </div>
                     </td>
@@ -163,7 +163,7 @@ export function AcademicSetup() {
                         onChange={(e) => send("PATCH", { kind: "course", id: c.id, departmentId: e.target.value || null })}>
                         <option value="">Any department</option>
                         {departments.map((d) => (
-                          <option key={d.id} value={d.id}>{d.code}{d.active ? "" : " (inactive)"}</option>
+                          <option key={d.id} value={d.id}>{d.code}{d.active ? "" : " (turned off)"}</option>
                         ))}
                       </select>
                       {c.departmentId && !deptCode(c.departmentId) ? <span className="text-xs"> unknown</span> : null}
@@ -176,13 +176,13 @@ export function AcademicSetup() {
                         {YEAR_CHOICES.map((n) => <option key={n} value={n}>{n}</option>)}
                       </select>
                     </td>
-                    <td><Badge tone={c.active ? "ok" : "warn"}>{c.active ? "Active" : "Inactive"}</Badge></td>
+                    <td><Badge tone={c.active ? "ok" : "warn"}>{c.active ? "Active" : "Turned off"}</Badge></td>
                     <td>
                       <div className="flex flex-wrap justify-end gap-2">
                       <Button variant="ghost" disabled={busy} onClick={() => rename("course", c)}>Rename</Button>
                       <Button variant="ghost" disabled={busy}
                         onClick={() => send("PATCH", { kind: "course", id: c.id, active: !c.active })}>
-                        {c.active ? "Deactivate" : "Activate"}
+                        {c.active ? "Turn off" : "Turn on"}
                       </Button>
                       </div>
                     </td>

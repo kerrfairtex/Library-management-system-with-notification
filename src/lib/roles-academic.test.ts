@@ -124,7 +124,7 @@ test("missing or newly-chosen inactive references are rejected; unchanged inacti
   ]);
   assert.deepEqual(
     academicReferenceProblems(chosen, { department: dept(D1, "ICS", false), course: course(D1, false) }),
-    ["Department ICS is inactive.", "Course BSIT is inactive."]
+    ["Department ICS is turned off.", "Course BSIT is turned off."]
   );
   assert.deepEqual(
     academicReferenceProblems(chosen, { department: dept(D1, "ICS", false), course: course(D1, false) }, chosen),

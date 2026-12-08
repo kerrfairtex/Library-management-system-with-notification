@@ -260,14 +260,14 @@ export function academicReferenceProblems(
   if (chosen.departmentId) {
     if (!department) problems.push("Selected department does not exist.");
     else if (!department.active && chosen.departmentId !== current.departmentId) {
-      problems.push(`Department ${department.code} is inactive.`);
+      problems.push(`Department ${department.code} is turned off.`);
     }
   }
   if (chosen.courseId) {
     if (!course) problems.push("Selected course does not exist.");
     else {
       if (!course.active && chosen.courseId !== current.courseId) {
-        problems.push(`Course ${course.code} is inactive.`);
+        problems.push(`Course ${course.code} is turned off.`);
       }
       if (course.departmentId && chosen.departmentId && course.departmentId !== chosen.departmentId) {
         const owner = departmentCodeOf(course.departmentId);
