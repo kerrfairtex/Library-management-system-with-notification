@@ -322,9 +322,9 @@ export default function HoldsPage() {
                         busyLabel="Lending…"
                         disabled={off("checkout")}
                         onClick={() => send(row, "checkout", {}, `Lent “${row.title}” to ${row.borrower}.`)}
-                        aria-label={`Lend ${row.title} to ${row.borrower}`}
+                        aria-label={`Check out ${row.title} to ${row.borrower}`}
                       >
-                        Lend
+                        Check out
                       </Button>
                     )}
                     {!row.isRequest && row.status === "pending" && !row.paused && (
@@ -342,7 +342,7 @@ export default function HoldsPage() {
                     )}
                     {!row.isRequest && row.status === "ready" && (
                       <ButtonLink href="/circulation/checkout" variant="primary">
-                        Lend
+                        Check out
                       </ButtonLink>
                     )}
                     {(row.status === "ready" || (!row.isRequest && row.status === "pending")) && (

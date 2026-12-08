@@ -249,13 +249,13 @@ export default function UserGuidelinesPage() {
             </p>
           </Topic>
 
-          <Topic title="Lend a book">
+          <Topic title="Check out">
             <ol className="ml-5 list-decimal">
               <li>
-                Go to <strong>Borrow &amp; return</strong>, then <strong>Lend a book</strong>.
+                Go to <strong>Borrow &amp; return</strong>, then <strong>Check out</strong>.
               </li>
               <li>Scan the borrower&apos;s card or ID, or type their name. Press <strong>Select</strong>.</li>
-              <li>Scan the book, or type the title. Press <strong>Lend</strong>.</li>
+              <li>Scan the book, or type the title. Press <strong>Check out</strong>.</li>
               <li>The page shows the due date. The borrower gets a notice.</li>
             </ol>
             <p>
@@ -291,7 +291,7 @@ export default function UserGuidelinesPage() {
                 <strong>Set aside a copy</strong> for the next person in line. They get a notice to pick it up.
               </li>
               <li>
-                When they come, press <strong>Lend</strong>.
+                When they come, press <strong>Check out</strong>.
               </li>
             </ul>
           </Topic>

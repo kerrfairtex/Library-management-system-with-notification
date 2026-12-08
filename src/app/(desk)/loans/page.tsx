@@ -98,7 +98,7 @@ export default function LoansPage() {
         action={
           canManageLoans ? (
             <ButtonLink href="/circulation/checkout" variant="primary">
-              Lend a book
+              Check out
             </ButtonLink>
           ) : undefined
         }
@@ -152,7 +152,7 @@ export default function LoansPage() {
             empty={
               query.trim()
                 ? { title: "No matches", body: "Try another book title, borrower name or ID number." }
-                : { title: "No borrowed books here", body: "Lend a book or pick another filter." }
+                : { title: "No borrowed books here", body: "Check out a book or pick another filter." }
             }
           >
             {filtered.map((loan) => {

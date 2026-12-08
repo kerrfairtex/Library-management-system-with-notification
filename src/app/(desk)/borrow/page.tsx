@@ -161,7 +161,7 @@ function BorrowInner() {
     <div>
       <PageHeader
         title="Borrow a book"
-        action={canManage ? <ButtonLink href="/circulation/checkout">Go to Lend a book</ButtonLink> : undefined}
+        action={canManage ? <ButtonLink href="/circulation/checkout">Go to Check out</ButtonLink> : undefined}
       />
 
       <Card title={book.title} className="mb-4">
@@ -196,7 +196,7 @@ function BorrowInner() {
           <EmptyState title="All copies are borrowed" body="Reserve it at the library desk. We'll hold the next copy that comes back." />
         </Card>
       ) : (
-        <Card title="Lend to a borrower">
+        <Card title="Check out to a borrower">
           <form onSubmit={borrow} className="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
             <FormField label="Borrower" required className="min-w-0">
               <select id="borrow-member" className="field" value={memberId} onChange={(e) => setMemberId(e.target.value)}>

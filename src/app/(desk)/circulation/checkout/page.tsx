@@ -103,7 +103,7 @@ export default function CheckoutPage() {
   if (!canManage) {
     return (
       <div>
-        <PageHeader title="Lend a book" />
+        <PageHeader title="Check out" />
         <Card>
           <EmptyState title="Librarians and admins only" body="This page is only available to library staff." />
         </Card>
@@ -114,7 +114,7 @@ export default function CheckoutPage() {
   return (
     <div>
       <PageHeader
-        title="Lend a book"
+        title="Check out"
         subtitle={selectedMember ? "Now search for the title to lend." : "Start with the borrower: scan their card or type a name or ID."}
         action={<ButtonLink href="/circulation/checkin">Switch to Return a book</ButtonLink>}
       />
@@ -193,7 +193,7 @@ export default function CheckoutPage() {
 
           {bookMatches.length > 0 && (
             <Card title="Matching titles" className="mb-4">
-              <Table caption="Matching titles" columns={["Title", "Author", "Barcode/ISBN", "Available", { label: "Lend", hideLabel: true }]}>
+              <Table caption="Matching titles" columns={["Title", "Author", "Barcode/ISBN", "Available", { label: "Check out", hideLabel: true }]}>
                 {bookMatches.map((b) => (
                   <tr key={b.id}>
                     <td className="font-semibold">{b.title}</td>
@@ -204,7 +204,7 @@ export default function CheckoutPage() {
                     </td>
                     <td>
                       <Button variant="primary" disabled={busy || b.availableCopies < 1} onClick={() => checkout(b.id)}>
-                        Lend
+                        Check out
                       </Button>
                     </td>
                   </tr>

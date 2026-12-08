@@ -25,7 +25,7 @@ TRAC Library is the web-based library management system of the **Tawi-Tawi Regio
 | `/members` | Students & members |
 | `/loans` | Borrow & return log |
 | `/circulation` | Borrow & return hub |
-| `/circulation/checkout` | Lend a book |
+| `/circulation/checkout` | Check out |
 | `/circulation/checkin` | Return desk |
 | `/holds` | Reservation list |
 | `/fines` | Fines desk |
@@ -207,7 +207,7 @@ The student dashboard shows:
 
 | Task | Where to go |
 |---|---|
-| Lend a book | `/circulation/checkout` |
+| Check out | `/circulation/checkout` |
 | Return a book | `/circulation/checkin` |
 | Extend a due date | `/loans` → Extend button |
 | Manage reservations | `/holds` → Fulfill or Cancel |
@@ -467,7 +467,7 @@ Three-card Koha-style layout. Each card groups related links.
 
 ---
 
-## 12. Lend a book
+## 12. Check out
 
 **Route:** `/circulation/checkout`
 
@@ -545,7 +545,7 @@ Scan or type a book's barcode/ISBN/title to return it.
 | Button | What it does |
 |---|---|
 | Return | Finds the borrowed book, returns the book |
-| Switch to Lend a book | Navigates to `/circulation/checkout` |
+| Switch to Check out | Navigates to `/circulation/checkout` |
 
 ### Steps
 
@@ -617,7 +617,7 @@ Toggle buttons: **all** · **active** · **overdue** · **returned**
 
 Overdue fine = **₱5.00 per day** (computed from first full day late). Displayed as `₱X` next to overdue borrowed books.
 
-### Lend a book Modal
+### Check out Modal
 
 **Button:** "Lend" (top-right of page, librarian/admin only)
 
@@ -1112,7 +1112,7 @@ The detailed `ProgressLibrary.tsx` component (Three.js scene) was not fully audi
 | Button | Result |
 |---|---|
 | Return | Finds borrowed book, PATCH return, adds row to results table |
-| Switch to Lend a book | Navigate to `/circulation/checkout` |
+| Switch to Check out | Navigate to `/circulation/checkout` |
 
 ### Borrowed books (`/loans`)
 
