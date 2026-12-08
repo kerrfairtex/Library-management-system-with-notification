@@ -37,7 +37,7 @@ export type BookItemsQuery =
  */
 export function parseBookItemsQuery(params: URLSearchParams): BookItemsQuery {
   const bookId = (params.get("bookId") ?? "").trim();
-  if (!bookId) return { ok: false, error: "Choose a title: bookId is required." };
+  if (!bookId) return { ok: false, error: "Choose a book first." };
   if (!UUID_RE.test(bookId)) return { ok: false, error: "Choose a book." };
   const raw = params.get("page");
   const page = raw === null || raw === "" ? 1 : Number(raw);
