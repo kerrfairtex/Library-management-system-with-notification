@@ -27,6 +27,7 @@ in the Supabase SQL editor. It only reads.
 | 20261208 plain account names | [`migrations/20261208_plain_account_names.sql`](../supabase/migrations/20261208_plain_account_names.sql) | 2026-12-06 | Directly, on project `wapnzuawqhekgkqpgphj` ("Success. No rows returned") |
 | 20261209 fine waivers | [`migrations/20261209_fine_waivers.sql`](../supabase/migrations/20261209_fine_waivers.sql) | 2026-12-06 | Directly, on project `wapnzuawqhekgkqpgphj` (success) |
 | 20261211 book covers | [`migrations/20261211_book_covers.sql`](../supabase/migrations/20261211_book_covers.sql) | 2026-12-07 | Directly, by the user (reported done) |
+| 20261212 checked-out notice | [`migrations/20261212_checked_out_notice.sql`](../supabase/migrations/20261212_checked_out_notice.sql) | 2026-12-08 | Directly, by the user (reported done) |
 
 ## Do not re-run
 
