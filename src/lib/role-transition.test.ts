@@ -121,5 +121,5 @@ test("invalid role is rejected before any database call", async () => {
     userId: "u-1", nextRole: "superadmin" as UserRole, actorId: "a-1",
   });
   assert.equal(called, false);
-  assert.match(result.error?.message ?? "", /Invalid role/);
+  assert.match(result.error?.message ?? "", /That role can’t be used/);
 });

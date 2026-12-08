@@ -438,7 +438,7 @@ export default function StaffPage() {
           )}
           {form.role === "student" && !editing && (
             <div className="space-y-3 rounded-lg border border-[var(--line)] p-3">
-              <p className="text-xs font-semibold">Student information (required)</p>
+              <p className="text-xs font-semibold">Student details (needed)</p>
               <StudentIdField value={form.studentId}
                 onChange={(studentId) => setForm((f) => ({ ...f, studentId }))} />
               <AcademicFields mode="student" master={master} value={form}

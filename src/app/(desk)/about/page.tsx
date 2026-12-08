@@ -42,8 +42,8 @@ export default function AboutPage() {
         <p>
           <strong>TRAC Library</strong> is the library website of{" "}
           <strong>Tawi-Tawi Regional Agricultural College</strong> in Bongao,
-          Tawi-Tawi, Philippines. It helps the library list its books, lend and
-          take back books, keep places in line for books, track fines, and send
+          Tawi-Tawi, Philippines. It helps the library list its books, check books
+          out and in, keep places in line for books, track fines, and send
           reminders. Students can also look at the books on a 3D bookshelf from
           a phone or computer.
         </p>

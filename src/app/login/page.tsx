@@ -33,7 +33,7 @@ function LoginForm() {
       // proxy middleware runs server-side and reads the freshly-set session cookie.
       window.location.assign(nextPath.startsWith("/") ? nextPath : "/");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Sign-in failed. Check your email and password.");
+      setError(err instanceof Error ? err.message : "Sign-in didn’t work. Check your email and password.");
     } finally {
       setBusy(false);
     }
