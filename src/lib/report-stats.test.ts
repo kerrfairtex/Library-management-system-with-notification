@@ -68,7 +68,7 @@ test("reports page: period picker, fines figures, CSV, honest about the 1,000 ca
   const page = read("src/app/(desk)/reports/page.tsx");
   assert.match(page, /PERIODS\.map\(/);
   assert.match(page, /finesForPeriod\(fines, start\)/);
-  assert.match(page, /Download CSV/);
+  assert.match(page, /Download list \(CSV\)/);
   assert.match(page, /hasMore/);
   assert.equal(/all-time/.test(page), false, "no 'all-time' figure taken from a capped list");
 });
