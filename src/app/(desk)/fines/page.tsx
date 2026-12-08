@@ -153,8 +153,8 @@ export default function FinesPage() {
       fine,
       { action: "pay", amount },
       left > 0
-        ? `Recorded ${peso(amount)} from ${nameOf(fine)}. ${peso(left)} is still owed.`
-        : `Recorded ${peso(amount)} from ${nameOf(fine)}. This fine is paid.`
+        ? `Saved a ${peso(amount)} payment from ${nameOf(fine)}. ${peso(left)} is still owed.`
+        : `Saved a ${peso(amount)} payment from ${nameOf(fine)}. This fine is paid.`
     );
   }
 
@@ -180,7 +180,7 @@ export default function FinesPage() {
     const mine = [...all].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     return (
       <div className="space-y-5">
-        <PageHeader title="My fines" subtitle="Your charges and payments. Pay at the library desk." />
+        <PageHeader title="My fines" subtitle="Your fines and payments. Pay at the library desk." />
         <StatGrid
           wide={2}
           loading={loading}
@@ -282,7 +282,7 @@ export default function FinesPage() {
           isEmpty={shown.length === 0}
           empty={
             query.trim()
-              ? { title: "No matches", body: "Try another borrower name, ID number or charge." }
+              ? { title: "No matches", body: "Try another borrower name, ID number, or what the fine is for." }
               : view === "owed"
                 ? { title: "Nobody owes anything", body: "New fines appear here when a book comes back late." }
                 : { title: "No fines here", body: "Pick another filter to see the rest." }

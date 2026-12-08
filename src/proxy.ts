@@ -78,7 +78,7 @@ export async function proxy(request: NextRequest) {
     !sameOrigin(request)
   ) {
     return NextResponse.json(
-      { error: "Cross-origin request rejected." },
+      { error: "This request came from another website, so it was stopped." },
       { status: 403 }
     );
   }

@@ -59,8 +59,8 @@ test("reference IDs must be UUIDs", () => {
     courseId: "BSIT", yearLevel: "1st Year", section: "A",
   });
   assert.equal(problems.length, 2);
-  assert.match(problems[0], /departmentId/);
-  assert.match(problems[1], /courseId/);
+  assert.match(problems[0], /department from the list/);
+  assert.match(problems[1], /course from the list/);
 });
 
 test("completeness audit flags each missing field on legacy rows", () => {

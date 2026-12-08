@@ -36,7 +36,7 @@ export default function AdminInsightsPage() {
       fetch(`/api/admin/user-statistics${query ? `?${query}` : ""}`),
       fetch("/api/admin/student-completeness"),
     ]).then(async ([statsRes, auditRes]) => {
-      if (!statsRes.ok || !auditRes.ok) throw new Error("Insights didn’t load.");
+      if (!statsRes.ok || !auditRes.ok) throw new Error("The account summary didn’t load.");
       const [s, a] = await Promise.all([statsRes.json(), auditRes.json()]);
       if (!cancelled) {
         setStats(s as UserStatistics);
@@ -58,7 +58,7 @@ export default function AdminInsightsPage() {
   if (session && !isAdmin) {
     return (
       <div>
-        <PageHeader title="Insights" />
+        <PageHeader title="Account summary" />
         <Card>
           <EmptyState title="Admins only" body="Ask an admin if you need these account numbers." />
         </Card>
@@ -69,7 +69,7 @@ export default function AdminInsightsPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Insights" subtitle="How many accounts there are, and which student records are missing details." />
+      <PageHeader title="Account summary" subtitle="How many accounts there are, and which student records are missing details." />
       {error && <ErrorState message={error} onRetry={retry} />}
       <KpiRow
         loading={loading}

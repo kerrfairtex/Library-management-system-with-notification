@@ -53,7 +53,7 @@ function cleanName(value: unknown): string {
 function cleanDepartmentId(value: unknown): string | null | undefined {
   if (value === undefined) return undefined;
   if (value === null || value === "") return null;
-  if (!isUuid(value)) throw new InputError("departmentId must be a valid department ID.");
+  if (!isUuid(value)) throw new InputError("Choose a department from the list.");
   return String(value).trim();
 }
 
@@ -66,7 +66,7 @@ function cleanProgramYears(value: unknown): number | null | undefined {
 
 function kindOf(value: unknown): "department" | "course" {
   if (value === "department" || value === "course") return value;
-  throw new InputError("kind must be 'department' or 'course'.");
+  throw new InputError("Choose department or course.");
 }
 
 function fail(error: unknown, fallback: string) {

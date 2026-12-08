@@ -353,7 +353,7 @@ export default function UserGuidelinesPage() {
                 <strong>User accounts</strong>: make, change or remove any account, including librarians and admins.
               </li>
               <li>
-                <strong>Insights</strong>: see how many accounts there are, and which student records are missing
+                <strong>Account summary</strong>: see how many accounts there are, and which student records are missing
                 details.
               </li>
               <li>

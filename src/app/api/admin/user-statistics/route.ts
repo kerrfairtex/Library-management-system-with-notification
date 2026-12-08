@@ -7,7 +7,7 @@ import { getUserStatistics } from "@/lib/store";
 export async function GET(request: Request) {
   const { response } = await requireCapability(
     "staff.manage",
-    "Only an admin can view account statistics."
+    "Only an admin can see the account summary."
   );
   if (response) return response;
 

@@ -1778,7 +1778,7 @@ export async function createBorrowRequest(bookId: string, memberId: string) {
     .maybeSingle();
 
   if (open?.data) {
-    throw new Error("You already have a pending request for this book (found by SELECT).");
+    throw new Error("You already asked to borrow this book. Wait for the librarian to answer.");
   }
 
   const { data, error } = await db(supabase)
@@ -1834,7 +1834,7 @@ export async function approveBorrowRequest(id: string, reviewedBy: string) {
   await db(supabase).from("notifications").insert({
     type: "borrow_request_approved",
     title: "Borrow request approved",
-    message: "Your book is approved, just go to the library",
+    message: "Your book is approved. Get it at the library desk.",
     related_id: hold.id,
     recipient_member_id: hold.memberId,
     audience: "member",
@@ -1907,7 +1907,7 @@ export async function checkoutFromBorrowRequest(id: string, days = 14, issuedBy?
     .maybeSingle();
 
   if (holdError || !holdData) {
-    throw new Error("Approved borrow request not found.");
+    throw new Error("We couldn’t find this approved request.");
   }
 
   const hold = mapHold(holdData as HoldRow);
@@ -2511,7 +2511,7 @@ async function assertDepartmentExists(departmentId: string | null | undefined) {
   if (!departmentId) return;
   const { data, error } = await db(supabase).from("departments").select("id").eq("id", departmentId).maybeSingle();
   throwIfError(error, "Couldn’t check department. Try again.");
-  if (!data) throw new InputError("Selected department does not exist.");
+  if (!data) throw new InputError("That department is no longer in the list. Choose another.");
 }
 
 function mapCourseRow(row: {

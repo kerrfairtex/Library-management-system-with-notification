@@ -105,7 +105,7 @@ export async function POST(request: NextRequest) {
     await supabase.from("notifications").insert({
       type: "borrow_request_submitted",
       title: "Borrow request submitted",
-      message: "You requested \"" + (bookRow.title ?? "the item") + "\". A librarian will review your request.",
+      message: "You requested \"" + (bookRow.title ?? "a book") + "\". A librarian will check your request.",
       related_id: hold.id,
       recipient_member_id: member.id,
       audience: "member",

@@ -94,10 +94,10 @@ test("valid student passes; non-students skip academic rules", () => {
 test("student fields are validated server-side", () => {
   const p = (o: Partial<typeof goodStudent>) => validateAcademicInput({ ...goodStudent, ...o }).join(" ");
   assert.match(p({ yearLevel: "9th Year" }), /yearLevel must be one of/);
-  assert.match(p({ section: "<script>" }), /section must be a short code/);
+  assert.match(p({ section: "<script>" }), /Section must be short/);
   assert.match(p({ studentId: "x" }), /Student ID Number must be 3 to 30/);
   assert.match(p({ studentId: "bad id with spaces" }), /Student ID Number must be 3 to 30/);
-  assert.match(p({ departmentId: "ICS" }), /valid department ID/);
+  assert.match(p({ departmentId: "ICS" }), /department from the list/);
   assert.match(p({ courseId: "" }), /courseId is required/);
   for (const y of YEAR_LEVELS) assert.equal(p({ yearLevel: y }), "");
   assert.equal(p({ section: "BSIT-1A" }), "");
@@ -119,8 +119,8 @@ test("course must belong to the chosen department when it has one", () => {
 test("missing or newly-chosen inactive references are rejected; unchanged inactive is allowed", () => {
   const chosen = { departmentId: D1, courseId: C1 };
   assert.deepEqual(academicReferenceProblems(chosen, { department: null, course: null }), [
-    "Selected department does not exist.",
-    "Selected course does not exist.",
+    "That department is no longer in the list. Choose another.",
+    "That course is no longer in the list. Choose another.",
   ]);
   assert.deepEqual(
     academicReferenceProblems(chosen, { department: dept(D1, "ICS", false), course: course(D1, false) }),
@@ -213,7 +213,7 @@ test("server rejects a year level beyond the course's program length", () => {
   assert.deepEqual(academicReferenceProblems({ departmentId: D1, courseId: C1, yearLevel: "Irregular" }, { department: d, course: c }), []);
   assert.deepEqual(
     academicReferenceProblems({ departmentId: D1, courseId: C1, yearLevel: "5th Year" }, { department: d, course: c }),
-    ["BSIT is a 4-year program; 5th Year is not available."]
+    ["BSIT has only 4 years, so 5th Year can’t be chosen."]
   );
 });
 
@@ -226,7 +226,7 @@ test("student year levels: 1st-6th, Irregular, Graduate Student", () => {
 test("faculty and teachers may record a department; it is shape-checked", () => {
   assert.deepEqual(validateAcademicInput({ memberType: "faculty", studentId: "EMP-001", departmentId: D1 }), []);
   assert.deepEqual(validateAcademicInput({ memberType: "faculty", studentId: "EMP-001" }), [], "department optional for faculty");
-  assert.match(validateAcademicInput({ memberType: "teacher", departmentId: "CIT" }).join(), /valid department ID/);
+  assert.match(validateAcademicInput({ memberType: "teacher", departmentId: "CIT" }).join(), /department from the list/);
   const store = read("src/lib/store.ts");
   assert.match(store, /const hasDepartment = DEPARTMENT_MEMBER_TYPES\.includes/);
 });
