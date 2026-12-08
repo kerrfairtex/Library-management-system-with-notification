@@ -60,3 +60,14 @@ export function publicOrigin(
   }
   return originFromSiteUrl(siteUrl) ?? new URL(requestUrl).origin;
 }
+
+/**
+ * Where to go after signing in. A page the person was heading to (?next=,
+ * e.g. a book's Borrow page) wins, made safe so it can't leave this site.
+ * Otherwise borrowers (students, faculty) go to the 3D bookshelf and staff
+ * to the desk home page.
+ */
+export function afterSignInPath(next: string | null | undefined, isBorrower: boolean): string {
+  if (next) return safeLocalPath(next);
+  return isBorrower ? "/shelf" : "/";
+}

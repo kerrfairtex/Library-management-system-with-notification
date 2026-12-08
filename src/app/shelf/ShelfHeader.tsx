@@ -3,7 +3,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { siteConfig } from "./site-config";
 
-type Viewer = { name: string };
+/** `borrower`: students and faculty, whose page is "My library", not the desk. */
+type Viewer = { name: string; borrower: boolean };
 
 /**
  * Fixed top bar of the 3D shelf: the college logo and library seal + "TRAC
@@ -38,9 +39,11 @@ export function ShelfHeader({
     let cancelled = false;
     fetch("/api/auth/me", { credentials: "include", cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { user?: { name?: string } | null } | null) => {
+      .then((data: { user?: { name?: string; role?: string } | null } | null) => {
         const name = data?.user?.name?.trim();
-        if (!cancelled && name) setViewer({ name });
+        const role = data?.user?.role ?? "";
+        const borrower = role === "student" || role === "faculty" || role === "teacher";
+        if (!cancelled && name) setViewer({ name, borrower });
       })
       .catch(() => {
         /* offline or not signed in: keep "Sign in" */
@@ -69,7 +72,7 @@ export function ShelfHeader({
       </div>
 
       {viewer ? (
-        <AccountMenu name={viewer.name} deskHref={deskHref} signOutAction={signOutAction} />
+        <AccountMenu name={viewer.name} borrower={viewer.borrower} deskHref={deskHref} signOutAction={signOutAction} />
       ) : (
         <div className="site-header__actions">
           {signUpHref && (
@@ -89,10 +92,12 @@ export function ShelfHeader({
 
 function AccountMenu({
   name,
+  borrower,
   deskHref,
   signOutAction,
 }: {
   name: string;
+  borrower: boolean;
   deskHref: string;
   signOutAction: string;
 }) {
@@ -139,7 +144,7 @@ function AccountMenu({
       {open && (
         <div className="account__menu" id={menuId}>
           <a className="account__item" href={deskHref}>
-            Open library desk
+            {borrower ? "My library" : "Open library desk"}
           </a>
           <form action={signOutAction} method="post">
             <button type="submit" className="account__item">

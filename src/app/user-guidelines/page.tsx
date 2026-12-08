@@ -140,6 +140,10 @@ export default function UserGuidelinesPage() {
                 <strong>Sign in</strong>.
               </li>
               <li>
+                Students and faculty start on the <strong>3D bookshelf</strong>. To see your borrowed books and fines,
+                press your name at the top, then <strong>My library</strong>. Staff start on the desk home page.
+              </li>
+              <li>
                 To sign out, open the account menu at the top right and choose <strong>Sign out</strong>.
               </li>
               <li>
