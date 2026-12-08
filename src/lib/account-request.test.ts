@@ -121,3 +121,15 @@ test("bookshelf links stay on this site, never the old Render copy", () => {
   const config = read("src/app/shelf/site-config.ts");
   assert.doesNotMatch(config, /NEXT_PUBLIC_LIBRARY_ORIGIN/);
 });
+
+test("account requests on Borrowers: approve turns the borrower on, reject leaves nothing behind", () => {
+  const page = readFileSync(join(process.env.TRAC_PROJECT_ROOT ?? process.cwd(), "src/app/(desk)/members/page.tsx".replace(/\.js$/, ".ts")), "utf8");
+  const approve = page.slice(page.indexOf("async function approveRequest"), page.indexOf("async function rejectRequest"));
+  assert.match(approve, /status: "active"/);
+  assert.match(approve, /if \(record && !record\.active\)[\s\S]*?active: true/, "faculty approval must turn the borrower record on too");
+  const reject = page.slice(page.indexOf("async function rejectRequest"), page.indexOf("async function onDelete"));
+  assert.ok(reject.indexOf("/api/members/") < reject.indexOf("/api/users/"), "borrower record removed before the account");
+  assert.match(page, /Waiting for approval/);
+  const form = readFileSync(join(process.env.TRAC_PROJECT_ROOT ?? process.cwd(), "src/app/request-account/page.tsx".replace(/\.js$/, ".ts")), "utf8");
+  assert.equal(/You can still send the request; the librarian adds it at the desk/.test(form), false, "students can't send without school details");
+});

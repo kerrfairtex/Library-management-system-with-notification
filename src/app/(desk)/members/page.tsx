@@ -83,6 +83,7 @@ export default function MembersPage() {
     () => (usersApi.data ?? []).filter((u) => u.status === "pending" && isPatron(u)),
     [usersApi.data]
   );
+  const waitingAccountIds = useMemo(() => new Set(requests.map((r) => r.id)), [requests]);
 
   // Deep link from the completeness audit: /members?edit=<memberId>.
   // Open the matching record once the list is loaded. State updates happen
@@ -255,9 +256,17 @@ export default function MembersPage() {
     setActionError(null);
     try {
       await apiJson(`/api/users/${person.id}`, { method: "PATCH", body: JSON.stringify({ status: "active" }) });
+      // Approving a student also turns on their borrower record in the
+      // database; approving faculty only turns on the sign-in. Turn the
+      // record on here too, or they could sign in but not borrow.
+      const record = (data ?? []).find((m) => m.userId === person.id);
+      if (record && !record.active) {
+        await apiJson(`/api/members/${record.id}`, { method: "PATCH", body: JSON.stringify({ active: true }) });
+      }
       await Promise.all([reload(), usersApi.reload()]);
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "The account wasn’t approved. Try again.");
+      void Promise.all([reload(), usersApi.reload()]);
     }
   }
 
@@ -271,10 +280,16 @@ export default function MembersPage() {
     if (!ok) return;
     setActionError(null);
     try {
+      // A request is two things: the waiting sign-in account and its
+      // turned-off borrower record. Remove the record first (so nothing is
+      // left behind and the account isn't blocked by it), then the account.
+      const record = (data ?? []).find((m) => m.userId === person.id);
+      if (record) await apiJson(`/api/members/${record.id}`, { method: "DELETE" });
       await apiJson(`/api/users/${person.id}`, { method: "DELETE" });
       await Promise.all([reload(), usersApi.reload()]);
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "The request wasn’t rejected. Try again.");
+      void reload();
     }
   }
 
@@ -494,8 +509,17 @@ export default function MembersPage() {
                     </td>
                     <td>{formatDate(member.joinedAt)}</td>
                     <td>
-                      <Badge tone={member.active ? "ok" : "warn"}>{member.active ? "Active" : "Turned off"}</Badge>
-                      <p className="mt-1 text-xs text-muted">{member.userId ? "Can sign in" : "No sign-in"}</p>
+                      {member.userId && waitingAccountIds.has(member.userId) ? (
+                        <>
+                          <Badge tone="warn">Waiting for approval</Badge>
+                          <p className="mt-1 text-xs text-muted">Approve at the top of this page</p>
+                        </>
+                      ) : (
+                        <>
+                          <Badge tone={member.active ? "ok" : "warn"}>{member.active ? "Active" : "Turned off"}</Badge>
+                          <p className="mt-1 text-xs text-muted">{member.userId ? "Can sign in" : "No sign-in"}</p>
+                        </>
+                      )}
                     </td>
                     <td>
                       <div className="flex flex-wrap justify-end gap-2">
@@ -504,9 +528,12 @@ export default function MembersPage() {
                             <Button variant="ghost" onClick={() => openEdit(member)}>
                               Edit
                             </Button>
-                            <Button variant="ghost" onClick={() => toggleActive(member)}>
-                              {member.active ? "Turn off" : "Turn on"}
-                            </Button>
+                            {/* A waiting request is turned on by Approve, not here. */}
+                            {!(member.userId && waitingAccountIds.has(member.userId)) && (
+                              <Button variant="ghost" onClick={() => toggleActive(member)}>
+                                {member.active ? "Turn off" : "Turn on"}
+                              </Button>
+                            )}
                             {canDeleteMembers && (
                               <Button variant="danger" onClick={() => onDelete(member)}>
                                 Delete

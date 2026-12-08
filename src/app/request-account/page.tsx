@@ -151,7 +151,9 @@ function RequestForm() {
 
           {master.error ? (
             <p className="field-hint">
-              The department list didn&apos;t load. You can still send the request; the librarian adds it at the desk.
+              {form.role === "student"
+                ? "The department list didn’t load. Students need it to send a request: reload the page in a moment, or ask at the library desk."
+                : "The department list didn’t load. You can still send the request; the department is optional for faculty."}
             </p>
           ) : (
             <AcademicFields
