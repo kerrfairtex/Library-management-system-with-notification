@@ -906,6 +906,37 @@ export async function getNotificationsData(filter?: NotificationFilter): Promise
   return ((data as NotificationRow[] | null) ?? []).map(mapNotification);
 }
 
+/**
+ * The notices an inbox shows: the newest `recent` plus every unread one (up
+ * to `unread`), newest first. The bell is on every page and refreshes every
+ * minute, so it must not load the whole history, which grows with every
+ * check out and check in.
+ */
+export async function getRecentNotifications(
+  filter: NotificationFilter,
+  limits: { recent: number; unread: number } = { recent: 100, unread: 300 }
+): Promise<Notification[]> {
+  const scoped = () => {
+    const query = db(supabase).from("notifications").select("*");
+    return filter.kind === "member"
+      ? query.eq("audience", "member").eq("recipient_member_id", filter.memberId)
+      : query.or("audience.eq.staff,recipient_member_id.is.null");
+  };
+  const [recent, unread] = await Promise.all([
+    scoped().order("created_at", { ascending: false }).order("id").limit(limits.recent),
+    scoped().eq("read", false).order("created_at", { ascending: false }).order("id").limit(limits.unread),
+  ]);
+  throwIfError(recent.error, "Couldn’t load notifications. Try again.");
+  throwIfError(unread.error, "Couldn’t load notifications. Try again.");
+  const byId = new Map<string, NotificationRow>();
+  for (const row of [...((recent.data as NotificationRow[] | null) ?? []), ...((unread.data as NotificationRow[] | null) ?? [])]) {
+    byId.set(row.id, row);
+  }
+  return [...byId.values()]
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    .map(mapNotification);
+}
+
 export async function createBook(
   input: Omit<Book, "id" | "availableCopies" | "createdAt" | "coverUrl">
 ): Promise<Book> {
