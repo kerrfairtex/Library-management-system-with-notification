@@ -104,7 +104,7 @@ export async function POST(request: NextRequest) {
     // Notify the student that the request was submitted.
     await supabase.from("notifications").insert({
       type: "borrow_request_submitted",
-      title: "Borrow request submitted",
+      title: "Borrow request sent",
       message: "You requested \"" + (bookRow.title ?? "a book") + "\". A librarian will check your request.",
       related_id: hold.id,
       recipient_member_id: member.id,
@@ -115,7 +115,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ request: hold }, { status: 201 });
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Couldn’t submit request. Try again." },
+      { error: error instanceof Error ? error.message : "Couldn’t send the request. Try again." },
       { status: 400 }
     );
   }
