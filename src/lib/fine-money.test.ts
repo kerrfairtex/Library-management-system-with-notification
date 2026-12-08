@@ -65,7 +65,7 @@ test("fines page: part payments, waive asks for a reason, filters and search", (
   const page = read("src/app/(desk)/fines/page.tsx");
   assert.match(page, /Take payment/);
   assert.equal(/Mark paid/.test(page), false);
-  assert.match(page, /label: "Reason \(kept with the fine\)"/);
+  assert.match(page, /label: "Reason for removing it"/);
   assert.match(page, /matchesQuery\(/);
   assert.match(page, /Collected today/);
 });

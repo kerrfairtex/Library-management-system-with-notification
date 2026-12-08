@@ -211,7 +211,7 @@ The student dashboard shows:
 | Check in | `/circulation/checkin` |
 | Extend a due date | `/loans` → Extend button |
 | Manage reservations | `/holds` → Fulfill or Cancel |
-| Manage fines | `/fines` → Mark paid or Waive |
+| Manage fines | `/fines` → Take payment or Remove fine |
 | Add a book | `/books` → Add book button |
 | Edit a book | `/books` → Edit button |
 | View reports | `/reports` |
@@ -696,14 +696,14 @@ Overdue fine = **₱5.00 per day** (computed from first full day late). Displaye
 | Date | Date fine was created |
 | Amount | Full fine amount |
 | Outstanding | Amount remaining; "settled" chip if paid |
-| Actions | Mark paid · Waive (only for unsettled fines) |
+| Actions | Take payment · Remove fine (only for unsettled fines) |
 
 ### Buttons
 
 | Button | What it does |
 |---|---|
 | Mark paid | `PATCH /api/fines { id, action: "pay" }` — marks fine as settled |
-| Waive | `PATCH /api/fines { id, action: "waive" }` — cancels the fine |
+| Remove fine | `PATCH /api/fines { id, action: "waive" }` — cancels the fine |
 
 ---
 
@@ -1136,7 +1136,7 @@ The detailed `ProgressLibrary.tsx` component (Three.js scene) was not fully audi
 | Button | Result |
 |---|---|
 | Mark paid | PATCH fine: pay (settles) |
-| Waive | PATCH fine: waive (cancels) |
+| Remove fine | PATCH fine: waive (cancels) |
 | Show settled (checkbox) | Toggles display of settled fines |
 
 ### Notifications (`/notifications`)

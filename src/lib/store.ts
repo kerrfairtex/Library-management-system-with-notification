@@ -2907,7 +2907,7 @@ export async function forgiveFine(
   if (result.error && isMissingColumnError(result.error)) {
     result = await db(supabase).from("fines").update(cleared).eq("id", id).select("*").single();
   }
-  throwIfError(result.error, "Couldn’t waive the fine. Try again.");
+  throwIfError(result.error, "Couldn’t remove the fine. Try again.");
   return mapFine(result.data as FineRow);
 }
 
