@@ -46,9 +46,9 @@ export function NotificationPrefsCard() {
   }
 
   return (
-    <Card title="Notification e-mails" anchorId="notifications">
+    <Card title="Notification emails" anchorId="notifications">
       <p className="text-muted mb-3 text-sm">
-        Every notice appears in your Notifications inbox. Choose which ones we also send by e-mail.
+        Every notice appears in your Notifications inbox. Choose which ones we also send by email.
       </p>
       {error ? (
         <ErrorState message={error} onRetry={reload} className="mb-0" />
@@ -59,10 +59,10 @@ export function NotificationPrefsCard() {
           {saveError && <ErrorState message={saveError} />}
           {saved && <Notice>Notification settings saved.</Notice>}
           {data && !data.available && (
-            <Notice tone="info">These settings aren’t switched on for the library yet. For now every notice is e-mailed.</Notice>
+            <Notice tone="info">These settings aren’t switched on for the library yet. For now every notice is sent by email.</Notice>
           )}
           <fieldset disabled={!data?.available || busy}>
-            <legend className="sr-only">E-mail me about</legend>
+            <legend className="sr-only">Email me about</legend>
             <ul className="divide-y divide-[var(--line)]">
               {options.map((o) => (
                 <li key={o.type} className="flex items-start gap-3 py-2">
@@ -91,7 +91,7 @@ export function NotificationPrefsCard() {
           </fieldset>
           <div className="flex justify-end">
             <Button type="submit" variant="primary" busy={busy} busyLabel="Saving…" disabled={!dirty || !data?.available}>
-              Save e-mail settings
+              Save email settings
             </Button>
           </div>
         </form>

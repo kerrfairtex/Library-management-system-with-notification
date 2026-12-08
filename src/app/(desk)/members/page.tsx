@@ -200,7 +200,7 @@ export default function MembersPage() {
       setOpen(false);
       await reload();
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : "Save failed");
+      setFormError(err instanceof Error ? err.message : "Not saved. Try again.");
     } finally {
       setBusy(false);
     }

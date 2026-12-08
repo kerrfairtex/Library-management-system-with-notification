@@ -276,7 +276,7 @@ export default function MyLoansPage() {
       <Card title="Reservations" anchorId="holds">
         <Table
           caption="Reservations"
-          columns={["Title", "Placed on", "Status", { label: "Actions", hideLabel: true }]}
+          columns={["Title", "Date reserved", "Status", { label: "Actions", hideLabel: true }]}
           {...state}
           isEmpty={holds.length === 0}
           empty={{ title: "No reservations", body: "If someone else has the book, reserve it. We’ll tell you when it’s ready." }}

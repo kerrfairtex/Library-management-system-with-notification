@@ -25,7 +25,7 @@ export async function GET(request: Request) {
     }
     return NextResponse.json({ error: "Not authorized." }, { status: 403 });
   } catch (error) {
-    return serverError("GET /api/fines", error, { error: error instanceof Error ? error.message : "Failed to load fines." }, 500);
+    return serverError("GET /api/fines", error, { error: error instanceof Error ? error.message : "Couldn’t load fines. Try again." }, 500);
   }
 }
 
@@ -53,6 +53,6 @@ export async function POST(request: Request) {
     });
     return NextResponse.json(fine, { status: 201 });
   } catch (error) {
-    return serverError("POST /api/fines", error, { error: error instanceof Error ? error.message : "Failed to create fine." }, 500);
+    return serverError("POST /api/fines", error, { error: error instanceof Error ? error.message : "Couldn’t create fine. Try again." }, 500);
   }
 }

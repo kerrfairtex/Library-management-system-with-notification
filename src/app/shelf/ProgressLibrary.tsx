@@ -236,7 +236,7 @@ export function ProgressLibrary() {
 
               <dl>
                 <div>
-                  <dt>Format</dt>
+                  <dt>Details</dt>
                   <dd>{selectedBook.format}</dd>
                 </div>
                 <div>
@@ -278,7 +278,7 @@ export function ProgressLibrary() {
           <span />
           <span />
         </div>
-        <p>{booksLoaded ? `Setting out ${books.length} books` : "Finding the books"}</p>
+        <p>{booksLoaded ? `Putting ${books.length} books on the shelf` : "Finding the books"}</p>
       </div>
 
       <p className="independent-note">{siteConfig.independentNote}</p>

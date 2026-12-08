@@ -47,7 +47,7 @@ export default function NotificationsPage() {
         action={
           <div className="flex flex-wrap gap-2">
           {isPatron(session?.user) && (
-            <ButtonLink href="/profile#notifications" variant="ghost">E-mail settings</ButtonLink>
+            <ButtonLink href="/profile#notifications" variant="ghost">Email settings</ButtonLink>
           )}
           <Button
             variant="primary"

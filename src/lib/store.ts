@@ -209,8 +209,8 @@ async function assertAcademicReferences(
       ? db(supabase).from("courses").select("*").eq("id", chosen.courseId).maybeSingle()
       : Promise.resolve({ data: null, error: null }),
   ]);
-  throwIfError(deptRes.error, "Failed to check department.");
-  throwIfError(courseRes.error, "Failed to check course.");
+  throwIfError(deptRes.error, "Couldn’t check department. Try again.");
+  throwIfError(courseRes.error, "Couldn’t check course. Try again.");
   const d = deptRes.data as { id: string; code: string; active: boolean } | null;
   const c = courseRes.data as {
     id: string; code: string; active: boolean; department_id?: string | null; program_years?: number | null;
@@ -249,7 +249,7 @@ async function assertIdNumberFree(
     .limit(1);
   if (exceptMemberId) query = query.neq("id", exceptMemberId);
   const { data, error } = await query;
-  throwIfError(error, "Failed to check ID number.");
+  throwIfError(error, "Couldn’t check ID number. Try again.");
   if (data && data.length > 0) {
     throw new InputError(duplicateIdNumberMessage(memberType), 409);
   }
@@ -269,7 +269,7 @@ export async function countOpenLoansForMember(memberId: string): Promise<number>
 /** Open loans of the member linked to a login account (0 when none is linked). */
 export async function countOpenLoansForUser(userId: string): Promise<number> {
   const { data, error } = await db(supabase).from("members").select("id").eq("user_id", userId).limit(1);
-  throwIfError(error, "Failed to load member.");
+  throwIfError(error, "Couldn’t load borrower. Try again.");
   const memberId = (data as { id: string }[] | null)?.[0]?.id;
   return memberId ? countOpenLoansForMember(memberId) : 0;
 }
@@ -413,7 +413,7 @@ async function insertNotification(
     .select("*")
     .single();
 
-  throwIfError(error, "Failed to create notification.");
+  throwIfError(error, "Couldn’t create notification. Try again.");
   return mapNotification(data as NotificationRow);
 }
 
@@ -562,7 +562,7 @@ export async function countReadyHoldsForOthers(bookId: string, memberId: string)
     .eq("book_id", bookId)
     .eq("status", "ready")
     .neq("member_id", memberId);
-  throwIfError(error, "Failed to check holds.");
+  throwIfError(error, "Couldn’t check reservations. Try again.");
   return count ?? 0;
 }
 
@@ -629,7 +629,7 @@ export async function getNotificationPrefs(memberId: string): Promise<{ prefs: N
     .eq("id", memberId)
     .maybeSingle();
   if (isMissingColumn(error)) return { prefs: parsePrefs(null), available: false };
-  throwIfError(error, "Failed to load notification settings.");
+  throwIfError(error, "Couldn’t load notification settings. Try again.");
   return { prefs: parsePrefs((data as { notification_prefs?: unknown } | null)?.notification_prefs), available: true };
 }
 
@@ -641,7 +641,7 @@ export async function saveNotificationPrefs(memberId: string, prefs: Notificatio
   if (isMissingColumn(error)) {
     throw new InputError("Notification settings aren't available yet. Ask the library desk.", 409);
   }
-  throwIfError(error, "Failed to save notification settings.");
+  throwIfError(error, "Couldn’t save notification settings. Try again.");
 }
 
 /**
@@ -669,8 +669,8 @@ async function loadNoticeStates(
           .in("member_id", [...new Set(holdRows.map((r) => r.recipient_member_id))])
       : Promise.resolve({ data: [], error: null }),
   ]);
-  if (loansRes.error) throw new Error(loansRes.error.message || "Failed to check loans for e-mail.");
-  if (holdsRes.error) throw new Error(holdsRes.error.message || "Failed to check holds for e-mail.");
+  if (loansRes.error) throw new Error(loansRes.error.message || "Couldn’t check borrowed books. Try again.");
+  if (holdsRes.error) throw new Error(holdsRes.error.message || "Couldn’t check reservations. Try again.");
   const loans = new Map<string, LoanState>();
   for (const l of (loansRes.data ?? []) as { id: string; status: string; returned_at: string | null; due_at: string }[]) {
     loans.set(l.id, { returned: l.status === "returned" || l.returned_at !== null, dueAt: l.due_at });
@@ -693,7 +693,7 @@ export async function remindExpiringHolds(now = new Date()): Promise<number> {
     .eq("status", "ready")
     .gt("expires_at", now.toISOString())
     .lte("expires_at", soon);
-  if (error) throw new Error(error.message || "Failed to load holds for reminders.");
+  if (error) throw new Error(error.message || "Couldn’t load reservations for reminders. Try again.");
   const rows = (data ?? []) as unknown as {
     id: string; book_id: string; member_id: string; expires_at: string; books: { title?: string } | null;
   }[];
@@ -708,7 +708,7 @@ export async function remindExpiringHolds(now = new Date()): Promise<number> {
       .eq("recipient_member_id", h.member_id)
       .eq("related_id", h.book_id)
       .gt("created_at", new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000).toISOString());
-    if (seenErr) throw new Error(seenErr.message || "Failed to check reminders.");
+    if (seenErr) throw new Error(seenErr.message || "Couldn’t check reminders. Try again.");
     if ((count ?? 0) > 0) continue;
     const { error: insErr } = await db(supabase).from("notifications").insert({
       type: "hold_expiring",
@@ -719,7 +719,7 @@ export async function remindExpiringHolds(now = new Date()): Promise<number> {
       audience: "member",
       read: false,
     });
-    if (insErr) throw new Error(insErr.message || "Failed to send the pickup reminder.");
+    if (insErr) throw new Error(insErr.message || "Couldn’t send the pickup reminder. Try again.");
     sent++;
   }
   return sent;
@@ -747,7 +747,7 @@ export async function dispatchNotificationEmails(limit = 200): Promise<EmailDisp
     .not("recipient_member_id", "is", null)
     .order("created_at", { ascending: true })
     .limit(limit);
-  if (error) throw new Error(error.message || "Failed to load notifications for e-mail.");
+  if (error) throw new Error(error.message || "Couldn’t load notifications. Try again.");
 
   const rows = (data ?? []) as {
     id: string; type: string; title: string; message: string; related_id: string | null; recipient_member_id: string;
@@ -765,7 +765,7 @@ export async function dispatchNotificationEmails(limit = 200): Promise<EmailDisp
     // Before 20261126_notification_prefs.sql: nobody has opted out yet.
     membersRes = await db(supabase).from("members").select("id, name, email").in("id", memberIds);
   }
-  if (membersRes.error) throw new Error(membersRes.error.message || "Failed to load members for e-mail.");
+  if (membersRes.error) throw new Error(membersRes.error.message || "Couldn’t load borrowers. Try again.");
   const byId = new Map(
     (membersRes.data ?? []).map(
       (m) => [m.id, { ...m, prefs: parsePrefs(m.notification_prefs) }]
@@ -781,7 +781,7 @@ export async function dispatchNotificationEmails(limit = 200): Promise<EmailDisp
       .eq("id", row.id)
       .is("emailed_at", null)
       .select("id");
-    if (claimErr) throw new Error(claimErr.message || "Failed to claim notification for e-mail.");
+    if (claimErr) throw new Error(claimErr.message || "Couldn’t send the notice. Try again.");
     if (!claimed || (claimed as unknown[]).length === 0) continue;
 
     // Re-check just before sending: the claim stays, so a notice that is no
@@ -824,7 +824,7 @@ export async function getOutstandingFines(memberId: string): Promise<number> {
     .select("amount_outstanding")
     .eq("member_id", memberId)
     .gt("amount_outstanding", 0);
-  if (error) throw new Error(error.message || "Failed to load fines.");
+  if (error) throw new Error(error.message || "Couldn’t load fines. Try again.");
   return ((data ?? []) as { amount_outstanding: number | string }[]).reduce(
     (sum, f) => sum + Number(f.amount_outstanding),
     0
@@ -847,7 +847,7 @@ export async function listBooks(): Promise<Book[]> {
   const { data, error } = await fetchAllRows(() =>
     db(supabase).from("books").select("*").order("created_at", { ascending: false }).order("id")
   );
-  throwIfError(error, "Failed to load books.");
+  throwIfError(error, "Couldn’t load books. Try again.");
   return ((data as BookRow[] | null) ?? []).map(mapBook);
 }
 
@@ -855,7 +855,7 @@ export async function listMembers(): Promise<Member[]> {
   const { data, error } = await fetchAllRows(() =>
     db(supabase).from("members").select("*").order("joined_at", { ascending: false }).order("id")
   );
-  throwIfError(error, "Failed to load members.");
+  throwIfError(error, "Couldn’t load borrowers. Try again.");
   return ((data as MemberRow[] | null) ?? []).map(mapMember);
 }
 
@@ -870,8 +870,8 @@ export async function getLoansData(): Promise<{
     fetchAllRows(() => db(supabase).from("members").select("*").order("id")),
   ]);
   throwIfError(loansRes.error, "Couldn't load borrowed books.");
-  throwIfError(booksRes.error, "Failed to load books.");
-  throwIfError(membersRes.error, "Failed to load members.");
+  throwIfError(booksRes.error, "Couldn’t load books. Try again.");
+  throwIfError(membersRes.error, "Couldn’t load borrowers. Try again.");
   return {
     loans: ((loansRes.data as LoanRow[] | null) ?? []).map(mapLoan),
     books: ((booksRes.data as BookRow[] | null) ?? []).map(mapBook),
@@ -898,7 +898,7 @@ export async function getNotificationsData(filter?: NotificationFilter): Promise
     }
     return query.order("created_at", { ascending: false }).order("id");
   });
-  throwIfError(error, "Failed to load notifications.");
+  throwIfError(error, "Couldn’t load notifications. Try again.");
   return ((data as NotificationRow[] | null) ?? []).map(mapNotification);
 }
 
@@ -921,7 +921,7 @@ export async function createBook(
   };
 
   const { data, error } = await db(supabase).from("books").insert(row).select("*").single();
-  throwIfError(error, "Failed to create book.");
+  throwIfError(error, "Couldn’t create book. Try again.");
 
   const book = mapBook(data as BookRow);
   await insertNotification(
@@ -942,7 +942,7 @@ export async function updateBook(
     .select("*")
     .eq("id", id)
     .maybeSingle();
-  throwIfError(fetchError, "Failed to load book.");
+  throwIfError(fetchError, "Couldn’t load book. Try again.");
   if (!existing) return null;
 
   const book = mapBook(existing as BookRow);
@@ -973,7 +973,7 @@ export async function updateBook(
     .eq("id", id)
     .select("*")
     .single();
-  throwIfError(error, "Failed to update book.");
+  throwIfError(error, "Couldn’t update book. Try again.");
 
   const updated = mapBook(data as BookRow);
   if (updated.availableCopies === 0) {
@@ -1001,7 +1001,7 @@ export async function setBookCover(
     .select("*")
     .eq("id", id)
     .maybeSingle();
-  throwIfError(fetchError, "Failed to load book.");
+  throwIfError(fetchError, "Couldn’t load book. Try again.");
   if (!existing) return null;
   const previous = (existing as BookRow).cover_url ?? null;
 
@@ -1014,7 +1014,7 @@ export async function setBookCover(
   if (error && /cover_url/.test(error.message ?? "")) {
     throw new Error(COVER_NOT_SET_UP);
   }
-  throwIfError(error, "Failed to save the book picture.");
+  throwIfError(error, "Couldn’t save the book picture. Try again.");
   return { book: mapBook(data as BookRow), previous };
 }
 
@@ -1045,11 +1045,11 @@ export async function deleteBook(id: string): Promise<boolean> {
     .from("loans")
     .select("status")
     .eq("book_id", id);
-  throwIfError(loanError, "Failed to check book loans.");
+  throwIfError(loanError, "Couldn’t check borrowed copies. Try again.");
   assertNoLoanHistory(loans as Pick<LoanRow, "status">[] | null, "book");
 
   const { data, error } = await db(supabase).from("books").delete().eq("id", id).select("id");
-  throwIfError(error, "Failed to delete book.");
+  throwIfError(error, "Couldn’t delete book. Try again.");
   return Boolean(data && data.length > 0);
 }
 
@@ -1114,7 +1114,7 @@ export async function createMember(
   if (error && error.code === "23505") {
     throw new InputError(memberUniqueViolationMessage(error.message, memberType), 409);
   }
-  throwIfError(error, "Failed to create member.");
+  throwIfError(error, "Couldn’t create borrower. Try again.");
 
   const member = mapMember(data as MemberRow);
   const label =
@@ -1139,7 +1139,7 @@ export async function updateMember(
     .select("*")
     .eq("id", id)
     .maybeSingle();
-  throwIfError(fetchError, "Failed to load member.");
+  throwIfError(fetchError, "Couldn’t load borrower. Try again.");
   if (!existing) return null;
 
   const current = mapMember(existing as MemberRow);
@@ -1260,7 +1260,7 @@ export async function updateMember(
   if (error && error.code === "23505") {
     throw new InputError(memberUniqueViolationMessage(error.message, nextType), 409);
   }
-  throwIfError(error, "Failed to update member.");
+  throwIfError(error, "Couldn’t update borrower. Try again.");
   return mapMember(data as MemberRow);
 }
 
@@ -1269,11 +1269,11 @@ export async function deleteMember(id: string): Promise<boolean> {
     .from("loans")
     .select("status")
     .eq("member_id", id);
-  throwIfError(loanError, "Failed to check member loans.");
+  throwIfError(loanError, "Couldn’t check the borrower’s books. Try again.");
   assertNoLoanHistory(loans as Pick<LoanRow, "status">[] | null, "member");
 
   const { data, error } = await db(supabase).from("members").delete().eq("id", id).select("id");
-  throwIfError(error, "Failed to delete member.");
+  throwIfError(error, "Couldn’t delete borrower. Try again.");
   return Boolean(data && data.length > 0);
 }
 
@@ -1310,7 +1310,7 @@ export async function returnBook(loanId: string): Promise<Loan> {
     p_loan_id: loanId,
   });
   if (error) {
-    throw new Error(error.message || "Failed to return book.");
+    throw new Error(error.message || "Couldn’t return book. Try again.");
   }
   const loan = mapLoan(data as LoanRow);
   // Charge the overdue fine for a late return. The book is already back, so
@@ -1381,7 +1381,7 @@ export async function markNotificationRead(id: string, scope: NotificationScope)
       ? base.eq("recipient_member_id", scope.memberId).eq("audience", "member")
       : base.or("audience.eq.staff,recipient_member_id.is.null");
   const { data, error } = await scoped.select("*").maybeSingle();
-  throwIfError(error, "Failed to mark notification read.");
+  throwIfError(error, "Couldn’t mark notification read. Try again.");
   return data ? mapNotification(data as NotificationRow) : null;
 }
 
@@ -1392,7 +1392,7 @@ export async function markAllNotificationsRead(scope: NotificationScope): Promis
       ? base.eq("recipient_member_id", scope.memberId).eq("audience", "member")
       : base.or("audience.eq.staff,recipient_member_id.is.null");
   const { data, error } = await scoped.select("id");
-  throwIfError(error, "Failed to mark notifications read.");
+  throwIfError(error, "Couldn’t mark notifications read. Try again.");
   return (data ?? []).length;
 }
 
@@ -1418,7 +1418,7 @@ export async function authenticateUser(
     .ilike("email", escapeLike(email.trim()))
     .maybeSingle();
 
-  throwIfError(error, "Failed to look up user in Supabase.");
+  throwIfError(error, "Couldn’t check the account. Try again.");
   if (!data) return null;
   const user = mapUser(data as UserRow);
   if (!verifyPassword(password, user.passwordHash)) return null;
@@ -1453,7 +1453,7 @@ export async function listStaff(): Promise<PublicUser[]> {
       .order("created_at", { ascending: true })
       .order("id")
   );
-  throwIfError(error, "Failed to load staff accounts.");
+  throwIfError(error, "Couldn’t load accounts. Try again.");
   return ((data as UserRow[] | null) ?? []).map((row) => toPublicUser(mapUser(row)));
 }
 
@@ -1461,7 +1461,7 @@ export async function listStaff(): Promise<PublicUser[]> {
 export async function countAdmins(): Promise<number> {
   const { data, error } = await db(supabase)
     .from("users").select("id").eq("role", "admin").eq("status", "active");
-  throwIfError(error, "Failed to count active admins.");
+  throwIfError(error, "Couldn’t count active admins. Try again.");
   return data?.length ?? 0;
 }
 
@@ -1504,7 +1504,7 @@ export async function createStaff(input: {
     .select("id")
     .ilike("email", escapeLike(email))
     .maybeSingle();
-  throwIfError(clashError, "Failed to check existing accounts.");
+  throwIfError(clashError, "Couldn’t check existing accounts. Try again.");
   if (clash) throw new InputError("An account with that email already exists.", 409);
 
   let existing: Member | null = null;
@@ -1541,7 +1541,7 @@ export async function createStaff(input: {
   if (error && error.code === "23505") {
     throw new InputError("An account with that email already exists.", 409);
   }
-  throwIfError(error, "Failed to create staff account.");
+  throwIfError(error, "Couldn’t create account. Try again.");
   const created = toPublicUser(mapUser(data as UserRow));
   if (!isPatronRole) return created;
 
@@ -1627,7 +1627,7 @@ export async function updateStaff(
     .eq("id", id)
     .select("*")
     .maybeSingle();
-  throwIfError(error, "Failed to update staff account.");
+  throwIfError(error, "Couldn’t update account. Try again.");
   if (!data) return null;
   if (approving) {
     const { error: memberError } = await db(supabase).from("members").update({ active: true }).eq("user_id", id);
@@ -1640,7 +1640,7 @@ export async function updateStaff(
 
 export async function deleteStaff(id: string): Promise<boolean> {
   const { data, error } = await db(supabase).from("users").delete().eq("id", id).select("id");
-  throwIfError(error, "Failed to delete staff account.");
+  throwIfError(error, "Couldn’t delete account. Try again.");
   return Boolean(data && data.length > 0);
 }
 
@@ -1667,7 +1667,7 @@ export async function updateOwnProfile(
     .eq("id", id)
     .select("*")
     .maybeSingle();
-  throwIfError(error, "Failed to update profile.");
+  throwIfError(error, "Couldn’t update profile. Try again.");
   if (!data) return null;
   return mapUser(data as UserRow);
 }
@@ -1813,7 +1813,7 @@ export async function approveBorrowRequest(id: string, reviewedBy: string) {
     .select("*")
     .single();
 
-  if (error) throw new Error(error.message || "Failed to approve request.");
+  if (error) throw new Error(error.message || "Couldn’t approve request. Try again.");
   const hold = mapHold(data);
 
   const [{ data: bookData, error: bookErr }, { data: memberData, error: memberErr }] = await Promise.all([
@@ -1822,7 +1822,7 @@ export async function approveBorrowRequest(id: string, reviewedBy: string) {
   ]);
 
   if (bookErr || memberErr) {
-    throw new Error("Failed to load book or member info.");
+    throw new Error("Couldn’t load the book or borrower. Try again.");
   }
 
   const title = (bookData as { title?: string }).title ?? "your requested title";
@@ -1851,7 +1851,7 @@ export async function rejectBorrowRequest(id: string, reviewedBy: string, reason
     .select("*")
     .single();
 
-  if (error) throw new Error(error.message || "Failed to reject request.");
+  if (error) throw new Error(error.message || "Couldn’t reject request. Try again.");
   const hold = mapHold(data);
 
   const [{ data: bookData, error: bookErr }, { data: memberData, error: memberErr }] = await Promise.all([
@@ -1860,7 +1860,7 @@ export async function rejectBorrowRequest(id: string, reviewedBy: string, reason
   ]);
 
   if (bookErr || memberErr) {
-    throw new Error("Failed to load book or member info.");
+    throw new Error("Couldn’t load the book or borrower. Try again.");
   }
 
   const title = (bookData as { title?: string }).title ?? "your requested title";
@@ -1890,7 +1890,7 @@ export async function cancelBorrowRequest(id: string, memberId: string) {
     .select("id")
     .single();
 
-  if (error) throw new Error(error.message || "Failed to cancel request.");
+  if (error) throw new Error(error.message || "Couldn’t cancel request. Try again.");
   return true;
 }
 
@@ -1969,7 +1969,7 @@ export async function listFines(memberId?: string): Promise<Fine[]> {
     if (memberId) query = query.eq("member_id", memberId);
     return query.order("created_at", { ascending: false }).order("id");
   });
-  throwIfError(error, "Failed to load fines.");
+  throwIfError(error, "Couldn’t load fines. Try again.");
   return ((data as FineRow[] | null) ?? []).map(mapFine);
 }
 
@@ -1978,8 +1978,8 @@ export async function getFinesData(): Promise<{ fines: Fine[]; members: Member[]
     fetchAllRows(() => db(supabase).from("fines").select("*").order("created_at", { ascending: false }).order("id")),
     fetchAllRows(() => db(supabase).from("members").select("*").order("id")),
   ]);
-  throwIfError(finesRes.error, "Failed to load fines.");
-  throwIfError(membersRes.error, "Failed to load members.");
+  throwIfError(finesRes.error, "Couldn’t load fines. Try again.");
+  throwIfError(membersRes.error, "Couldn’t load borrowers. Try again.");
   return {
     fines: ((finesRes.data as FineRow[] | null) ?? []).map(mapFine),
     members: ((membersRes.data as MemberRow[] | null) ?? []).map(mapMember),
@@ -2001,7 +2001,7 @@ export async function createFine(input: Omit<Fine, "id" | "createdAt" | "paidAt"
   };
 
   const { data, error } = await db(supabase).from("fines").insert(row).select("*").single();
-  throwIfError(error, "Failed to create fine.");
+  throwIfError(error, "Couldn’t create fine. Try again.");
   return mapFine(data as FineRow);
 }
 
@@ -2065,9 +2065,9 @@ export async function listBookItemsPage(
   // A page past the end (e.g. after deleting the last copy on the last page)
   // is PGRST103 "Requested range not satisfiable": treat it as empty.
   const pastEnd = pageRes.error?.code === "PGRST103";
-  if (!pastEnd) throwIfError(pageRes.error, "Failed to load book items.");
-  throwIfError(totalRes.error, "Failed to count book items.");
-  throwIfError(availableRes.error, "Failed to count available book items.");
+  if (!pastEnd) throwIfError(pageRes.error, "Couldn’t load book copies. Try again.");
+  throwIfError(totalRes.error, "Couldn’t count book copies. Try again.");
+  throwIfError(availableRes.error, "Couldn’t count available book copies. Try again.");
   return {
     items: pastEnd ? [] : ((pageRes.data as BookItemRow[] | null) ?? []).map(mapBookItem),
     total: totalRes.count ?? 0,
@@ -2079,7 +2079,7 @@ export async function listBookItemsPage(
 
 export async function getBookById(id: string): Promise<Book | null> {
   const { data, error } = await db(supabase).from("books").select("*").eq("id", id).maybeSingle();
-  throwIfError(error, "Failed to load the title.");
+  throwIfError(error, "Couldn’t load the book. Try again.");
   return data ? mapBook(data as BookRow) : null;
 }
 
@@ -2112,8 +2112,8 @@ export async function listPublicCopiesPage(
       .not("status", "in", hidden),
   ]);
   const pastEnd = pageRes.error?.code === "PGRST103";
-  if (!pastEnd) throwIfError(pageRes.error, "Failed to load copies.");
-  throwIfError(totalRes.error, "Failed to count copies.");
+  if (!pastEnd) throwIfError(pageRes.error, "Couldn’t load copies. Try again.");
+  throwIfError(totalRes.error, "Couldn’t count copies. Try again.");
   const items = pastEnd ? [] : ((pageRes.data as BookItemRow[] | null) ?? []).map(mapBookItem);
 
   const dueByItem: Record<string, string> = {};
@@ -2124,7 +2124,7 @@ export async function listPublicCopiesPage(
       .select("item_id, due_at")
       .in("item_id", onLoan)
       .neq("status", "returned");
-    throwIfError(error, "Failed to load due dates.");
+    throwIfError(error, "Couldn’t load due dates. Try again.");
     for (const row of (data ?? []) as { item_id: string; due_at: string }[]) {
       dueByItem[row.item_id] = row.due_at;
     }
@@ -2140,7 +2140,7 @@ export async function countWaitingHolds(bookId: string): Promise<number> {
     .eq("book_id", bookId)
     .eq("kind", "hold")
     .eq("status", "pending");
-  throwIfError(error, "Failed to count holds.");
+  throwIfError(error, "Couldn’t count reservations. Try again.");
   return count ?? 0;
 }
 
@@ -2158,7 +2158,7 @@ export async function listRelatedBooks(book: Book, limit: number): Promise<Book[
     .order("available_copies", { ascending: false })
     .order("title", { ascending: true })
     .limit(limit);
-  throwIfError(error, "Failed to load related titles.");
+  throwIfError(error, "Couldn’t load related books. Try again.");
   return ((data as BookRow[] | null) ?? []).map(mapBook);
 }
 
@@ -2168,7 +2168,7 @@ export async function getBookItemsByBookId(bookId: string): Promise<BookItem[]> 
     .select("*")
     .eq("book_id", bookId)
     .order("created_at", { ascending: false });
-  throwIfError(error, "Failed to load book items.");
+  throwIfError(error, "Couldn’t load book copies. Try again.");
   return ((data as BookItemRow[] | null) ?? []).map(mapBookItem);
 }
 
@@ -2187,13 +2187,13 @@ export async function createBookItem(input: Omit<BookItem, "id" | "createdAt">):
   };
 
   const { data, error } = await db(supabase).from("book_items").insert(row).select("*").single();
-  throwIfError(error, "Failed to create book item.");
+  throwIfError(error, "Couldn’t create book copy. Try again.");
   return mapBookItem(data as BookItemRow);
 }
 
 export async function deleteBookItem(id: string): Promise<boolean> {
   const { data, error } = await db(supabase).from("book_items").delete().eq("id", id).select("id");
-  throwIfError(error, "Failed to delete book item.");
+  throwIfError(error, "Couldn’t delete book copy. Try again.");
   return Boolean(data && data.length > 0);
 }
 
@@ -2336,7 +2336,7 @@ export async function getRenewalContext(
     db(supabase).from("books").select("id, available_copies").in("id", ids),
   ]);
   throwIfError(holdsRes.error, "Couldn't load reservations.");
-  throwIfError(booksRes.error, "Failed to load titles.");
+  throwIfError(booksRes.error, "Couldn’t load books. Try again.");
   for (const h of holdsRes.data) context[h.book_id].waitingHolds += 1;
   for (const b of (booksRes.data ?? []) as { id: string; available_copies: number }[]) {
     context[b.id].availableCopies = b.available_copies ?? 0;
@@ -2393,10 +2393,10 @@ export async function getLibraryData(): Promise<LibraryData> {
       fetchAllRows(() => db(supabase).from("circulation_rules").select("*").order("member_type", { ascending: true }).order("id")),
     ]);
 
-  throwIfError(booksRes.error, "Failed to load books.");
-  throwIfError(membersRes.error, "Failed to load members.");
+  throwIfError(booksRes.error, "Couldn’t load books. Try again.");
+  throwIfError(membersRes.error, "Couldn’t load borrowers. Try again.");
   throwIfError(loansRes.error, "Couldn't load borrowed books.");
-  throwIfError(notificationsRes.error, "Failed to load notifications.");
+  throwIfError(notificationsRes.error, "Couldn’t load notifications. Try again.");
   // users table is optional for deployments that only store library data
   const users =
     usersRes.error
@@ -2448,7 +2448,7 @@ function isActiveRow(row: { active?: boolean | null }): boolean {
 export async function listDepartments(includeInactive = false): Promise<Department[]> {
   const { data, error } = await db(supabase).from("departments").select("*")
     .order("code", { ascending: true });
-  throwIfError(error, "Failed to load departments.");
+  throwIfError(error, "Couldn’t load departments. Try again.");
   return ((data ?? []) as (Omit<Department, "active"> & { active?: boolean | null })[])
     .filter((d) => includeInactive || isActiveRow(d))
     .map((d) => ({
@@ -2464,7 +2464,7 @@ export async function listCourses(includeInactive = false): Promise<Course[]> {
   // courses.department_id (departmentId is then null = unmapped).
   const { data, error } = await db(supabase).from("courses").select("*")
     .order("code", { ascending: true });
-  throwIfError(error, "Failed to load courses.");
+  throwIfError(error, "Couldn’t load courses. Try again.");
   return ((data ?? []) as Parameters<typeof mapCourseRow>[0][])
     .filter((c) => includeInactive || isActiveRow(c))
     .map(mapCourseRow);
@@ -2507,7 +2507,7 @@ export async function updateDepartment(
 async function assertDepartmentExists(departmentId: string | null | undefined) {
   if (!departmentId) return;
   const { data, error } = await db(supabase).from("departments").select("id").eq("id", departmentId).maybeSingle();
-  throwIfError(error, "Failed to check department.");
+  throwIfError(error, "Couldn’t check department. Try again.");
   if (!data) throw new InputError("Selected department does not exist.");
 }
 
@@ -2561,7 +2561,7 @@ export async function countDepartmentCourseMismatches(): Promise<number> {
     db(supabase).from("members").select("department_id,course_id").eq("member_type", "student"),
     listCourses(true),
   ]);
-  throwIfError(mErr, "Failed to load members.");
+  throwIfError(mErr, "Couldn’t load borrowers. Try again.");
   const owner = new Map(courses.map((c) => [c.id, c.departmentId]));
   return ((members ?? []) as { department_id: string | null; course_id: string | null }[]).filter((m) => {
     const dept = m.course_id ? owner.get(m.course_id) : null;
@@ -2580,9 +2580,9 @@ export async function getUserStatistics(): Promise<UserStatistics> {
     db(supabase).from("members").select("id", { count: "exact", head: true }),
     db(supabase).rpc("count_incomplete_student_profiles"),
   ]);
-  throwIfError(usersRes.error, "Failed to aggregate account statistics.");
-  throwIfError(membersRes.error, "Failed to count member profiles.");
-  throwIfError(incompleteRes.error, "Failed to count incomplete student profiles.");
+  throwIfError(usersRes.error, "Couldn’t count the accounts. Try again.");
+  throwIfError(membersRes.error, "Couldn’t count borrower records. Try again.");
+  throwIfError(incompleteRes.error, "Couldn’t count incomplete student records. Try again.");
 
   const users = (usersRes.data ?? []) as { role: string; status: string | null }[];
   const count = (predicate: (u: { role: string; status: string | null }) => boolean) =>
@@ -2623,7 +2623,7 @@ export async function getFilteredUserStatistics(filters: {
     if (filters.role) query.eq("role", filters.role);
     if (filters.status) query.eq("status", filters.status);
     const { data, error } = await query;
-    throwIfError(error, "Failed to aggregate filtered accounts.");
+    throwIfError(error, "Couldn’t count the accounts. Try again.");
     const users = (data ?? []) as { role: string; status: string | null }[];
     const count = (predicate: (u: { role: string; status: string | null }) => boolean) =>
       users.filter(predicate).length;
@@ -2647,7 +2647,7 @@ export async function getFilteredUserStatistics(filters: {
     p_year_level: filters.yearLevel ?? null,
     p_section: filters.section ?? null,
   });
-  throwIfError(error, "Failed to aggregate filtered account statistics.");
+  throwIfError(error, "Couldn’t count the accounts. Try again.");
   return (data as UserStatistics) ?? base;
 }
 
@@ -2657,8 +2657,8 @@ export async function getStudentCompletenessAudit(): Promise<StudentCompleteness
     db(supabase).from("members").select("*").eq("member_type", "student"),
     db(supabase).from("users").select("id,role,status").eq("role", "student"),
   ]);
-  throwIfError(membersRes.error, "Failed to load student members.");
-  throwIfError(usersRes.error, "Failed to load student accounts.");
+  throwIfError(membersRes.error, "Couldn’t load student borrowers. Try again.");
+  throwIfError(usersRes.error, "Couldn’t load student accounts. Try again.");
 
   const studentMembers = ((membersRes.data ?? []) as MemberRow[]).map(mapMember);
   const studentUsers = (usersRes.data ?? []) as { id: string; role: string; status: string | null }[];
@@ -2730,7 +2730,7 @@ export async function updateBookItem(
     .select("*")
     .eq("id", id)
     .maybeSingle();
-  throwIfError(fetchError, "Failed to load book item.");
+  throwIfError(fetchError, "Couldn’t load book copy. Try again.");
   if (!existing) return null;
 
   const patch: Partial<BookItemRow> = {};
@@ -2748,7 +2748,7 @@ export async function updateBookItem(
     .eq("id", id)
     .select("*")
     .single();
-  throwIfError(error, "Failed to update book item.");
+  throwIfError(error, "Couldn’t update book copy. Try again.");
   return mapBookItem(data as BookItemRow);
 }
 
@@ -2758,7 +2758,7 @@ export async function getBookItemNotes(barcode: string): Promise<string | null> 
     .select("notes")
     .eq("barcode", barcode)
     .maybeSingle();
-  throwIfError(error, "Failed to load book item notes.");
+  throwIfError(error, "Couldn’t load book copy notes. Try again.");
   return data?.notes ?? null;
 }
 
@@ -2824,7 +2824,7 @@ export async function updateFine(
     .select("*")
     .eq("id", id)
     .maybeSingle();
-  throwIfError(fetchError, "Failed to load fine.");
+  throwIfError(fetchError, "Couldn’t load fine. Try again.");
   if (!existing) return null;
 
   const patch: Partial<FineRow> = {};
@@ -2841,7 +2841,7 @@ export async function updateFine(
     .eq("id", id)
     .select("*")
     .single();
-  throwIfError(error, "Failed to update fine.");
+  throwIfError(error, "Couldn’t update fine. Try again.");
   return mapFine(data as FineRow);
 }
 
@@ -2851,7 +2851,7 @@ export async function payFine(id: string, amount: number): Promise<Fine | null> 
     .select("*")
     .eq("id", id)
     .maybeSingle();
-  throwIfError(fetchError, "Failed to load fine.");
+  throwIfError(fetchError, "Couldn’t load fine. Try again.");
   if (!existing) return null;
 
   // A negative "payment" used to raise what the borrower owes.
@@ -2868,7 +2868,7 @@ export async function payFine(id: string, amount: number): Promise<Fine | null> 
     .eq("id", id)
     .select("*")
     .single();
-  throwIfError(error, "Failed to pay fine.");
+  throwIfError(error, "Couldn’t save the payment. Try again.");
   return mapFine(data as FineRow);
 }
 
@@ -2887,7 +2887,7 @@ export async function forgiveFine(
     .select("*")
     .eq("id", id)
     .maybeSingle();
-  throwIfError(fetchError, "Failed to load fine.");
+  throwIfError(fetchError, "Couldn’t load fine. Try again.");
   if (!existing) return null;
   const row = existing as FineRow;
   const owed = Number(row.amount_outstanding);
@@ -2907,7 +2907,7 @@ export async function forgiveFine(
   if (result.error && isMissingColumnError(result.error)) {
     result = await db(supabase).from("fines").update(cleared).eq("id", id).select("*").single();
   }
-  throwIfError(result.error, "Failed to forgive fine.");
+  throwIfError(result.error, "Couldn’t waive the fine. Try again.");
   return mapFine(result.data as FineRow);
 }
 
@@ -2921,6 +2921,6 @@ export async function deleteFine(id: string): Promise<boolean> {
     .delete()
     .eq("id", id)
     .select("id");
-  throwIfError(error, "Failed to delete fine.");
+  throwIfError(error, "Couldn’t delete fine. Try again.");
   return Boolean(data && data.length > 0);
 }

@@ -90,7 +90,7 @@ export async function POST(request: NextRequest) {
       .maybeSingle();
 
     if (bookLookError) {
-      return serverError("POST /api/borrow-requests", bookLookError, { error: "Failed to look up book." }, 500);
+      return serverError("POST /api/borrow-requests", bookLookError, { error: "Couldn’t look up book. Try again." }, 500);
     }
     if (!bookRow) {
       return NextResponse.json(
@@ -115,7 +115,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ request: hold }, { status: 201 });
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Failed to submit request." },
+      { error: error instanceof Error ? error.message : "Couldn’t submit request. Try again." },
       { status: 400 }
     );
   }
@@ -143,7 +143,7 @@ export async function GET(request: NextRequest) {
     const requests = await getBorrowRequests();
     return NextResponse.json({ requests });
   } catch (error) {
-    return serverError("GET /api/borrow-requests", error, { error: error instanceof Error ? error.message : "Failed to load requests." }, 500);
+    return serverError("GET /api/borrow-requests", error, { error: error instanceof Error ? error.message : "Couldn’t load requests. Try again." }, 500);
   }
 }
 
@@ -221,7 +221,7 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: "Unknown action." }, { status: 400 });
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Failed to update request." },
+      { error: error instanceof Error ? error.message : "Couldn’t update request. Try again." },
       { status: 400 }
     );
   }

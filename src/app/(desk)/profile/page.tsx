@@ -45,7 +45,7 @@ export default function ProfilePage() {
       setNameForm((f) => ({
         ...f,
         busy: false,
-        error: err instanceof Error ? err.message : "Save failed.",
+        error: err instanceof Error ? err.message : "Not saved. Try again.",
       }));
     }
   }
@@ -67,7 +67,7 @@ export default function ProfilePage() {
       setPwForm((f) => ({
         ...f,
         busy: false,
-        error: err instanceof Error ? err.message : "Save failed.",
+        error: err instanceof Error ? err.message : "Not saved. Try again.",
       }));
     }
   }
@@ -90,7 +90,7 @@ export default function ProfilePage() {
               <Badge tone={user.role === "admin" ? "info" : "ok"}>{roleLabel(user.role)}</Badge>
             </dd>
 
-            <dt className="text-muted text-sm font-semibold">Member since</dt>
+            <dt className="text-muted text-sm font-semibold">Joined</dt>
             <dd className="text-sm">{account.loading ? "…" : formatDate(memberSince)}</dd>
 
             {detailRows.map((row) => (
@@ -133,7 +133,7 @@ export default function ProfilePage() {
       {patron && <NotificationPrefsCard />}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card title="Change display name">
+        <Card title="Change your name">
           <form className="space-y-3" onSubmit={saveName}>
             {nameForm.error && <ErrorState message={nameForm.error} />}
             {nameForm.success && <Notice>Name updated.</Notice>}

@@ -22,7 +22,7 @@ export async function GET() {
   try {
     return NextResponse.json(await listStaff());
   } catch (error) {
-    return serverError("GET /api/users", error, { error: error instanceof Error ? error.message : "Failed to load staff." }, 500);
+    return serverError("GET /api/users", error, { error: error instanceof Error ? error.message : "Couldn’t load accounts. Try again." }, 500);
   }
 }
 
@@ -108,7 +108,7 @@ export async function POST(request: Request) {
       if (error instanceof InputError) {
         return NextResponse.json({ error: error.message }, { status: error.status });
       }
-      const message = error instanceof Error ? error.message : "Failed to create account.";
+      const message = error instanceof Error ? error.message : "Couldn’t create account. Try again.";
       if (/already exists/i.test(message)) {
         return NextResponse.json({ error: message }, { status: 409 });
       }
@@ -116,7 +116,7 @@ export async function POST(request: Request) {
     }
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Failed to parse request." },
+      { error: error instanceof Error ? error.message : "The request couldn’t be read. Try again." },
       { status: 400 }
     );
   }

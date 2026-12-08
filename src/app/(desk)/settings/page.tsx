@@ -31,7 +31,7 @@ const ACCOUNT_TYPES: MemberType[] = ["student", "faculty", "staff"];
 
 const FIELDS: { heading: string; items: { key: keyof SettingsForm; hint: string; min: number; max: number }[] }[] = [
   {
-    heading: "Lending",
+    heading: "Borrowing",
     items: [
       { key: "loan_period_days", hint: "Filled in when lending a book.", min: 1, max: 365 },
       { key: "loan_period_options", hint: "Quick choices on the Check out page, separated by commas.", min: 1, max: 365 },

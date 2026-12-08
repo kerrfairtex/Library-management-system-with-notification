@@ -33,7 +33,7 @@ export function AcademicSetup() {
       await reload();
       return true;
     } catch (err) {
-      setProblem(err instanceof Error ? err.message : "Save failed.");
+      setProblem(err instanceof Error ? err.message : "Not saved. Try again.");
       return false;
     } finally {
       setBusy(false);
@@ -61,7 +61,7 @@ export function AcademicSetup() {
   async function rename(kind: "department" | "course", row: { id: string; name: string }) {
     const name = await dialogs.prompt({
       title: `Rename ${row.name}`,
-      label: "Display name",
+      label: "Name",
       initialValue: row.name,
       required: true,
       confirmLabel: "Rename",
@@ -119,7 +119,7 @@ export function AcademicSetup() {
                       <Button variant="ghost" disabled={busy} onClick={() => rename("department", d)}>Rename</Button>
                       <Button variant="ghost" disabled={busy}
                         onClick={() => send("PATCH", { kind: "department", id: d.id, active: !d.active })}>
-                        {d.active ? "Deactivate" : "Reactivate"}
+                        {d.active ? "Deactivate" : "Activate"}
                       </Button>
                       </div>
                     </td>
@@ -135,7 +135,7 @@ export function AcademicSetup() {
               value={course.code} onChange={(e) => setCourse((c) => ({ ...c, code: e.target.value }))} />
             <input className="field" style={{ flex: "2 1 10rem" }} placeholder="Full name (optional)" aria-label="Course name"
               value={course.name} onChange={(e) => setCourse((c) => ({ ...c, name: e.target.value }))} />
-            <select className="field" style={{ flex: "1 1 8rem" }} aria-label="Course department"
+            <select className="field" style={{ flex: "1 1 8rem" }} aria-label="Department"
               value={course.departmentId} onChange={(e) => setCourse((c) => ({ ...c, departmentId: e.target.value }))}>
               <option value="">Any department</option>
               {departments.filter((d) => d.active).map((d) => <option key={d.id} value={d.id}>{d.code}</option>)}
@@ -182,7 +182,7 @@ export function AcademicSetup() {
                       <Button variant="ghost" disabled={busy} onClick={() => rename("course", c)}>Rename</Button>
                       <Button variant="ghost" disabled={busy}
                         onClick={() => send("PATCH", { kind: "course", id: c.id, active: !c.active })}>
-                        {c.active ? "Deactivate" : "Reactivate"}
+                        {c.active ? "Deactivate" : "Activate"}
                       </Button>
                       </div>
                     </td>

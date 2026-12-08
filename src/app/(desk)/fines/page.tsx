@@ -138,7 +138,7 @@ export default function FinesPage() {
       message: `${statusLabel(fine.type)} fine · ${peso(owed)} still owed. Enter what they paid now; a part payment leaves the rest owed.`,
       label: "Amount paid (₱)",
       initialValue: owed.toFixed(2),
-      confirmLabel: "Record payment",
+      confirmLabel: "Save payment",
     });
     if (entered === null) return;
     const problem = paymentProblem(entered, owed);
@@ -194,7 +194,7 @@ export default function FinesPage() {
             },
           ]}
         />
-        <Card title="Charges">
+        <Card title="Your fines">
           <Table
             caption="My fines"
             columns={["What for", "Date", "Amount", "Still owed", "Status"]}

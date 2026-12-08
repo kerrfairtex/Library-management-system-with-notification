@@ -228,7 +228,7 @@ export default function UserGuidelinesPage() {
                 Press <strong>Mark read</strong> on one notice, or <strong>Mark all read</strong> for all of them.
               </li>
               <li>
-                Press <strong>E-mail settings</strong> to choose which notices are also sent to your email.
+                Press <strong>Email settings</strong> to choose which notices are also sent to your email.
               </li>
             </ul>
           </Topic>

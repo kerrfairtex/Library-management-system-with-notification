@@ -30,13 +30,13 @@ export async function GET(request: Request) {
     })
       .then((stats) => NextResponse.json(stats))
       .catch((error) => {
-        return serverError("GET /api/admin/user-statistics", error, { error: "Failed to load statistics." }, 500);
+        return serverError("GET /api/admin/user-statistics", error, { error: "Couldn’t load the figures. Try again." }, 500);
       });
   }
 
   try {
     return NextResponse.json(await getUserStatistics());
   } catch (error) {
-    return serverError("GET /api/admin/user-statistics", error, { error: "Failed to load statistics." }, 500);
+    return serverError("GET /api/admin/user-statistics", error, { error: "Couldn’t load the figures. Try again." }, 500);
   }
 }

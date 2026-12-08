@@ -259,7 +259,7 @@ export default function HoldsPage() {
 
         <Table
           caption="Reservations and borrow requests"
-          columns={["Book", "Borrower", "Type", "Placed on", "Status", { label: "Actions", hideLabel: true }]}
+          columns={["Book", "Borrower", "Type", "Date", "Status", { label: "Actions", hideLabel: true }]}
           loading={isLoading}
           error={loadError}
           onRetry={reloadAll}

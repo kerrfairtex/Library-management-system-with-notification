@@ -112,6 +112,6 @@ export async function GET() {
       loanLimit,
     });
   } catch (error) {
-    return serverError("GET /api/my-loans", error, { error: error instanceof Error ? error.message : "Failed to load your library record." }, 500);
+    return serverError("GET /api/my-loans", error, { error: error instanceof Error ? error.message : "Couldn’t load your library record. Try again." }, 500);
   }
 }

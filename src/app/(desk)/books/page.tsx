@@ -263,7 +263,7 @@ export default function BooksPage() {
       setItemForm({ ...emptyItemForm, bookId: itemForm.bookId });
       await reloadItems();
     } catch (err) {
-      setItemError(err instanceof Error ? err.message : "Save failed");
+      setItemError(err instanceof Error ? err.message : "Not saved. Try again.");
     } finally {
       setItemBusy(false);
     }
@@ -273,7 +273,7 @@ export default function BooksPage() {
     if (!canManageBooks) return;
     const ok = await dialogs.confirm({
       title: "Delete this copy?",
-      message: "The physical copy is removed from the record. This can’t be undone.",
+      message: "This copy is deleted from the book list. This can’t be undone.",
       confirmLabel: "Delete copy",
       danger: true,
     });
@@ -330,9 +330,9 @@ export default function BooksPage() {
             "Title",
             "Author",
             "Category",
-            "Shelf / call no.",
+            "Shelf / call number",
             "Copies",
-            ...(canManageBooks ? ["Items"] : []),
+            ...(canManageBooks ? ["Each copy"] : []),
             "Year",
             { label: "Actions", hideLabel: true },
           ]}
@@ -446,7 +446,7 @@ export default function BooksPage() {
                                 <>
                                 <Table
                                   caption={`Copies of ${book.title}, page ${itemsPageData.page} of ${itemsPageData.pages}`}
-                                  columns={["Barcode", "Status", "Call number", "Shelf location", "Home branch", "Holding branch", "Notes", { label: "Actions", hideLabel: true }]}
+                                  columns={["Barcode", "Status", "Call number", "Shelf location", "Owned by", "Now at", "Notes", { label: "Actions", hideLabel: true }]}
                                 >
                                       {items.map((item) => (
                                         <tr key={item.id}>
@@ -551,7 +551,7 @@ export default function BooksPage() {
                                     />
                                   </div>
                                   <div className="md:col-span-2">
-                                    <label className="label" htmlFor="item-callNumber">Call Number</label>
+                                    <label className="label" htmlFor="item-callNumber">Call number</label>
                                     <input
                                       id="item-callNumber"
                                       className="field"
@@ -561,7 +561,7 @@ export default function BooksPage() {
                                     />
                                   </div>
                                   <div className="md:col-span-2">
-                                    <label className="label" htmlFor="item-shelfLocation">Shelf Location</label>
+                                    <label className="label" htmlFor="item-shelfLocation">Shelf location</label>
                                     <input
                                       id="item-shelfLocation"
                                       className="field"

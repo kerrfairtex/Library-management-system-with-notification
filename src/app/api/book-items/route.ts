@@ -34,7 +34,7 @@ export async function GET(request: Request) {
       pageSize: BOOK_ITEMS_PAGE_SIZE,
     });
   } catch (error) {
-    return serverError("GET /api/book-items", error, { error: error instanceof Error ? error.message : "Failed to load book items." }, 500);
+    return serverError("GET /api/book-items", error, { error: error instanceof Error ? error.message : "Couldn’t load book copies. Try again." }, 500);
   }
 }
 
@@ -63,6 +63,6 @@ export async function POST(request: Request) {
     });
     return NextResponse.json(item, { status: 201 });
   } catch (error) {
-    return serverError("POST /api/book-items", error, { error: error instanceof Error ? error.message : "Failed to create book item." }, 500);
+    return serverError("POST /api/book-items", error, { error: error instanceof Error ? error.message : "Couldn’t create book copy. Try again." }, 500);
   }
 }
