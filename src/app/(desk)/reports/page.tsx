@@ -201,7 +201,7 @@ export default function ReportsPage() {
             { label: "Books borrowed", value: count(figures.borrowed.length), hint: `by ${count(figures.borrowers)} borrower${figures.borrowers === 1 ? "" : "s"}` },
             { label: "Books returned", value: count(figures.returned) },
             { label: "Fines collected", value: peso(figures.money.collected), hint: "Payments only" },
-            { label: "Fines waived", value: peso(figures.money.waived), hint: `${peso(figures.money.owed)} still owed now` },
+            { label: "Fines removed", value: peso(figures.money.waived), hint: `${peso(figures.money.owed)} still owed now` },
           ]}
         />
       </section>

@@ -59,7 +59,7 @@ const WORDS: [word: string, meaning: string][] = [
   ["Unpaid", "You still need to pay this fine."],
   ["Part paid", "You paid some of the fine. The rest is still unpaid."],
   ["Paid", "The fine is fully paid."],
-  ["Waived", "The library removed the fine. You do not need to pay it."],
+  ["Removed (fine)", "The library removed the fine. You do not need to pay it."],
   ["Library use only", "You can read this book in the library, but you cannot take it home."],
   ["Damaged / Lost", "This copy cannot be borrowed."],
   ["Withdrawn", "This copy was taken out of the library for good."],
@@ -303,7 +303,7 @@ export default function UserGuidelinesPage() {
                 unpaid.
               </li>
               <li>
-                <strong>Waive fine</strong>: remove a fine so the borrower does not need to pay. Write the reason.
+                <strong>Remove fine</strong>: the borrower does not need to pay it any more. Write the reason.
               </li>
             </ul>
           </Topic>

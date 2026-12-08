@@ -28,7 +28,7 @@ type View = "owed" | "settled" | "all";
 
 const VIEWS: readonly (readonly [View, string])[] = [
   ["owed", "Still owed"],
-  ["settled", "Paid or waived"],
+  ["settled", "Paid or removed"],
   ["all", "All"],
 ];
 
@@ -39,7 +39,7 @@ function FineStatus({ fine }: { fine: Fine }) {
     case "part-paid":
       return <Badge tone="warn">Part paid</Badge>;
     case "waived":
-      return <Badge tone="neutral">Waived{fine.waivedAt ? ` ${formatDate(fine.waivedAt)}` : ""}</Badge>;
+      return <Badge tone="neutral">Removed{fine.waivedAt ? ` ${formatDate(fine.waivedAt)}` : ""}</Badge>;
     default:
       return <Badge tone="ok">Paid{fine.paidAt ? ` ${formatDate(fine.paidAt)}` : ""}</Badge>;
   }
@@ -51,7 +51,7 @@ function Charge({ fine }: { fine: Fine }) {
     <>
       <p className="font-semibold">{statusLabel(fine.type)}</p>
       {fine.description && <p className="text-muted text-xs">{fine.description}</p>}
-      {fine.waiveReason && <p className="text-muted text-xs">Waived: {fine.waiveReason}</p>}
+      {fine.waiveReason && <p className="text-muted text-xs">Why removed: {fine.waiveReason}</p>}
     </>
   );
 }
@@ -65,7 +65,7 @@ function Money({ fine }: { fine: Fine }) {
     <div className="text-right tabular-nums">
       <p>{peso(fine.amount)}</p>
       {partial && <p className="text-muted text-xs">{peso(paid)} paid</p>}
-      {waived > 0 && waived < fine.amount && <p className="text-muted text-xs">{peso(waived)} waived</p>}
+      {waived > 0 && waived < fine.amount && <p className="text-muted text-xs">{peso(waived)} removed</p>}
     </div>
   );
 }
@@ -160,18 +160,18 @@ export default function FinesPage() {
 
   async function waive(fine: Fine) {
     const reason = await dialogs.prompt({
-      title: `Waive ${peso(fine.amountOutstanding)} for ${nameOf(fine)}?`,
+      title: `Remove the ${peso(fine.amountOutstanding)} fine for ${nameOf(fine)}?`,
       message: "The borrower won’t owe this any more. It isn’t counted as money collected.",
-      label: "Reason (kept with the fine)",
+      label: "Reason for removing it",
       multiline: true,
-      confirmLabel: "Waive fine",
+      confirmLabel: "Remove fine",
       danger: true,
     });
     if (reason === null) return;
     await patch(
       fine,
       { action: "forgive", reason: reason.trim() || undefined },
-      `Waived ${peso(fine.amountOutstanding)} for ${nameOf(fine)}.`
+      `Removed the ${peso(fine.amountOutstanding)} fine for ${nameOf(fine)}.`
     );
   }
 
@@ -221,7 +221,7 @@ export default function FinesPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Fines" subtitle="Take payments, waive fines, and see who still owes." />
+      <PageHeader title="Fines" subtitle="Take payments, remove fines, and see who still owes." />
 
       <StatGrid
         wide={3}
@@ -234,7 +234,7 @@ export default function FinesPage() {
             status: summary.outstanding > 0 ? "Unpaid" : undefined,
           },
           { label: "Borrowers who owe", value: summary.membersOwing.toLocaleString("en-US") },
-          { label: "Collected today", value: peso(summary.paidToday), hint: "Payments only, not waived fines" },
+          { label: "Collected today", value: peso(summary.paidToday), hint: "Payments only, not removed fines" },
         ]}
       />
 
@@ -319,12 +319,12 @@ export default function FinesPage() {
                       <Button
                         variant="ghost"
                         busy={is("forgive")}
-                        busyLabel="Waiving…"
+                        busyLabel="Removing…"
                         disabled={rowBusy && !is("forgive")}
                         onClick={() => waive(f)}
-                        aria-label={`Waive the fine for ${m?.name ?? "this borrower"}`}
+                        aria-label={`Remove the fine for ${m?.name ?? "this borrower"}`}
                       >
-                        Waive
+                        Remove fine
                       </Button>
                     </div>
                   )}
