@@ -77,18 +77,18 @@ function BorrowInner() {
         body: JSON.stringify({ bookId: book.id, memberId, days }),
       });
       const body = await res.json();
-      if (!res.ok) throw new Error(body.error ?? "The book wasn’t lent. Try again.");
+      if (!res.ok) throw new Error(body.error ?? "The book wasn’t checked out. Try again.");
       setMessage({
         bookId: book.id,
         tone: "ok",
-        text: `"${book.title}" is lent. Due ${formatDate(body.dueAt)}.`,
+        text: `"${book.title}" is checked out. Due ${formatDate(body.dueAt)}.`,
       });
       reload();
     } catch (error) {
       setMessage({
         bookId: book.id,
         tone: "danger",
-        text: error instanceof Error ? error.message : "The book wasn’t lent. Try again.",
+        text: error instanceof Error ? error.message : "The book wasn’t checked out. Try again.",
       });
     } finally {
       setBusy(false);

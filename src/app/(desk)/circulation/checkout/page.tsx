@@ -86,15 +86,15 @@ export default function CheckoutPage() {
         body: JSON.stringify({ bookId, memberId: selectedMember.id, days }),
       });
       const body = await res.json();
-      if (!res.ok) throw new Error(body.error ?? "Couldn't lend the book.");
+      if (!res.ok) throw new Error(body.error ?? "Couldn't check out the book.");
       setMessage({
         tone: "ok",
-        text: `Lent "${body.title ?? "the book"}". Due ${formatDate(body.dueAt)}.`,
+        text: `Checked out "${body.title ?? "the book"}". Due ${formatDate(body.dueAt)}.`,
       });
       setQuery("");
       reload();
     } catch (error) {
-      setMessage({ tone: "danger", text: error instanceof Error ? error.message : "Couldn't lend the book." });
+      setMessage({ tone: "danger", text: error instanceof Error ? error.message : "Couldn't check out the book." });
     } finally {
       setBusy(false);
     }
@@ -184,7 +184,7 @@ export default function CheckoutPage() {
       {selectedMember && (
         <>
           <Card className="mb-4">
-            <p className="eyebrow">Lending to</p>
+            <p className="eyebrow">Checking out to</p>
             <p className="display mt-1 text-2xl">{selectedMember.name}</p>
             <p className="text-muted mt-1 text-sm">
               {statusLabel(selectedMember.memberType)} · {memberLoans.length} of {loanCap} books borrowed

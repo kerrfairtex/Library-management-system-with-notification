@@ -69,7 +69,7 @@ export default function CirculationHomePage() {
 
   return (
     <div>
-      <PageHeader title="Borrow & return" subtitle="Lend books, take returns, extend due dates, and add new books." />
+      <PageHeader title="Borrow & return" subtitle="Check books out and in, extend due dates, and add new books." />
 
       {error && <ErrorState message={error} onRetry={reload} />}
 

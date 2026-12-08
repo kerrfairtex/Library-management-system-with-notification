@@ -1296,7 +1296,7 @@ export async function checkoutBook(
     p_issued_by: issuedBy ?? null,
   });
   if (error) {
-    throw new Error(error.message || "Couldn't lend the book.");
+    throw new Error(error.message || "Couldn't check out the book.");
   }
   return mapLoan(data as LoanRow);
 }
