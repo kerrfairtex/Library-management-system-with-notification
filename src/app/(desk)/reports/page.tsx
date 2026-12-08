@@ -44,6 +44,22 @@ const ONE_TYPE_LABEL: Record<MemberType, string> = {
   staff: "Staff",
 };
 
+/**
+ * The page's clock: set once when the page subscribes (each time it opens),
+ * then read back unchanged, as useSyncExternalStore requires.
+ */
+let clockMs = 0;
+function subscribeClock(onChange: () => void) {
+  clockMs = Date.now();
+  onChange();
+  return () => undefined;
+}
+function readClock() {
+  // First read before subscribing: take the time once, then keep it.
+  if (!clockMs) clockMs = Date.now();
+  return clockMs;
+}
+
 function peso(n: number) {
   return `₱${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
@@ -62,13 +78,10 @@ export default function ReportsPage() {
   const finesApi = useApi<{ fines: Fine[] }>(canManage ? "/api/fines" : null);
   const [period, setPeriod] = useState<ReportPeriod>("30d");
 
-  // Stable clock via an external store: the snapshot is taken outside render,
-  // so the purity rule is satisfied and all figures share one timestamp.
-  const nowMs = useSyncExternalStore(
-    () => () => undefined,
-    () => Date.now(),
-    () => 0
-  );
+  // One timestamp for all figures, read when the page opens. getSnapshot must
+  // return the SAME value until the store changes: returning Date.now() each
+  // call made React re-render without end ("getSnapshot should be cached").
+  const nowMs = useSyncExternalStore(subscribeClock, readClock, () => 0);
 
   const books = useMemo(() => booksApi.data?.books ?? [], [booksApi.data]);
   const loans = useMemo(() => loansApi.data?.data ?? [], [loansApi.data]);
