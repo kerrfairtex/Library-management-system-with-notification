@@ -93,12 +93,12 @@ test("valid student passes; non-students skip academic rules", () => {
 
 test("student fields are validated server-side", () => {
   const p = (o: Partial<typeof goodStudent>) => validateAcademicInput({ ...goodStudent, ...o }).join(" ");
-  assert.match(p({ yearLevel: "9th Year" }), /yearLevel must be one of/);
+  assert.match(p({ yearLevel: "9th Year" }), /Year level must be one of/);
   assert.match(p({ section: "<script>" }), /Section must be short/);
   assert.match(p({ studentId: "x" }), /Student ID Number must be 3 to 30/);
   assert.match(p({ studentId: "bad id with spaces" }), /Student ID Number must be 3 to 30/);
   assert.match(p({ departmentId: "ICS" }), /department from the list/);
-  assert.match(p({ courseId: "" }), /courseId is required/);
+  assert.match(p({ courseId: "" }), /Course is needed for a student account/);
   for (const y of YEAR_LEVELS) assert.equal(p({ yearLevel: y }), "");
   assert.equal(p({ section: "BSIT-1A" }), "");
 });
@@ -159,7 +159,7 @@ test("createStaff checks everything before writing the account", () => {
   const store = read("src/lib/store.ts");
   const fn = store.slice(store.indexOf("export async function createStaff"), store.indexOf("export async function updateStaff"));
   const insertAt = fn.indexOf('.from("users").insert(row)');
-  for (const check of ["assertAcademicReferences(academic)", "assertIdNumberFree(", "already linked to another account"]) {
+  for (const check of ["assertAcademicReferences(academic)", "assertIdNumberFree(", "already has another account"]) {
     const at = fn.indexOf(check);
     assert.ok(at > 0 && at < insertAt, `${check} must run before the users insert`);
   }
@@ -171,8 +171,8 @@ test("createStaff checks everything before writing the account", () => {
 test("member edits cannot desync a linked login account", () => {
   const store = read("src/lib/store.ts");
   const fn = store.slice(store.indexOf("export async function updateMember"), store.indexOf("export async function deleteMember"));
-  assert.match(fn, /if \(current\.userId\)[\s\S]*Change the account role in Administration/);
-  assert.match(fn, /cannot be changed here/);
+  assert.match(fn, /if \(current\.userId\)[\s\S]*Change the account type in User accounts/);
+  assert.match(fn, /can’t be changed here/);
   assert.match(fn, /assertAcademicReferences\(/);
 });
 
@@ -220,7 +220,7 @@ test("server rejects a year level beyond the course's program length", () => {
 test("student year levels: 1st-6th, Irregular, Graduate Student", () => {
   const p = (yearLevel: string) => validateAcademicInput({ ...goodStudent, yearLevel }).join(" ");
   for (const y of ["6th Year", "Irregular", "Graduate Student"]) assert.equal(p(y), "", y);
-  assert.match(p("Not Applicable"), /yearLevel must be one of/, "students always have a year level");
+  assert.match(p("Not Applicable"), /Year level must be one of/, "students always have a year level");
 });
 
 test("faculty and teachers may record a department; it is shape-checked", () => {

@@ -9,7 +9,7 @@ import {
   isUserRole,
   normalizePhone,
 } from "@/lib/staff-rules";
-import { InputError, missingAcademicFields, validateAcademicInput } from "@/lib/academic";
+import { InputError, missingAcademicFields, studentFieldName, validateAcademicInput } from "@/lib/academic";
 
 // Librarians and admins (members.write). Librarians are limited to patron
 // accounts by describeAccountManagementProblem below.
@@ -38,7 +38,7 @@ export async function POST(request: Request) {
     const role = body.role;
 
     if (!name || !email) {
-      return NextResponse.json({ error: "Name and email are required." }, { status: 400 });
+      return NextResponse.json({ error: "Enter a name and email." }, { status: 400 });
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
@@ -72,7 +72,7 @@ export async function POST(request: Request) {
       });
       if (missing.length > 0) {
         return NextResponse.json(
-          { error: `Missing required student fields: ${missing.join(", ")}.` },
+          { error: `Fill in these student details: ${missing.map(studentFieldName).join(", ")}.` },
           { status: 400 }
         );
       }

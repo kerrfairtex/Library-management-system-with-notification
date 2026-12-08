@@ -43,7 +43,7 @@ export default function AdminInsightsPage() {
         setAudit(a as StudentCompletenessAudit);
       }
     }).catch(() => {
-      if (!cancelled) setError("Insights didn’t load. Try again in a moment.");
+      if (!cancelled) setError("The account summary didn’t load. Try again in a moment.");
     });
     return () => { cancelled = true; };
   }, [isAdmin, filters, attempt]);

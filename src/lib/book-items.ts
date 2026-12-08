@@ -38,11 +38,11 @@ export type BookItemsQuery =
 export function parseBookItemsQuery(params: URLSearchParams): BookItemsQuery {
   const bookId = (params.get("bookId") ?? "").trim();
   if (!bookId) return { ok: false, error: "Choose a title: bookId is required." };
-  if (!UUID_RE.test(bookId)) return { ok: false, error: "bookId must be a book id." };
+  if (!UUID_RE.test(bookId)) return { ok: false, error: "Choose a book." };
   const raw = params.get("page");
   const page = raw === null || raw === "" ? 1 : Number(raw);
   if (!Number.isInteger(page) || page < 1 || page > 100_000) {
-    return { ok: false, error: "page must be a whole number from 1." };
+    return { ok: false, error: "Page must be a whole number, 1 or more." };
   }
   return { ok: true, bookId, page };
 }

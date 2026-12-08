@@ -37,7 +37,7 @@ export async function PATCH(request: Request, { params }: Params) {
     const { id } = await params;
     const target = await getPublicUserById(id);
     if (!target) {
-      return NextResponse.json({ error: "Staff account not found." }, { status: 404 });
+      return NextResponse.json({ error: "That account no longer exists." }, { status: 404 });
     }
     const body = (await request.json()) as Record<string, unknown>;
 
@@ -107,7 +107,7 @@ export async function DELETE(_request: Request, { params }: Params) {
     const { id } = await params;
     const target = await getPublicUserById(id);
     if (!target) {
-      return NextResponse.json({ error: "Staff account not found." }, { status: 404 });
+      return NextResponse.json({ error: "That account no longer exists." }, { status: 404 });
     }
 
     const problem = describeDeleteProblem({
@@ -123,7 +123,7 @@ export async function DELETE(_request: Request, { params }: Params) {
       return NextResponse.json({ error: removed.error }, { status: 409 });
     }
     if (!removed.data) {
-      return NextResponse.json({ error: "Staff account not found." }, { status: 404 });
+      return NextResponse.json({ error: "That account no longer exists." }, { status: 404 });
     }
     return NextResponse.json({ success: true });
   } catch (error) {

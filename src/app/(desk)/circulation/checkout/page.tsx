@@ -115,7 +115,7 @@ export default function CheckoutPage() {
     <div>
       <PageHeader
         title="Check out"
-        subtitle={selectedMember ? "Now search for the title to lend." : "Start with the borrower: scan their card or type a name or ID."}
+        subtitle={selectedMember ? "Now search for the title to check out." : "Start with the borrower: scan their card or type a name or ID."}
         action={<ButtonLink href="/circulation/checkin">Switch to Check in</ButtonLink>}
       />
 

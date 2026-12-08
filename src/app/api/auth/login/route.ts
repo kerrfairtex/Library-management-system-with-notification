@@ -20,7 +20,7 @@ export async function POST(request: Request) {
       // request.json() throws on malformed JSON — return a generic 400
       // instead of letting it surface as a 500 with the raw parser message.
       return NextResponse.json(
-        { error: "Request body must be valid JSON." },
+        { error: "The request couldn’t be read. Try again." },
         { status: 400 }
       );
     }
@@ -29,7 +29,7 @@ export async function POST(request: Request) {
 
     if (!email || !password) {
       return NextResponse.json(
-        { error: "Email and password are required." },
+        { error: "Enter your email and password." },
         { status: 400 }
       );
     }

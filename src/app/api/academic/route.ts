@@ -40,13 +40,13 @@ const CODE = /^[A-Za-z0-9][A-Za-z0-9 .&-]{0,29}$/;
 
 function cleanCode(value: unknown): string {
   const code = String(value ?? "").trim().replace(/\s+/g, " ");
-  if (!CODE.test(code)) throw new InputError("Code must be 1-30 letters, digits, spaces, '.', '&' or '-'.");
+  if (!CODE.test(code)) throw new InputError("Code must be 1 to 30 letters, numbers, spaces, . & or -.");
   return code;
 }
 
 function cleanName(value: unknown): string {
   const name = String(value ?? "").trim().replace(/\s+/g, " ");
-  if (name.length < 1 || name.length > 120) throw new InputError("Name must be 1-120 characters.");
+  if (name.length < 1 || name.length > 120) throw new InputError("Name must be 1 to 120 characters.");
   return name;
 }
 
@@ -60,7 +60,7 @@ function cleanDepartmentId(value: unknown): string | null | undefined {
 function cleanProgramYears(value: unknown): number | null | undefined {
   if (value === undefined) return undefined;
   const v = value === "" || value === null ? null : Number(value);
-  if (!isValidProgramYears(v)) throw new InputError(`programYears must be 1-${MAX_PROGRAM_YEARS} or empty.`);
+  if (!isValidProgramYears(v)) throw new InputError(`Number of years must be 1 to ${MAX_PROGRAM_YEARS}, or empty.`);
   return v;
 }
 
@@ -105,7 +105,7 @@ export async function PATCH(request: Request) {
   try {
     const body = (await request.json()) as Record<string, unknown>;
     const kind = kindOf(body.kind);
-    if (!isUuid(body.id)) throw new InputError("id must be a valid ID.");
+    if (!isUuid(body.id)) throw new InputError("We couldn’t find that. Try again.");
     const id = String(body.id).trim();
     const updates: {
       code?: string; name?: string; active?: boolean; departmentId?: string | null; programYears?: number | null;
@@ -113,7 +113,7 @@ export async function PATCH(request: Request) {
     if (body.code !== undefined) updates.code = cleanCode(body.code);
     if (body.name !== undefined) updates.name = cleanName(body.name);
     if (body.active !== undefined) {
-      if (typeof body.active !== "boolean") throw new InputError("active must be true or false.");
+      if (typeof body.active !== "boolean") throw new InputError("Choose on or off.");
       updates.active = body.active;
     }
     if (kind === "course") {

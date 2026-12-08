@@ -67,7 +67,7 @@ export function applyPrefsUpdate(
 ): { ok: true; prefs: NotificationPrefs } | { ok: false; error: string } {
   const email = body && typeof body === "object" ? (body as { email?: unknown }).email : undefined;
   if (!email || typeof email !== "object" || Array.isArray(email)) {
-    return { ok: false, error: "Send the e-mail settings to change." };
+    return { ok: false, error: "Choose the email settings to change." };
   }
   const off = new Set(current.emailOff);
   for (const [type, on] of Object.entries(email)) {

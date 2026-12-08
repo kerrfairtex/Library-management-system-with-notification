@@ -49,7 +49,7 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { bookId, barcode, status, callNumber, shelfLocation, homeBranch, holdingBranch, notes } = body;
     if (!bookId || !barcode || !status || !homeBranch || !holdingBranch) {
-      return NextResponse.json({ error: "Missing required fields." }, { status: 400 });
+      return NextResponse.json({ error: "Fill in all the needed fields." }, { status: 400 });
     }
     const item = await createBookItem({
       bookId: String(bookId).trim(),

@@ -246,7 +246,7 @@ export default function MembersPage() {
           restrictedView
             ? "Only librarians and admins can open the borrower list."
             : canManageMembers
-              ? "Add students with their student ID and grade, plus faculty and school staff."
+              ? "Add students, faculty and school staff who borrow books."
               : "See the borrower list. Only librarians and admins can add or change borrowers."
         }
         action={
@@ -342,7 +342,7 @@ export default function MembersPage() {
           isEmpty={members.length === 0}
           empty={{
             title: filtersActive ? "No borrowers match these filters" : "No borrowers yet",
-            body: filtersActive ? "Clear the filters or try a different search." : "Add a borrower to start lending books.",
+            body: filtersActive ? "Clear the filters or try a different search." : "Add a borrower to start checking out books.",
           }}
         >
                 {members.map((member) => (

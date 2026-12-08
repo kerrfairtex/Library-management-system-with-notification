@@ -70,6 +70,20 @@ function blank(value: unknown): boolean {
 }
 
 /** Returns field names that are missing for a student; [] for non-students. */
+/** Plain names for the student fields, for messages people read. */
+const STUDENT_FIELD_NAMES: Record<string, string> = {
+  studentId: "Student ID",
+  departmentId: "Department",
+  courseId: "Course",
+  yearLevel: "Year level",
+  section: "Section",
+};
+
+/** "courseId" -> "Course", for messages. */
+export function studentFieldName(field: string): string {
+  return STUDENT_FIELD_NAMES[field] ?? field;
+}
+
 export function missingAcademicFields(input: AcademicInput): string[] {
   if (input.memberType !== "student") return [];
   return REQUIRED_STUDENT_FIELDS.filter((field) => blank(input[field]));
@@ -98,7 +112,7 @@ export function validateAcademicInput(input: AcademicInput): string[] {
     return problems;
   }
   const problems = missingAcademicFields(input).map(
-    (field) => `${field} is required for student members.`
+    (field) => `${studentFieldName(field)} is needed for a student account.`
   );
   if (!blank(input.departmentId) && !isUuid(input.departmentId)) {
     problems.push("Choose a department from the list.");
@@ -110,7 +124,7 @@ export function validateAcademicInput(input: AcademicInput): string[] {
     problems.push("Student ID Number must be 3 to 30 characters: letters, numbers, - / or . only. Type it exactly as it is on the ID card.");
   }
   if (!blank(input.yearLevel) && !(YEAR_LEVELS as readonly string[]).includes(String(input.yearLevel).trim())) {
-    problems.push(`yearLevel must be one of: ${YEAR_LEVELS.join(", ")}.`);
+    problems.push(`Year level must be one of: ${YEAR_LEVELS.join(", ")}.`);
   }
   if (!blank(input.section) && !SECTION_PATTERN.test(String(input.section).trim())) {
     problems.push("Section must be short: 1 to 10 letters, numbers, spaces or -.");
@@ -170,7 +184,7 @@ function idNumberProblems(memberType: MemberType, value: unknown): string[] {
     return isIdNumberRequired(memberType) ? [`${label} is needed for a ${memberType} account.`] : [];
   }
   if (!STUDENT_ID_PATTERN.test(id)) {
-    return [`${label} must be 3-30 letters, digits, '-', '/' or '.' (kept exactly as typed, leading zeros included).`];
+    return [`${label} must be 3 to 30 characters: letters, numbers, - / or . Type it exactly as it is on the ID card.`];
   }
   return [];
 }

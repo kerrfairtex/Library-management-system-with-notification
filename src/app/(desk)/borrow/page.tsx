@@ -261,12 +261,12 @@ function StudentBorrowPanel({ bookId, available }: { bookId: string; available: 
         body: JSON.stringify({ bookId }),
       });
       const body = await res.json();
-      if (!res.ok) throw new Error(body.error ?? "Could not submit request.");
+      if (!res.ok) throw new Error(body.error ?? "Your request wasn’t sent. Try again.");
       setState("done");
       setMessage("Request sent. A librarian will approve it, and we’ll notify you when it’s ready for pickup.");
     } catch (err) {
       setState("error");
-      setMessage(err instanceof Error ? err.message : "Could not submit request.");
+      setMessage(err instanceof Error ? err.message : "Your request wasn’t sent. Try again.");
     }
   }
 

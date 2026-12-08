@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
   // for themselves. Staff check books out directly at the desk instead.
   if (!isPatron(user)) {
     return NextResponse.json(
-      { error: "Borrow requests are for students and school staff. Librarians lend books at the desk." },
+      { error: "Borrow requests are for students and school staff. Librarians check out books at the desk." },
       { status: 403 }
     );
   }
@@ -136,7 +136,7 @@ export async function GET(request: NextRequest) {
     // Staff with loans.manage see pending and approved requests for review.
     const { user: staff, response: staffResponse } = await requireCapability(
       "loans.manage",
-      "Only librarians and admins can review borrow requests."
+      "Only librarians and admins can answer borrow requests."
     );
     if (!staff) return staffResponse;
 
@@ -157,7 +157,7 @@ export async function PATCH(request: NextRequest) {
     const action = String(body.action ?? "");
     if (!id || !action) {
       return NextResponse.json(
-        { error: "id and action are required." },
+        { error: "Something is missing from the request. Try again." },
         { status: 400 }
       );
     }
@@ -184,13 +184,13 @@ export async function PATCH(request: NextRequest) {
     // —— Staff (loans.manage): approve, reject, or checkout. ——
     const { user: staff, response: staffResponse } = await requireCapability(
       "loans.manage",
-      "Only librarians and admins can review borrow requests."
+      "Only librarians and admins can answer borrow requests."
     );
     if (!staff) return staffResponse;
 
     if (!["approve", "reject", "checkout"].includes(action)) {
       return NextResponse.json(
-        { error: "action must be approve, reject, or checkout." },
+        { error: "That action can’t be used here." },
         { status: 400 }
       );
     }

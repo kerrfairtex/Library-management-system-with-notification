@@ -40,7 +40,7 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { memberId, loanId, type, amount, amountOutstanding, description, issuedBy } = body;
     if (!memberId || !type || amount === undefined || amountOutstanding === undefined) {
-      return NextResponse.json({ error: "Missing required fields." }, { status: 400 });
+      return NextResponse.json({ error: "Fill in all the needed fields." }, { status: 400 });
     }
     const fine = await createFine({
       memberId: String(memberId).trim(),

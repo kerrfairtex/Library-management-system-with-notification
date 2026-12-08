@@ -174,7 +174,7 @@ export async function PATCH(request: NextRequest) {
         );
       }
       const me = await getMemberByUser(user);
-      if (!me) throw new Error("No library membership found.");
+      if (!me) throw new Error("This account has no borrower record.");
       const memberId = (me as { id: string }).id;
 
       if (action === "pause" || action === "resume") {

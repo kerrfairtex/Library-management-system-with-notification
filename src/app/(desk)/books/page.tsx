@@ -296,7 +296,7 @@ export default function BooksPage() {
         title="Book list"
         subtitle={
           canManageBooks
-            ? "Add titles, track available copies, and keep books ready to lend."
+            ? "Add books and see how many copies are on the shelf."
             : me?.user
               ? `Signed in as ${roleLabel(me.user.role)}. You can browse the books, but only librarians and admins can change the list.`
               : "You can browse the books here. Only librarians and admins can change the list."
@@ -567,7 +567,7 @@ export default function BooksPage() {
                                       className="field"
                                       value={itemForm.shelfLocation}
                                       onChange={(e) => setItemForm((f) => ({ ...f, shelfLocation: e.target.value }))}
-                                      placeholder="e.g. Shelf A-3, Row 2"
+                                      placeholder="like Shelf A-3, Row 2"
                                     />
                                   </div>
                                   <div className="md:col-span-4">
@@ -721,7 +721,7 @@ export default function BooksPage() {
               <input
                 id="shelfLocation"
                 className="field"
-                placeholder="e.g. Shelf A-3, Row 2"
+                placeholder="like Shelf A-3, Row 2"
                 value={form.shelfLocation}
                 onChange={(e) => setForm((f) => ({ ...f, shelfLocation: e.target.value }))}
               />
@@ -735,7 +735,7 @@ export default function BooksPage() {
               <input
                 id="callNumber"
                 className="field"
-                placeholder='e.g. 630 S12i (spine label)'
+                placeholder='like 630 S12i (on the spine label)'
                 value={form.callNumber}
                 onChange={(e) => setForm((f) => ({ ...f, callNumber: e.target.value }))}
               />

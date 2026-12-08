@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: Request) {
   const { user, response } = await requireCapability(
     "loans.manage",
-    "Only librarians and admins can lend books."
+    "Only librarians and admins can check out books."
   );
   if (!user) return response;
 
@@ -48,7 +48,7 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { bookId, memberId, days } = body;
     if (!bookId || !memberId) {
-      return NextResponse.json({ error: "bookId and memberId are required." }, { status: 400 });
+      return NextResponse.json({ error: "Choose a book and a borrower." }, { status: 400 });
     }
     // Server-side clamp (E2): a negative/zero days value creates an
     // already-overdue loan; huge values create absurd due dates. The UI caps

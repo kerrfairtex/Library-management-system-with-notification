@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     body = await request.json();
   } catch {
     return NextResponse.json(
-      { error: "Request body must be valid JSON." },
+      { error: "The request couldn’t be read. Try again." },
       { status: 400 }
     );
   }
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
 
   if (!email || !newPassword) {
     return NextResponse.json(
-      { error: "Email and newPassword are required." },
+      { error: "Enter the email and the new password." },
       { status: 400 }
     );
   }
@@ -67,7 +67,7 @@ export async function POST(request: Request) {
     .maybeSingle();
 
   if (error) {
-    return serverError("POST /api/auth/reset-password", error, { error: "Password reset failed." }, 500);
+    return serverError("POST /api/auth/reset-password", error, { error: "The password wasn’t reset. Try again." }, 500);
   }
   if (!targetUser) {
     return NextResponse.json({ error: "Account not found." }, { status: 404 });
@@ -91,5 +91,5 @@ export async function POST(request: Request) {
     });
   }
 
-  return NextResponse.json({ success: true, message: "Password reset successfully." });
+  return NextResponse.json({ success: true, message: "The password was reset." });
 }

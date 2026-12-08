@@ -47,7 +47,7 @@ export async function PUT(request: Request) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 });
+    return NextResponse.json({ error: "The request couldn’t be read. Try again." }, { status: 400 });
   }
 
   try {

@@ -46,7 +46,7 @@ async function run(request: Request) {
     try {
       fines = await assessOverdueFines();
     } catch (err) {
-      fines = { error: err instanceof Error ? err.message : "Overdue fines could not be charged." };
+      fines = { error: err instanceof Error ? err.message : "Late fines couldn’t be added." };
     }
     const expiredHolds = await expireStaleHolds();
     const holdsReady = await trapAllHolds();
