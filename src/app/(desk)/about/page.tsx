@@ -55,7 +55,7 @@ export default function AboutPage() {
           <li><strong>Borrow and return</strong>: librarians lend and take back books at the desk, give more time on a book, and see what is due.</li>
           <li><strong>Reserve</strong>: if every copy is borrowed, reserve the book and get in line for the next copy.</li>
           <li><strong>Fines</strong>: a book returned late adds a small fine for each late day. You can see what you owe.</li>
-          <li><strong>Notifications</strong>: reminders when a book is almost due or late, and notices when a book is lent, returned or given more time.</li>
+          <li><strong>Notifications</strong>: reminders when a book is almost due or late, and notices when a book is checked out, returned or given more time.</li>
           <li><strong>Reports</strong>: the most borrowed books, the most active borrowers, and late books.</li>
           <li><strong>3D bookshelf</strong>: drag to look along the shelf, tap a book to see more, and ask to borrow it.</li>
           <li><strong>Accounts</strong>: you ask for an account, and a librarian checks your school ID before it works.</li>
