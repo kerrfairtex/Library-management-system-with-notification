@@ -197,8 +197,8 @@ export function DeskDashboard({
       <section className="grid gap-5 lg:grid-cols-2">
         <Panel
           title={signups.length ? `Account requests (${signups.length})` : "Account requests"}
-          href="/staff"
-          linkLabel={user.role === "admin" ? "User accounts" : "Borrower accounts"}
+          href="/members"
+          linkLabel="Borrowers"
           loading={accounts.loading}
           error={accounts.error}
           onRetry={accounts.reload}

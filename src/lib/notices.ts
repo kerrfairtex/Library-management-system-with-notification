@@ -38,7 +38,7 @@ export function noticeLink(type: string, audience: NoticeAudience | null | undef
     case "borrow_request_rejected":
       return { href: "/my-loans#requests", label: "View your requests" };
     case "pending_approval":
-      return member ? null : { href: "/staff", label: "Review accounts" };
+      return member ? null : { href: "/members", label: "Review account requests" };
     default:
       return null;
   }

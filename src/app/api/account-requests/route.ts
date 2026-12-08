@@ -62,7 +62,7 @@ export async function POST(request: Request) {
       read: false,
       created_at: new Date().toISOString(),
     });
-    // The request is saved either way; it still shows under User accounts.
+    // The request is saved either way; it still shows on the Borrowers page.
     if (noticeError) console.error("[account-requests] staff notice not saved:", noticeError.message);
     return NextResponse.json({ success: true }, { status: 201 });
   } catch (error) {

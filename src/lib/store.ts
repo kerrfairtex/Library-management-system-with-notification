@@ -1186,7 +1186,7 @@ export async function updateMember(
   if (current.userId) {
     if (updates.memberType !== undefined && nextType !== current.memberType) {
       throw new InputError(
-        "This borrower has a sign-in account. Change the account type in User accounts instead.",
+        "This borrower has a sign-in account, so their type can’t be changed. It was set when the account was made.",
         409
       );
     }

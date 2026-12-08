@@ -49,13 +49,15 @@ const STAFF: NavSection[] = [
     links: [
       { href: "/books", label: "Book list", icon: "search", capability: "books.read" },
       { href: "/members", label: "Borrowers", icon: "users", capability: "members.read" },
-      { href: "/staff", label: "Borrower accounts", icon: "accounts", capability: "members.write" },
       { href: "/reports", label: "Reports", icon: "chart", capability: "loans.manage" },
     ],
   },
   {
     heading: "Admin",
     links: [
+      // Borrowers and their sign-in accounts are one page (/members); this
+      // page holds only librarian and admin accounts.
+      { href: "/staff", label: "Staff accounts", icon: "accounts", capability: "staff.manage" },
       { href: "/admin-insights", label: "Account summary", icon: "insights", capability: "staff.manage" },
       { href: "/settings", label: "System settings", icon: "settings", capability: "staff.manage" },
     ],
@@ -79,8 +81,7 @@ const HELP: NavSection = {
 
 /**
  * Sections for this user: links they can't use are dropped, then empty
- * sections. Admins see "User accounts" (they manage every role) where
- * librarians see "Borrower accounts". `shelfOrigin` adds the 3D bookshelf.
+ * sections. `shelfOrigin` adds the 3D bookshelf.
  */
 export function navSectionsFor(user: PublicUser | null | undefined, shelfOrigin = ""): NavSection[] {
   if (!user) return [HELP];
@@ -88,8 +89,7 @@ export function navSectionsFor(user: PublicUser | null | undefined, shelfOrigin 
   const sections = base.map((section) => ({
     heading: section.heading,
     links: section.links
-      .filter((l) => !l.capability || canAccess(user, l.capability))
-      .map((l) => (l.href === "/staff" && user.role === "admin" ? { ...l, label: "User accounts" } : l)),
+      .filter((l) => !l.capability || canAccess(user, l.capability)),
   }));
   if (shelfOrigin) {
     // Same-site /shelf opens in place; another site opens in a new tab.
