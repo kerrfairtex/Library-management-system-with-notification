@@ -4,7 +4,7 @@
  * Building blocks shared by every role dashboard, built from the shared
  * UI kit (src/components/ui).
  *
- * Layout contract: Greeting → ActionBar (desk only) → KpiRow (max 4) → main panels.
+ * Layout contract: Greeting → KpiRow (max 4) → main panels.
  * The one deliberate flourish is DueStamp: due dates drawn like the rubber
  * date-due stamp on a library card, so "when is it due" reads at a glance.
  */
@@ -12,7 +12,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { roleLabel } from "@/lib/permissions";
 import type { UserRole } from "@/lib/types";
-import { Badge, ButtonLink, Card, EmptyState, ErrorState } from "@/components/ui";
+import { Badge, Card, EmptyState, ErrorState } from "@/components/ui";
 
 function greetingFor(hour: number): string {
   if (hour < 12) return "Good morning";
@@ -92,19 +92,6 @@ export function Panel({
         children
       )}
     </Card>
-  );
-}
-
-/** The desk's main jobs as one row of buttons, right under the greeting. */
-export function ActionBar({ actions }: { actions: { href: string; label: string; primary?: boolean }[] }) {
-  return (
-    <nav aria-label="Desk actions" className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-      {actions.map((a) => (
-        <ButtonLink key={a.href + a.label} href={a.href} variant={a.primary ? "primary" : "ghost"}>
-          {a.label}
-        </ButtonLink>
-      ))}
-    </nav>
   );
 }
 

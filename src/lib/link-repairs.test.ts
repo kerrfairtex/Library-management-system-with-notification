@@ -65,10 +65,9 @@ test("signed-in people on a sign-in link go where it was heading", () => {
   assert.match(proxy, /wanted\.startsWith\("\/login"\) \? "\/" : wanted/, "never back to /login itself");
 });
 
-test("desk home: main jobs at the top, fines shown once, plain wording", () => {
+test("desk home: no buttons that repeat the menu, fines shown once, plain wording", () => {
   const desk = src("src/components/dashboard/DeskDashboard.tsx");
-  assert.ok(desk.indexOf("<ActionBar") > 0 && desk.indexOf("<ActionBar") < desk.indexOf("<KpiRow"), "Return comes before the figures");
-  assert.match(desk, /href: "\/circulation\/checkin", label: "Check in", primary: true/);
+  assert.equal(desk.includes("<ActionBar"), false, "no buttons that repeat the menu (Check in, Borrowers, Fines)");
   assert.equal(desk.includes('label: "Lend a book"'), false, "lending is under Borrow & return, not on the dashboard");
   assert.equal(desk.includes("<QuickActions"), false);
   assert.equal(desk.includes('title="Fines"'), false, "fines are in the top figures, not repeated in a panel");
