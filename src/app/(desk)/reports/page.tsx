@@ -36,6 +36,14 @@ const TYPE_LABEL: Record<MemberType, string> = {
   staff: "Staff",
 };
 
+/** One borrower's type, for a row of the download. */
+const ONE_TYPE_LABEL: Record<MemberType, string> = {
+  student: "Student",
+  faculty: "Faculty",
+  teacher: "Faculty",
+  staff: "Staff",
+};
+
 function peso(n: number) {
   return `₱${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
@@ -119,7 +127,7 @@ export default function ReportsPage() {
         l.book?.author ?? "",
         l.member?.name ?? "Unknown borrower",
         l.member?.studentId ?? "",
-        l.member?.memberType ? TYPE_LABEL[l.member.memberType] ?? l.member.memberType : "",
+        l.member?.memberType ? ONE_TYPE_LABEL[l.member.memberType] ?? l.member.memberType : "",
         l.borrowedAt.slice(0, 10),
         l.dueAt.slice(0, 10),
         l.returnedAt ? l.returnedAt.slice(0, 10) : "",
@@ -151,10 +159,10 @@ export default function ReportsPage() {
     <div className="space-y-5">
       <PageHeader
         title="Reports"
-        subtitle="What the library has now, and borrowing and fines for the period you pick."
+        subtitle="What the library has now, and borrowing and fines for the time you choose."
         action={
           <Button onClick={downloadCsv} disabled={loading || figures.borrowed.length === 0}>
-            Download CSV
+            Download list (CSV)
           </Button>
         }
       />
@@ -166,8 +174,8 @@ export default function ReportsPage() {
         <KpiRow
           loading={loading}
           items={[
-            { label: "Titles", value: count(books.length), hint: `${count(figures.totalCopies)} copies · ${count(figures.onShelf)} on the shelf` },
-            { label: "Books out", value: count(figures.out) },
+            { label: "Books", value: count(books.length), hint: `${count(figures.totalCopies)} copies · ${count(figures.onShelf)} on the shelf` },
+            { label: "Checked out now", value: count(figures.out) },
             {
               label: "Overdue",
               value: count(figures.overdue),
@@ -214,7 +222,7 @@ export default function ReportsPage() {
             columns={["Title", "Times borrowed"]}
             loading={loading}
             isEmpty={figures.topBooks.length === 0}
-            empty={{ title: "Nothing borrowed in this period", body: "Pick a longer period to see more." }}
+            empty={{ title: "Nothing borrowed in this period", body: "Choose a longer time to see more." }}
           >
             {figures.topBooks.map(({ key, count: n, first }) => (
               <tr key={key}>
@@ -239,7 +247,7 @@ export default function ReportsPage() {
             columns={["Borrower", "Books borrowed"]}
             loading={loading}
             isEmpty={figures.topBorrowers.length === 0}
-            empty={{ title: "Nothing borrowed in this period", body: "Pick a longer period to see more." }}
+            empty={{ title: "Nothing borrowed in this period", body: "Choose a longer time to see more." }}
           >
             {figures.topBorrowers.map(({ key, count: n, first }) => (
               <tr key={key}>
@@ -278,7 +286,7 @@ export default function ReportsPage() {
           {loading ? (
             <p className="text-muted text-sm">Loading…</p>
           ) : figures.byType.length === 0 ? (
-            <EmptyState title="Nothing borrowed in this period" body="Pick a longer period to see more." />
+            <EmptyState title="Nothing borrowed in this period" body="Choose a longer time to see more." />
           ) : (
             <RankedBars rows={figures.byType} caption={`Books borrowed by account type, ${periodLabel.toLowerCase()}`} unit="of borrowing" />
           )}
@@ -286,7 +294,7 @@ export default function ReportsPage() {
       </div>
 
       <p className="text-muted text-sm">
-        Top lists show the five highest. Fines collected counts a fine’s payments on the day it was fully paid.
+        Top lists show the 5 highest. “Fines collected” counts a fine on the day it is fully paid.
         {loansApi.data?.hasMore
           ? ` Borrowing figures cover the latest ${count(loans.length)} of ${count(loansApi.data.total)} borrowed books (since ${formatDate(loans[loans.length - 1]?.borrowedAt ?? "")}).`
           : ""}
