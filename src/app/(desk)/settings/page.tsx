@@ -33,7 +33,7 @@ const FIELDS: { heading: string; items: { key: keyof SettingsForm; hint: string;
   {
     heading: "Borrowing",
     items: [
-      { key: "loan_period_days", hint: "Filled in when lending a book.", min: 1, max: 365 },
+      { key: "loan_period_days", hint: "Filled in when checking out a book.", min: 1, max: 365 },
       { key: "loan_period_options", hint: "Quick choices on the Check out page, separated by commas.", min: 1, max: 365 },
       { key: "max_loan_days", hint: "The longest a book can be out, extensions included.", min: 1, max: 365 },
       { key: "max_renewal_days", hint: "The most extra days a single extension can add.", min: 1, max: 365 },

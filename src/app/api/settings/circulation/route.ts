@@ -16,14 +16,14 @@ export async function GET() {
   try {
     return NextResponse.json(await getCirculationSettings());
   } catch (error) {
-    return serverError("GET /api/settings/circulation", error, { error: "Failed to load settings" }, 500);
+    return serverError("GET /api/settings/circulation", error, { error: "Couldn’t load the settings. Try again." }, 500);
   }
 }
 
 export async function PATCH(request: NextRequest) {
   const { user, response } = await requireCapability(
     "staff.manage",
-    "Only admins can modify settings."
+    "Only admins can change settings."
   );
   if (!user) return response;
 
@@ -31,10 +31,10 @@ export async function PATCH(request: NextRequest) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 });
+    return NextResponse.json({ error: "The request couldn’t be read. Try again." }, { status: 400 });
   }
   if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return NextResponse.json({ error: "Send an object of settings." }, { status: 400 });
+    return NextResponse.json({ error: "Choose the settings to change." }, { status: 400 });
   }
 
   const updates = [];
@@ -67,6 +67,6 @@ export async function PATCH(request: NextRequest) {
     invalidateCirculationSettings();
     return NextResponse.json({ success: true });
   } catch (error) {
-    return serverError("PATCH /api/settings/circulation", error, { error: "Failed to update settings" }, 500);
+    return serverError("PATCH /api/settings/circulation", error, { error: "Couldn’t save the settings. Try again." }, 500);
   }
 }

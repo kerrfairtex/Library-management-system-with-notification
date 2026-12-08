@@ -27,6 +27,7 @@ import {
   acceptsIdNumber,
   duplicateIdNumberMessage,
   missingAcademicFields,
+  studentFieldName,
   normalizeIdNumber,
   profileMissingFields,
   validateAcademicInput,
@@ -145,7 +146,7 @@ function mapBook(row: BookRow): Book {
 function mapMember(row: MemberRow): Member {
   const memberType: MemberType = row.member_type as MemberType;
   if (memberType !== "student" && memberType !== "faculty" && memberType !== "teacher" && memberType !== "staff") {
-    console.error(`Unknown member type: ${row.member_type}`);
+    console.error(`Unknown borrower type: ${row.member_type}`);
   }
   return {
     id: row.id,
@@ -279,7 +280,7 @@ export async function countOpenLoansForUser(userId: string): Promise<number> {
 function memberUniqueViolationMessage(message: string | undefined, memberType: MemberType): string {
   return /student_id|id_number/i.test(message ?? "")
     ? duplicateIdNumberMessage(memberType)
-    : "A member with this email already exists.";
+    : "A borrower with this email already exists.";
 }
 
 function mapLoan(row: LoanRow): Loan {
@@ -480,7 +481,7 @@ export async function expireStaleHolds(now = new Date()): Promise<number> {
       rows.map((h) => ({
         type: "hold_expired",
         title: "Reservation expired",
-        message: "Your reserved book was not picked up in time and has been released. You can request it again.",
+        message: "Your reserved book was not picked up in time, so it went back on the shelf. You can ask for it again.",
         related_id: h.book_id,
         recipient_member_id: h.member_id,
         audience: "member",
@@ -954,7 +955,7 @@ export async function updateBook(
 
   if (updates.totalCopies !== undefined) {
     if (updates.totalCopies < borrowed) {
-      throw new Error(`Cannot set total copies below ${borrowed} (currently borrowed).`);
+      throw new Error(`Total copies can’t be less than ${borrowed}. That many are borrowed now.`);
     }
     patch.total_copies = updates.totalCopies;
     patch.available_copies = updates.totalCopies - borrowed;
@@ -1126,7 +1127,7 @@ export async function createMember(
       : member.name;
   await insertNotification(
     "member_added",
-    member.memberType === "student" ? "New student registered" : "New member registered",
+    member.memberType === "student" ? "New student added" : "New borrower added",
     `${label} joined the library.`,
     member.id
   );
@@ -1185,7 +1186,7 @@ export async function updateMember(
   if (current.userId) {
     if (updates.memberType !== undefined && nextType !== current.memberType) {
       throw new InputError(
-        "This member is linked to a login account. Change the account role in Administration instead.",
+        "This borrower has a sign-in account. Change the account type in User accounts instead.",
         409
       );
     }
@@ -1194,7 +1195,7 @@ export async function updateMember(
       updates.email.trim().toLowerCase() !== current.email.trim().toLowerCase()
     ) {
       throw new InputError(
-        "This member is linked to a login account; its email is the sign-in address and cannot be changed here.",
+        "This borrower has a sign-in account. Its email is used to sign in and can’t be changed here.",
         409
       );
     }
@@ -1349,7 +1350,7 @@ export async function assessOverdueFines(loanId?: string): Promise<FineAssessRes
   if (error?.code === "PGRST202") {
     return { loansChecked: 0, finesCreated: 0, finesUpdated: 0, skipped: true };
   }
-  if (error) throw new Error(error.message || "Overdue fines could not be charged.");
+  if (error) throw new Error(error.message || "Late fines couldn’t be added.");
   const row = Array.isArray(data) ? data[0] : data;
   return {
     loansChecked: row?.loans_checked ?? 0,
@@ -1515,7 +1516,7 @@ export async function createStaff(input: {
     if (isStudent) {
       const missing = missingAcademicFields({ memberType: "student", ...academic });
       if (missing.length > 0) {
-        throw new InputError(`Missing required student fields: ${missing.join(", ")}.`);
+        throw new InputError(`Fill in these student details: ${missing.map(studentFieldName).join(", ")}.`);
       }
     }
     assertMemberInput({ memberType: input.role as MemberType, grade: null, ...academic });
@@ -1523,7 +1524,7 @@ export async function createStaff(input: {
     existing = await getMemberByEmail(email);
     if (existing?.userId) {
       throw new InputError(
-        "A library member with this email is already linked to another account.",
+        "A borrower with this email already has another account.",
         409
       );
     }
@@ -1601,7 +1602,7 @@ export async function createStaff(input: {
     if (memberError.code === "23505") {
       throw new InputError(memberUniqueViolationMessage(memberError.message, memberType), 409);
     }
-    throw new Error(`Could not create the library membership for this ${memberType}, so the account was not created.`);
+    throw new Error(`Couldn’t make the borrower record for this ${memberType}, so the account was not made.`);
   }
   return created;
 }
@@ -2483,7 +2484,7 @@ function masterDataError(error: { code?: string; message?: string } | null, what
       "Course department / program length need migration 20261120_course_department.sql. Apply it and retry."
     );
   }
-  throwIfError(error, `Failed to save ${what}.`);
+  throwIfError(error, `Couldn’t save the ${what}. Try again.`);
 }
 
 export async function createDepartment(input: { code: string; name: string }): Promise<Department> {

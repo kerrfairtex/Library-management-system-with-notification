@@ -108,7 +108,7 @@ export default function LoansPage() {
         <Card>
           <EmptyState
             title="Only for library staff"
-            body={`Signed in as ${roleLabel(me!.user.role)}. Ask library staff to process borrowing or returns.`}
+            body={`Signed in as ${roleLabel(me!.user.role)}. Ask library staff to check out or check in books.`}
           />
         </Card>
       ) : (

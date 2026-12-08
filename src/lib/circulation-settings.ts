@@ -38,7 +38,7 @@ export const CIRCULATION_DEFAULTS: CirculationSettings = {
 /** What each setting is called on the settings page, for messages. */
 export const SETTING_LABELS: Record<keyof CirculationSettings, string> = {
   loan_period_days: "Usual days to borrow",
-  loan_period_options: "Day choices when lending",
+  loan_period_options: "Day choices when checking out",
   max_loan_days: "Most days a book can be out",
   max_renewal_days: "Most days one extension adds",
   pickup_window_days: "Days to pick up",
@@ -88,7 +88,7 @@ export function parseCirculationSetting(
     const list = toIntList(value);
     return list
       ? { ok: true, key, value: list }
-      : { ok: false, error: `${SETTING_LABELS.loan_period_options}: give 1–12 whole numbers of days between 1 and 365, e.g. 7, 14, 21.` };
+      : { ok: false, error: `${SETTING_LABELS.loan_period_options}: give 1–12 whole numbers of days between 1 and 365, like 7, 14, 21.` };
   }
   if (!(key in BOUNDS)) {
     return { ok: false, error: `Unknown setting "${key}".` };
@@ -121,8 +121,8 @@ export function resolveCirculationSettings(
  */
 export function parseDayChoices(text: string): { ok: true; value: number[] } | { ok: false; error: string } {
   const parts = text.split(/[\s,;]+/).filter(Boolean);
-  if (parts.length === 0) return { ok: false, error: "Give at least one number of days, e.g. 7, 14, 21." };
-  if (parts.some((p) => !/^\d+$/.test(p))) return { ok: false, error: "Use whole numbers of days separated by commas, e.g. 7, 14, 21." };
+  if (parts.length === 0) return { ok: false, error: "Give at least one number of days, like 7, 14, 21." };
+  if (parts.some((p) => !/^\d+$/.test(p))) return { ok: false, error: "Use whole numbers of days separated by commas, like 7, 14, 21." };
   const list = toIntList(parts.map(Number));
   return list ? { ok: true, value: list } : { ok: false, error: "Give 1–12 choices, each from 1 to 365 days." };
 }

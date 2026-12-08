@@ -40,7 +40,7 @@ export async function changeUserStatusAtomically(
     p_next_status: args.nextStatus,
     p_actor_id: args.actorId,
   });
-  if (error) return { ok: false, error: rpcFailure(error, "Status change failed.") };
+  if (error) return { ok: false, error: rpcFailure(error, "The status wasn’t changed. Try again.") };
   if (!isPublicUser(data)) return { ok: false, error: "Status change returned unexpected data." };
   return { ok: true, data };
 }
@@ -53,7 +53,7 @@ export async function approveStudentAtomically(
     p_user_id: args.userId,
     p_actor_id: args.actorId,
   });
-  if (error) return { ok: false, error: rpcFailure(error, "Student approval failed.") };
+  if (error) return { ok: false, error: rpcFailure(error, "The student wasn’t approved. Try again.") };
   if (!isPublicUser(data)) return { ok: false, error: "Student approval returned unexpected data." };
   return { ok: true, data };
 }

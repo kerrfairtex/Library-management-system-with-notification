@@ -76,7 +76,7 @@ export async function changeUserRoleAtomically(
         error: { message: `Enter the ${idNumberLabel(memberType)} to make this person ${memberType}.` },
       };
     }
-    return { data: null, error: { message: "Role transition failed." } };
+    return { data: null, error: { message: "The role wasn’t changed. Try again." } };
   }
   if (!data || typeof data !== "object" || typeof (data as Record<string, unknown>).id !== "string") {
     return { data: null, error: { message: "Role transition returned unexpected data." } };

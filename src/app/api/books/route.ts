@@ -26,7 +26,7 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { title, author, isbn, genre, totalCopies, publishedYear } = body;
     if (!title || !author || !isbn || !genre || !totalCopies || !publishedYear) {
-      return NextResponse.json({ error: "Missing required fields." }, { status: 400 });
+      return NextResponse.json({ error: "Fill in all the needed fields." }, { status: 400 });
     }
     const book = await createBook({
       title: String(title).trim(),

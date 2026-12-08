@@ -31,7 +31,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Find books",
-  description: "Search the TRAC Library collection: titles, authors, shelf locations and live availability.",
+  description: "Search TRAC Library books: titles, authors, where they are, and if a copy is on the shelf now.",
 };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;

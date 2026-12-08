@@ -35,7 +35,7 @@ export async function PATCH(request: Request, { params }: Params) {
     if (body.active !== undefined) {
       if (typeof body.active !== "boolean") {
         return NextResponse.json(
-          { error: "active must be a boolean (true or false)." },
+          { error: "Choose on or off." },
           { status: 400 }
         );
       }
@@ -81,7 +81,7 @@ export async function PATCH(request: Request, { params }: Params) {
       return NextResponse.json({ error: error.message }, { status: error.status });
     }
     const message = error instanceof Error ? error.message : "The borrower wasn’t updated. Try again.";
-    if (message === BORROWER_TYPE_PROBLEM || message.includes("required") || message.includes("department from the list") || message.includes("course from the list")) {
+    if (message === BORROWER_TYPE_PROBLEM || /required|needed|Fill in/.test(message) || message.includes("department from the list") || message.includes("course from the list")) {
       return NextResponse.json({ error: message }, { status: 400 });
     }
     if (message.includes("already exists")) {
@@ -96,7 +96,7 @@ export async function DELETE(_request: Request, { params }: Params) {
   // hold members.write for registering and editing patrons.
   const { user, response } = await requireCapability(
     "staff.manage",
-    "Only an admin can delete members."
+    "Only an admin can delete borrowers."
   );
   if (!user) return response;
 

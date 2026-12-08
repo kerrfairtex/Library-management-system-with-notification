@@ -111,7 +111,7 @@ test("atomic role-change failure propagates without any partial fallback write",
     userId: "u-1", nextRole: "student", actorId: "a-1",
   });
   assert.equal(result.data, null);
-  assert.match(result.error?.message ?? "", /failed/i);
+  assert.match(result.error?.message ?? "", /wasn’t changed/);
 });
 
 test("invalid role is rejected before any database call", async () => {
