@@ -8,7 +8,6 @@ import type { PublicUser } from "@/lib/types";
 import { LIBRARY_PHONE } from "@/lib/site";
 import { LoginShell } from "@/components/LoginShell";
 import { afterSignInPath } from "@/lib/redirects";
-import { isPatron } from "@/lib/permissions";
 
 function LoginForm() {
   const searchParams = useSearchParams();
@@ -27,15 +26,15 @@ function LoginForm() {
     setBusy(true);
     setError(null);
     try {
-      const { user } = await apiJson<{ user: PublicUser }>("/api/auth/login", {
+      await apiJson<{ user: PublicUser }>("/api/auth/login", {
         method: "POST",
         body: JSON.stringify({ email: email.trim(), password }),
       });
       // Full page navigation (not client-side router.replace + refresh) so the
       // proxy middleware runs server-side and reads the freshly-set session cookie.
-      // Students and faculty start on the 3D bookshelf; a book they picked
-      // there first (?next=/borrow?isbn=…) still wins.
-      window.location.assign(afterSignInPath(nextParam, isPatron(user)));
+      // A book picked on the 3D shelf first (?next=/borrow?isbn=…) wins;
+      // otherwise the home page.
+      window.location.assign(afterSignInPath(nextParam));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sign-in didn’t work. Check your email and password.");
     } finally {
