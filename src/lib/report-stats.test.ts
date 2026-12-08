@@ -72,3 +72,12 @@ test("reports page: period picker, fines figures, CSV, honest about the 1,000 ca
   assert.match(page, /hasMore/);
   assert.equal(/all-time/.test(page), false, "no 'all-time' figure taken from a capped list");
 });
+
+test("Reports reads the clock in a way React allows (no endless re-render)", () => {
+  const page = read("src/app/(desk)/reports/page.tsx");
+  // useSyncExternalStore's getSnapshot must return a cached value; a fresh
+  // Date.now() on every call makes React re-render without end.
+  assert.equal(/useSyncExternalStore\([\s\S]{0,80}\(\)\s*=>\s*Date\.now\(\)/.test(page), false);
+  assert.match(page, /useSyncExternalStore\(subscribeClock, readClock, \(\) => 0\)/);
+  assert.match(page, /function readClock\(\) \{[\s\S]*?return clockMs;/);
+});
