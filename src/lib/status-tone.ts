@@ -47,6 +47,23 @@ const LABELS: Record<string, string> = {
   fulfilled: "Done",
   waived: "Removed",
   withdrawn: "No longer used",
+  expired: "Not picked up",
+  // Notification types, shown as a badge on each notice.
+  hold_ready: "Reserved book ready",
+  hold_expiring: "Pickup reminder",
+  hold_expired: "Not picked up",
+  pending_approval: "Waiting for approval",
+  renewed: "Due date extended",
+  book_added: "New book",
+  member_added: "New borrower",
+  low_stock: "No copies left",
+  borrow_request_submitted: "Borrow request sent",
+  borrow_request_approved: "Borrow request approved",
+  borrow_request_rejected: "Borrow request not approved",
+  // Fine types.
+  manual_invoice: "Other fee",
+  credit: "Money back",
+  forgive: "Removed",
 };
 
 /** "not_for_loan" → "Library use only", "pending" → "Pending". */
