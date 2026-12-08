@@ -7,7 +7,7 @@ import { apiJson, useApi } from "@/lib/hooks";
 import { useDeskSession } from "@/components/DeskSessionProvider";
 import { daysUntil, formatDate, overdueFine } from "@/lib/utils";
 import { dueHint, loanFilterFromQuery, matchesQuery, type LoanFilter } from "@/lib/loan-list";
-import { Badge, Button, ButtonLink, Card, EmptyState, ErrorState, PageHeader, Table } from "@/components/ui";
+import { Badge, Button, ButtonLink, Card, EmptyState, ErrorState, Notice, PageHeader, Table } from "@/components/ui";
 import { statusLabel } from "@/lib/status-tone";
 
 // Force dynamic rendering - this page needs session and database access
@@ -15,7 +15,9 @@ export const dynamic = "force-dynamic";
 
 const FILTERS: readonly (readonly [LoanFilter, string])[] = [
   ["all", "All"],
-  ["active", "Borrowed"],
+  // "Out now" = every book not back yet, overdue ones included, so it
+  // matches "Books out now" on Borrow & return.
+  ["active", "Out now"],
   ["overdue", "Overdue"],
   ["returned", "Returned"],
 ];
@@ -33,6 +35,7 @@ export default function LoansPage() {
   const [filter, setFilter] = useState<LoanFilter>("all");
   const [query, setQuery] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
+  const [actionDone, setActionDone] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const canManageLoans = canAccess(me?.user, "loans.manage");
 
@@ -57,27 +60,42 @@ export default function LoansPage() {
   const counts = useMemo(() => {
     const c: Record<LoanFilter, number> = { all: searched.length, active: 0, overdue: 0, returned: 0 };
     for (const loan of searched) {
-      if (loan.status === "active" || loan.status === "overdue" || loan.status === "returned") c[loan.status] += 1;
+      if (loan.status === "returned") c.returned += 1;
+      else {
+        c.active += 1;
+        if (loan.status === "overdue") c.overdue += 1;
+      }
     }
     return c;
   }, [searched]);
 
   const filtered = useMemo(
-    () => (filter === "all" ? searched : searched.filter((loan) => loan.status === filter)),
+    () =>
+      filter === "all"
+        ? searched
+        : filter === "active"
+          ? searched.filter((loan) => loan.status !== "returned")
+          : searched.filter((loan) => loan.status === filter),
     [searched, filter]
   );
 
   const restricted = Boolean(me) && !canManageLoans;
 
-  async function onAction(id: string, action: "return" | "renew") {
+  async function onAction(id: string, action: "return" | "renew", title: string) {
     if (!canManageLoans) return;
     setBusy(`${id}:${action}`);
     setActionError(null);
+    setActionDone(null);
     try {
-      await apiJson(`/api/loans/${id}`, {
+      const updated = await apiJson<{ dueAt?: string }>(`/api/loans/${id}`, {
         method: "PATCH",
         body: JSON.stringify({ action }),
       });
+      setActionDone(
+        action === "renew"
+          ? `Extended “${title}”. It’s now due ${formatDate(updated?.dueAt ?? "")}.`
+          : `Checked in “${title}”.`
+      );
       await reload();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "The borrowed book wasn’t updated. Try again.");
@@ -93,7 +111,7 @@ export default function LoansPage() {
         subtitle={
           restricted
             ? "Only librarians and admins can see borrowed books."
-            : "Every borrowed book: extend due dates, take returns, and see what’s overdue."
+            : "Every borrowed book: extend due dates, check books in, and see what’s overdue."
         }
         action={
           canManageLoans ? (
@@ -141,6 +159,7 @@ export default function LoansPage() {
           </div>
 
           {actionError && <ErrorState message={actionError} />}
+          {actionDone && !actionError && <Notice tone="ok">{actionDone}</Notice>}
 
           <Table
             caption="Borrowed books"
@@ -200,7 +219,7 @@ export default function LoansPage() {
                           busy={busy === `${loan.id}:renew`}
                           busyLabel="Extending…"
                           disabled={busy !== null && busy !== `${loan.id}:renew`}
-                          onClick={() => onAction(loan.id, "renew")}
+                          onClick={() => onAction(loan.id, "renew", title)}
                           aria-label={`Extend ${title}`}
                         >
                           Extend
@@ -208,12 +227,12 @@ export default function LoansPage() {
                         <Button
                           variant="primary"
                           busy={busy === `${loan.id}:return`}
-                          busyLabel="Returning…"
+                          busyLabel="Checking in…"
                           disabled={busy !== null && busy !== `${loan.id}:return`}
-                          onClick={() => onAction(loan.id, "return")}
-                          aria-label={`Return ${title}`}
+                          onClick={() => onAction(loan.id, "return", title)}
+                          aria-label={`Check in ${title}`}
                         >
-                          Return
+                          Check in
                         </Button>
                       </div>
                     )}

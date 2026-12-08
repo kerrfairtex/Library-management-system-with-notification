@@ -47,3 +47,15 @@ test("borrower page: books still out apart from returned ones, with due hints", 
   assert.match(page, /dueHint\(/);
   assert.equal(/next member in line/.test(page), false);
 });
+
+test("Borrowed books: 'Out now' matches 'Books out now', Check in wording, a message after each action", () => {
+  const page = read("src/app/(desk)/loans/page.tsx");
+  assert.match(page, /\["active", "Out now"\]/);
+  assert.match(page, /filter === "active"\s*\?\s*searched\.filter\(\(loan\) => loan\.status !== "returned"\)/, "overdue books are out too");
+  assert.match(page, />\s*Check in\s*</);
+  assert.equal(/>\s*Return\s*</.test(page), false);
+  assert.match(page, /It’s now due/);
+  const desk = read("src/app/(desk)/circulation/page.tsx");
+  assert.match(desk, /const open = loans\.filter\(\(l\) => l\.status !== "returned"\)/);
+  assert.match(desk, /href="\/loans\?filter=active" label="Books out now"/);
+});
