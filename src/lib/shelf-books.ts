@@ -129,7 +129,7 @@ export function generatedShelfBook(live: ShelfFeedBook): CatalogBook {
     title: live.title,
     shortTitle: shortTitleOf(live.title),
     author: live.author,
-    description: `${live.title} by ${live.author}${year ? `, published ${year}` : ""}. Held in the TRAC Library collection under ${category}.`,
+    description: `${live.title} by ${live.author}${year ? `, published ${year}` : ""}. Find it in the ${category} section of TRAC Library.`,
     quote: "",
     quoteBy: "",
     format: ["Print", year, live.isbn ? `ISBN ${live.isbn}` : ""].filter(Boolean).join(" \u00b7 "),

@@ -8,13 +8,13 @@ export const siteConfig = {
   /** Header lockup, sentence case (the uppercase wordmark is for covers). */
   headerName: "TRAC Library",
   headerTagline: "Tawi-Tawi Regional Agricultural College",
-  editionEyebrow: "LIBRARY EDITION",
+  editionEyebrow: "LIBRARY BOOK",
   coverImprint: "TRAC LIBRARY",
   coverTagline: "SMARTCAMP-K12",
   spineMark: "TL",
   bookLinkLabel: "Request to Borrow",
   socialImageAlt:
-    "TRAC Library interactive 3D bookshelf, with procedural hardcovers and one book pulled forward on a walnut shelf.",
+    "TRAC Library 3D bookshelf: colourful books on a wooden shelf, with one book pulled forward.",
   independentNote:
     "TRAC Library · Tawi-Tawi Regional Agricultural College, Bongao, Tawi-Tawi · SMARTCAMP-K12.",
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://library.trac.edu.ph",

@@ -130,7 +130,7 @@ test("a role change that moves the member type is refused while loans are open",
   });
   assert.equal(result.kind, "error");
   assert.equal(result.kind === "error" && result.status, 409);
-  assert.match(result.kind === "error" ? result.error : "", /Return or transfer this member's 2 borrowed books/);
+  assert.match(result.kind === "error" ? result.error : "", /This borrower still has 2 borrowed books\. Check them in/);
   assert.equal(seen.calls, 0, "no RPC call");
 });
 

@@ -43,7 +43,7 @@ test("last admin cannot be deleted and self-delete is blocked", () => {
 
 test("an admin cannot change their own status (no self-deactivation)", () => {
   const problem = describeStatusChangeProblem({ actorId: "actor-1", target: user() });
-  assert.match(problem ?? "", /own verification status/);
+  assert.match(problem ?? "", /status of your own account/);
 });
 
 test("patron roles are exactly the four member-backed roles", () => {
