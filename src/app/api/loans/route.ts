@@ -78,7 +78,7 @@ export async function POST(request: Request) {
     return NextResponse.json(loan, { status: 201 });
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Couldn't lend the book." },
+      { error: error instanceof Error ? error.message : "Couldn't check out the book." },
       { status: 400 }
     );
   }

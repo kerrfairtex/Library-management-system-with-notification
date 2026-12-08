@@ -84,7 +84,7 @@ export function DeskDashboard({
       <KpiRow
         loading={kpiLoading}
         items={[
-          { label: "Lent today", value: today.checkouts, hint: `${today.returns} returned today` },
+          { label: "Checked out today", value: today.checkouts, hint: `${today.returns} returned today` },
           {
             label: "Overdue",
             value: overdue.length,

@@ -321,7 +321,7 @@ export default function HoldsPage() {
                         busy={is("checkout")}
                         busyLabel="Lending…"
                         disabled={off("checkout")}
-                        onClick={() => send(row, "checkout", {}, `Lent “${row.title}” to ${row.borrower}.`)}
+                        onClick={() => send(row, "checkout", {}, `Checked out “${row.title}” to ${row.borrower}.`)}
                         aria-label={`Check out ${row.title} to ${row.borrower}`}
                       >
                         Check out

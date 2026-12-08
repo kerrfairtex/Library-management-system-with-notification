@@ -244,7 +244,7 @@ export default function UserGuidelinesPage() {
         <Section id="librarians" title="For librarians">
           <Topic title="Home page">
             <p>
-              Your home page shows today&apos;s work: books lent and returned today, late books, books waiting for pickup,
+              Your home page shows today&apos;s work: books checked out and returned today, late books, books waiting for pickup,
               unpaid fines, and new account requests. The buttons at the top open the most used pages.
             </p>
           </Topic>
