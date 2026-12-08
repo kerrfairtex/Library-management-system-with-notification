@@ -85,3 +85,12 @@ test("logout sends a relative 303 and proxy uses the public origin", () => {
   const proxy = read("src/proxy.ts");
   assert.equal((proxy.match(/publicOrigin\(request\.headers, request\.url\)/g) ?? []).length, 3, "login, signed-in /login and visitor /shelf");
 });
+
+test("after sign-in: a picked book wins, otherwise the home page; never another site", async () => {
+  const { afterSignInPath } = await import("./redirects.ts");
+  assert.equal(afterSignInPath("/borrow?isbn=SAMPLE-REF-001"), "/borrow?isbn=SAMPLE-REF-001");
+  assert.equal(afterSignInPath(null), "/");
+  assert.equal(afterSignInPath(""), "/");
+  assert.equal(afterSignInPath("//evil.example"), "/", "never leaves the site");
+  assert.equal(afterSignInPath("https://evil.example"), "/");
+});

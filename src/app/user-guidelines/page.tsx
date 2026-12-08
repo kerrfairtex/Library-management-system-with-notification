@@ -140,6 +140,10 @@ export default function UserGuidelinesPage() {
                 <strong>Sign in</strong>.
               </li>
               <li>
+                You start on your home page. If you picked a book on the 3D bookshelf first, you go straight to that
+                book.
+              </li>
+              <li>
                 To sign out, open the account menu at the top right and choose <strong>Sign out</strong>.
               </li>
               <li>

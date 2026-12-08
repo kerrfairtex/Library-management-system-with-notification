@@ -177,3 +177,15 @@ test("roleCounts lists four roles (Teacher folded into Faculty) with whole-perce
 test("admin statistics endpoint stays admin-only", () => {
   assert.match(read("src/app/api/admin/user-statistics/route.ts"), /requireCapability\(\s*"staff\.manage"/);
 });
+
+test("student home shows what they can act on: requests, turned-off account, place in line, clickable notices", () => {
+  const dash = read("src/components/dashboard/PatronDashboard.tsx");
+  assert.match(dash, /title="Requests & reservations"/);
+  assert.match(dash, /Waiting for approval/);
+  assert.match(dash, /label: "Ready to pick up",\s*value: holdsNow\.ready \+ requestsReady/, "approved requests count as ready");
+  assert.match(dash, /Your library account is turned off/);
+  assert.match(dash, /#\$\{h\.position\} in line/);
+  assert.match(dash, /"Paused"/);
+  assert.match(dash, /href=\{noticeLink\(n\.type, "member"\)\?\.href \?\? "\/notifications"\}/);
+  assert.match(read("src/app/api/my-loans/route.ts"), /active: \(me as \{ active\?: boolean \}\)\.active !== false/);
+});

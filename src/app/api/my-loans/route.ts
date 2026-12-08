@@ -30,7 +30,7 @@ export async function GET() {
     const me = await getMemberByUser(user);
 
     if (!me) {
-      return NextResponse.json({ loans: [], holds: [], fines: [], loanLimit: null });
+      return NextResponse.json({ loans: [], holds: [], borrowRequests: [], fines: [], loanLimit: null, active: false });
     }
     const memberId = (me as { id: string }).id;
 
@@ -110,6 +110,8 @@ export async function GET() {
       borrowRequests: borrowRequests ?? [],
       fines: fines.data ?? [],
       loanLimit,
+      // A turned-off borrower can sign in but not borrow or reserve.
+      active: (me as { active?: boolean }).active !== false,
     });
   } catch (error) {
     return serverError("GET /api/my-loans", error, { error: error instanceof Error ? error.message : "Couldn’t load your library record. Try again." }, 500);

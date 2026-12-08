@@ -7,10 +7,11 @@ import { apiJson } from "@/lib/hooks";
 import type { PublicUser } from "@/lib/types";
 import { LIBRARY_PHONE } from "@/lib/site";
 import { LoginShell } from "@/components/LoginShell";
+import { afterSignInPath } from "@/lib/redirects";
 
 function LoginForm() {
   const searchParams = useSearchParams();
-  const nextPath = searchParams.get("next") || "/";
+  const nextParam = searchParams.get("next");
   const errorId = useId();
 
   const [email, setEmail] = useState("");
@@ -31,7 +32,9 @@ function LoginForm() {
       });
       // Full page navigation (not client-side router.replace + refresh) so the
       // proxy middleware runs server-side and reads the freshly-set session cookie.
-      window.location.assign(nextPath.startsWith("/") ? nextPath : "/");
+      // A book picked on the 3D shelf first (?next=/borrow?isbn=…) wins;
+      // otherwise the home page.
+      window.location.assign(afterSignInPath(nextParam));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sign-in didn’t work. Check your email and password.");
     } finally {
