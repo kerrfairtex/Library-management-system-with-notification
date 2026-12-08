@@ -34,7 +34,7 @@ export async function GET() {
     }
     return NextResponse.json(sortNotifications(notifications));
   } catch (error) {
-    return serverError("GET /api/notifications", error, { error: error instanceof Error ? error.message : "Failed to load notifications." }, 500);
+    return serverError("GET /api/notifications", error, { error: error instanceof Error ? error.message : "Couldn’t load notifications. Try again." }, 500);
   }
 }
 
@@ -70,6 +70,6 @@ export async function PATCH(request: Request) {
     }
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   } catch (error) {
-    return serverError("PATCH /api/notifications", error, { error: error instanceof Error ? error.message : "Failed to update notifications." }, 500);
+    return serverError("PATCH /api/notifications", error, { error: error instanceof Error ? error.message : "Couldn’t update notifications. Try again." }, 500);
   }
 }

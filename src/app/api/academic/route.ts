@@ -32,7 +32,7 @@ export async function GET(request: Request) {
     const mismatchedStudents = await countDepartmentCourseMismatches();
     return NextResponse.json({ departments, courses, mismatchedStudents });
   } catch (error) {
-    return serverError("GET /api/academic", error, { error: "Failed to load academic master data." }, 500);
+    return serverError("GET /api/academic", error, { error: "Couldn’t load departments and courses. Try again." }, 500);
   }
 }
 
@@ -95,7 +95,7 @@ export async function POST(request: Request) {
           });
     return NextResponse.json(created, { status: 201 });
   } catch (error) {
-    return fail(error, "Failed to create academic record.");
+    return fail(error, "Couldn’t create school details. Try again.");
   }
 }
 
@@ -129,6 +129,6 @@ export async function PATCH(request: Request) {
     if (!updated) return NextResponse.json({ error: `${kind} not found.` }, { status: 404 });
     return NextResponse.json(updated);
   } catch (error) {
-    return fail(error, "Failed to update academic record.");
+    return fail(error, "Couldn’t update school details. Try again.");
   }
 }

@@ -69,7 +69,7 @@ export default function AdminInsightsPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Insights" subtitle="Account statistics and how complete student records are." />
+      <PageHeader title="Insights" subtitle="How many accounts there are, and which student records are missing details." />
       {error && <ErrorState message={error} onRetry={retry} />}
       <KpiRow
         loading={loading}
@@ -129,11 +129,11 @@ export default function AdminInsightsPage() {
               <dd className="font-semibold">{audit.linkedStudentAccounts}</dd>
               <dt className="text-muted">Without a sign-in account</dt>
               <dd className="font-semibold">{audit.unlinkedStudentRecords}</dd>
-              <dt className="text-muted">Complete profiles</dt>
+              <dt className="text-muted">Complete records</dt>
               <dd className="font-semibold">{audit.completeStudentProfiles}</dd>
-              <dt className="text-muted">Incomplete profiles</dt>
+              <dt className="text-muted">Incomplete records</dt>
               <dd className="font-semibold">{audit.incompleteStudentProfiles}</dd>
-              <dt className="text-muted">Duplicate Student IDs</dt>
+              <dt className="text-muted">Student IDs used twice</dt>
               <dd className="font-semibold">{audit.duplicateStudentIds.length}</dd>
             </dl>
             {audit.recordsRequiringReview.length > 0 && (

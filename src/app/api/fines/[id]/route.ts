@@ -44,7 +44,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (error instanceof InputError) {
       return NextResponse.json({ error: error.message }, { status: error.status });
     }
-    return serverError("PATCH /api/fines/[id]", error, { error: error instanceof Error ? error.message : "Failed to update fine." }, 500);
+    return serverError("PATCH /api/fines/[id]", error, { error: error instanceof Error ? error.message : "Couldn’t update fine. Try again." }, 500);
   }
 }
 
@@ -61,6 +61,6 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
     if (!success) return NextResponse.json({ error: "Fine not found." }, { status: 404 });
     return NextResponse.json({ success: true });
   } catch (error) {
-    return serverError("DELETE /api/fines/[id]", error, { error: error instanceof Error ? error.message : "Failed to delete fine." }, 500);
+    return serverError("DELETE /api/fines/[id]", error, { error: error instanceof Error ? error.message : "Couldn’t delete fine. Try again." }, 500);
   }
 }

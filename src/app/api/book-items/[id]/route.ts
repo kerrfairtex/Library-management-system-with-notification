@@ -28,7 +28,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (!item) return NextResponse.json({ error: "Book copy not found." }, { status: 404 });
     return NextResponse.json(item);
   } catch (error) {
-    return serverError("PATCH /api/book-items/[id]", error, { error: error instanceof Error ? error.message : "Failed to update book item." }, 500);
+    return serverError("PATCH /api/book-items/[id]", error, { error: error instanceof Error ? error.message : "Couldn’t update book copy. Try again." }, 500);
   }
 }
 
@@ -45,7 +45,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
     if (!success) return NextResponse.json({ error: "Book copy not found." }, { status: 404 });
     return NextResponse.json({ success: true });
   } catch (error) {
-    return serverError("DELETE /api/book-items/[id]", error, { error: error instanceof Error ? error.message : "Failed to delete book item." }, 500);
+    return serverError("DELETE /api/book-items/[id]", error, { error: error instanceof Error ? error.message : "Couldn’t delete book copy. Try again." }, 500);
   }
 }
 
@@ -66,6 +66,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     const notes = await getBookItemNotes(barcode);
     return NextResponse.json({ notes });
   } catch (error) {
-    return serverError("GET /api/book-items/[id]", error, { error: error instanceof Error ? error.message : "Failed to get book item notes." }, 500);
+    return serverError("GET /api/book-items/[id]", error, { error: error instanceof Error ? error.message : "Couldn’t get book copy notes. Try again." }, 500);
   }
 }

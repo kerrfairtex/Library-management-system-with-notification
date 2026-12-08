@@ -95,7 +95,7 @@ export async function PATCH(request: Request, { params }: Params) {
   } catch (error) {
     // Log diagnostics server-side only; never return raw DB error text.
     console.error("PATCH /api/users/[id] failed:", error instanceof Error ? error.message : "unknown error");
-    return NextResponse.json({ error: "Failed to update staff." }, { status: 400 });
+    return NextResponse.json({ error: "Couldn’t update the account. Try again." }, { status: 400 });
   }
 }
 
@@ -128,6 +128,6 @@ export async function DELETE(_request: Request, { params }: Params) {
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("DELETE /api/users/[id] failed:", error instanceof Error ? error.message : "unknown error");
-    return NextResponse.json({ error: "Failed to delete staff." }, { status: 400 });
+    return NextResponse.json({ error: "Couldn’t delete the account. Try again." }, { status: 400 });
   }
 }

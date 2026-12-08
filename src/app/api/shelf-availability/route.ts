@@ -69,7 +69,7 @@ export async function GET(request: Request) {
       }
     );
   } catch (error) {
-    return serverError("GET /api/shelf-availability", error, { error: error instanceof Error ? error.message : "Failed to load availability." }, 500);
+    return serverError("GET /api/shelf-availability", error, { error: error instanceof Error ? error.message : "Couldn’t load availability. Try again." }, 500);
   }
 }
 

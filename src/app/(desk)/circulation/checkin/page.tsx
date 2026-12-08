@@ -52,7 +52,7 @@ export default function CheckinPage() {
       const book = books.find(
         (b) => b.isbn === q || b.title.toLowerCase().includes(q.toLowerCase())
       );
-      if (!book) throw new Error(`No item matches "${q}".`);
+      if (!book) throw new Error(`No book matches "${q}".`);
       const loan = loans.find((l) => l.bookId === book.id && l.status !== "returned");
       if (!loan) throw new Error(`"${book.title}" is not borrowed right now.`);
 

@@ -69,6 +69,6 @@ export async function GET() {
       members: data.members,
     });
   } catch (error) {
-    return serverError("GET /api/dashboard", error, { error: error instanceof Error ? error.message : "Failed to load dashboard." }, 500);
+    return serverError("GET /api/dashboard", error, { error: error instanceof Error ? error.message : "Couldn’t load dashboard. Try again." }, 500);
   }
 }

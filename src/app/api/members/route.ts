@@ -23,7 +23,7 @@ export async function GET() {
     const members = await listMembers();
     return NextResponse.json(members);
   } catch (error) {
-    return serverError("GET /api/members", error, { error: error instanceof Error ? error.message : "Failed to load members." }, 500);
+    return serverError("GET /api/members", error, { error: error instanceof Error ? error.message : "Couldn’t load borrowers. Try again." }, 500);
   }
 }
 

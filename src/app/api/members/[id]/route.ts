@@ -109,7 +109,7 @@ export async function DELETE(_request: Request, { params }: Params) {
     return NextResponse.json({ success: true });
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Failed to delete member." },
+      { error: error instanceof Error ? error.message : "Couldn’t delete borrower. Try again." },
       { status: 400 }
     );
   }

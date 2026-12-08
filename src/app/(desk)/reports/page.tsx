@@ -182,7 +182,7 @@ export default function ReportsPage() {
       <section aria-labelledby="period-h" className="space-y-3">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <h2 id="period-h" className="text-muted text-sm font-semibold">{periodLabel}</h2>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Report period">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Time period">
             {PERIODS.map(([key, label]) => (
               <Button
                 key={key}

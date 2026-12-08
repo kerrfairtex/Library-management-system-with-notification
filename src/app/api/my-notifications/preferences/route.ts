@@ -35,7 +35,7 @@ export async function GET() {
     const { prefs, available } = await getNotificationPrefs(me.id);
     return NextResponse.json(view(prefs, available));
   } catch (error) {
-    return serverError("GET /api/my-notifications/preferences", error, { error: "Failed to load your settings." }, 500);
+    return serverError("GET /api/my-notifications/preferences", error, { error: "Couldn’t load your settings. Try again." }, 500);
   }
 }
 
@@ -62,6 +62,6 @@ export async function PUT(request: Request) {
     if (error instanceof InputError) {
       return NextResponse.json({ error: error.message }, { status: error.status });
     }
-    return serverError("PUT /api/my-notifications/preferences", error, { error: "Failed to save your settings." }, 500);
+    return serverError("PUT /api/my-notifications/preferences", error, { error: "Couldn’t save your settings. Try again." }, 500);
   }
 }

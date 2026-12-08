@@ -158,7 +158,7 @@ export default function StaffPage() {
       setOpen(false);
       await reload();
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : "Save failed");
+      setFormError(err instanceof Error ? err.message : "Not saved. Try again.");
       // An edit is up to two requests (profile, then role); if the second
       // fails the first may already be saved, so refresh the list.
       void reload();
@@ -184,7 +184,7 @@ export default function StaffPage() {
     const ok = await dialogs.confirm({
       title: `Remove ${person.name}’s access?`,
       message: "Their sign-in account is deleted. This can’t be undone.",
-      confirmLabel: "Remove access",
+      confirmLabel: "Delete account",
       danger: true,
     });
     if (!ok) return;

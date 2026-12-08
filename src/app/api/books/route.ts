@@ -11,7 +11,7 @@ export async function GET() {
     const books = await listBooks();
     return NextResponse.json({ books });
   } catch (error) {
-    return serverError("GET /api/books", error, { error: error instanceof Error ? error.message : "Failed to load books." }, 500);
+    return serverError("GET /api/books", error, { error: error instanceof Error ? error.message : "Couldn’t load books. Try again." }, 500);
   }
 }
 
@@ -41,6 +41,6 @@ export async function POST(request: Request) {
     });
     return NextResponse.json(book, { status: 201 });
   } catch (error) {
-    return serverError("POST /api/books", error, { error: error instanceof Error ? error.message : "Failed to create book." }, 500);
+    return serverError("POST /api/books", error, { error: error instanceof Error ? error.message : "Couldn’t create book. Try again." }, 500);
   }
 }
