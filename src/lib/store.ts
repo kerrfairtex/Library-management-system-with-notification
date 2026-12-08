@@ -480,7 +480,7 @@ export async function expireStaleHolds(now = new Date()): Promise<number> {
     const { error: notifyError } = await db(supabase).from("notifications").insert(
       rows.map((h) => ({
         type: "hold_expired",
-        title: "Reservation expired",
+        title: "Reserved book not picked up",
         message: "Your reserved book was not picked up in time, so it went back on the shelf. You can ask for it again.",
         related_id: h.book_id,
         recipient_member_id: h.member_id,

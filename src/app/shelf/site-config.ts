@@ -12,7 +12,7 @@ export const siteConfig = {
   coverImprint: "TRAC LIBRARY",
   coverTagline: "SMARTCAMP-K12",
   spineMark: "TL",
-  bookLinkLabel: "Request to Borrow",
+  bookLinkLabel: "Request to borrow",
   socialImageAlt:
     "TRAC Library 3D bookshelf: colourful books on a wooden shelf, with one book pulled forward.",
   independentNote:

@@ -524,7 +524,7 @@ export default function BooksPage() {
                                       <option value="not_for_loan">Library use only</option>
                                       <option value="damaged">Damaged</option>
                                       <option value="lost">Lost</option>
-                                      <option value="withdrawn">Withdrawn</option>
+                                      <option value="withdrawn">No longer used</option>
                                       <option value="in_transit">In Transit</option>
                                     </select>
                                   </div>

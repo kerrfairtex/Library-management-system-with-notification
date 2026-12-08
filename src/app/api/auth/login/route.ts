@@ -82,6 +82,6 @@ export async function POST(request: Request) {
     );
     return response;
   } catch (error) {
-    return serverError("POST /api/auth/login", error, { error: "Login failed." }, 500);
+    return serverError("POST /api/auth/login", error, { error: "Sign-in didn’t work. Try again." }, 500);
   }
 }
