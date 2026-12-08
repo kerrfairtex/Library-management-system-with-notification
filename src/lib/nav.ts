@@ -54,7 +54,7 @@ const STAFF: NavSection[] = [
     ],
   },
   {
-    heading: "Administration",
+    heading: "Admin",
     links: [
       { href: "/admin-insights", label: "Account summary", icon: "insights", capability: "staff.manage" },
       { href: "/settings", label: "System settings", icon: "settings", capability: "staff.manage" },
