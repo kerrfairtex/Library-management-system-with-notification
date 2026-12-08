@@ -25,3 +25,17 @@ test("labels are sentence case without underscores", () => {
   assert.equal(statusLabel("active"), "Borrowed");
   assert.equal(statusLabel(null), "Unknown");
 });
+
+test("notice badges and fine types never show internal codes", () => {
+  assert.equal(statusLabel("hold_ready"), "Reserved book ready");
+  assert.equal(statusLabel("member_added"), "New borrower");
+  assert.equal(statusLabel("renewed"), "Due date extended");
+  assert.equal(statusLabel("expired"), "Not picked up");
+  assert.equal(statusLabel("manual_invoice"), "Other fee");
+  assert.equal(statusLabel("forgive"), "Removed");
+  for (const code of ["overdue", "hold_ready", "hold_expiring", "hold_expired", "pending_approval", "due_soon", "returned",
+    "renewed", "checked_out", "book_added", "member_added", "low_stock", "borrow_request_submitted",
+    "borrow_request_approved", "borrow_request_rejected", "lost", "damaged", "manual_invoice", "credit", "forgive"]) {
+    assert.doesNotMatch(statusLabel(code), /\b(hold|member|renew|invoice|forgive|loan|stock)\b/i, code);
+  }
+});
