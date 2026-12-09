@@ -1666,7 +1666,7 @@ export async function updateStaff(
   if (!data) return null;
   if (approving) {
     const { error: memberError } = await db(supabase).from("members").update({ active: true }).eq("user_id", id);
-    throwIfError(memberError, "The account was approved, but its borrower record wasn't turned on. Turn it on in Borrowers.");
+    throwIfError(memberError, "The account was approved, but its borrower record wasn't turned on. Turn it on in Users.");
   }
   // A changed password ends every session signed in with the old one.
   if (patch.password_hash !== undefined) await revokeAllSessions(id);

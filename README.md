@@ -8,7 +8,7 @@ Brand assets live in `public/branding/` (`trac-library-seal.jpg`, `trac-library-
 
 - **Catalog** — add, edit, search, and delete books with copy tracking; **add by ISBN** (scan or type, details filled from Open Library)
 - **Public catalog** — `/catalog` lets anyone search titles, see shelf location and live availability without signing in
-- **Borrowers** — register students, faculty and teachers (only the school's own students and staff may borrow); students carry a student ID plus department, course, year level and section; activate/deactivate
+- **Users** — register students, faculty and teachers (only the school's own students and staff may borrow); students carry a student ID plus department, course, year level and section; activate/deactivate
 - **Borrow & return** — lend a book, extend its due date, and take it back (up to 3 borrowed books per borrower, 7 days each)
 - **Notifications** — overdue, due soon, reserved book ready/expired, book lent, book returned, new book/member, and low-stock alerts; optional **e-mail copies** to members
 - **Reservations** — a reserved book that is ready waits 3 days for pickup, then is released
@@ -143,7 +143,7 @@ A pending account can't sign in: it gets *"Your account is waiting for a librari
 
 **Adding a student (admin).** Student ID, department, course, year level and section are required. The server rejects a department or course that doesn't exist or is inactive, a course its department doesn't offer, a year level the course's program length doesn't offer (a 4-year course allows 1st–4th Year, plus Irregular and Graduate Student), a malformed Student ID, and a duplicate Student ID. All checks run before the account is created. If a member record with the same email already exists (for example, registered at the desk), it is linked and updated to the student's details. If that record is already linked to another account, the request is refused.
 
-**Departments & courses** are managed on the Administration page. Set each course's department to restrict which courses the student forms offer. Set each course's program length (1–6 years) to control which year levels appear. Rows are deactivated, never deleted. Faculty and teachers may record an optional department. A suggested college/course catalog is in `supabase/seeds/suggested_academic_catalog.sql`. It's optional and isn't your school's official list: rows are inserted inactive and never overwrite existing ones, so activate only what the school actually offers. A member linked to a login account takes its category from the account role and its email is the sign-in address, so neither can be changed from the Borrowers page.
+**Departments & courses** are managed on the Administration page. Set each course's department to restrict which courses the student forms offer. Set each course's program length (1–6 years) to control which year levels appear. Rows are deactivated, never deleted. Faculty and teachers may record an optional department. A suggested college/course catalog is in `supabase/seeds/suggested_academic_catalog.sql`. It's optional and isn't your school's official list: rows are inserted inactive and never overwrite existing ones, so activate only what the school actually offers. A member linked to a login account takes its category from the account role and its email is the sign-in address, so neither can be changed from the Users page.
 
 Account roles are separate from borrower types. Older `staff` borrower records remain valid.
 

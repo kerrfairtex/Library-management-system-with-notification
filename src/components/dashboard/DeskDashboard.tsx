@@ -188,7 +188,7 @@ export function DeskDashboard({
         <Panel
           title={signups.length ? `Account requests (${signups.length})` : "Account requests"}
           href="/members"
-          linkLabel="Borrowers"
+          linkLabel="Users"
           loading={accounts.loading}
           error={accounts.error}
           onRetry={accounts.reload}

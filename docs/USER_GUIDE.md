@@ -278,7 +278,7 @@ Sticky green navbar (Koha-style `#408540`) at the top of every borrowing and ret
 - **Home** → `/`
 - **Borrow & return** → `/circulation`
 - **Search** → `/books`
-- **Borrowers** → `/members`
+- **Users** → `/members`
 - **Reports** → `/reports`
 - **More ▾** dropdown: My record, About & Privacy, Add books, Notifications, Reservation list, Fines desk, Administration, My profile
 - Right side: "📚 3D Bookshelf" button (opens `/shelf` in new tab), notification bell, account dropdown (avatar + name)
