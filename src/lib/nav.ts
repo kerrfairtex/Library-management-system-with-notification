@@ -45,10 +45,10 @@ const STAFF: NavSection[] = [
     ],
   },
   {
-    heading: "Books & borrowers",
+    heading: "Books & users",
     links: [
       { href: "/books", label: "Book list", icon: "search", capability: "books.read" },
-      { href: "/members", label: "Borrowers", icon: "users", capability: "members.read" },
+      { href: "/members", label: "Users", icon: "users", capability: "members.read" },
       { href: "/reports", label: "Reports", icon: "chart", capability: "loans.manage" },
     ],
   },

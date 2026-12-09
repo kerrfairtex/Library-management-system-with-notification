@@ -88,7 +88,7 @@ export function AcademicSetup() {
       {problem && <ErrorState message={problem} />}
       {data?.mismatchedStudents ? (
         <Notice tone="warn">
-          {data.mismatchedStudents} student record(s) have a course from a different department. Fix them in Borrowers.
+          {data.mismatchedStudents} student record(s) have a course from a different department. Fix them in Users.
         </Notice>
       ) : null}
 

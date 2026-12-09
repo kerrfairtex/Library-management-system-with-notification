@@ -142,7 +142,7 @@ export default function MembersPage() {
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = `borrowers-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `users-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -303,18 +303,18 @@ export default function MembersPage() {
       });
       await reload();
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "The borrower wasn’t updated. Try again.");
+      setActionError(err instanceof Error ? err.message : "The user wasn’t updated. Try again.");
     }
   }
 
   async function onDelete(member: Member) {
     if (!canDeleteMembers) return;
     const ok = await dialogs.confirm({
-      title: "Remove this borrower?",
+      title: "Remove this user?",
       message: member.userId
-        ? "Their borrower record and their sign-in account are deleted. This can’t be undone."
-        : "Their borrower record is deleted. This can’t be undone.",
-      confirmLabel: "Remove borrower",
+        ? "Their user record and their sign-in account are deleted. This can’t be undone."
+        : "Their user record is deleted. This can’t be undone.",
+      confirmLabel: "Remove user",
       danger: true,
     });
     if (!ok) return;
@@ -328,7 +328,7 @@ export default function MembersPage() {
       }
       await Promise.all([reload(), usersApi.reload()]);
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "The borrower wasn’t removed. Try again.");
+      setActionError(err instanceof Error ? err.message : "The user wasn’t removed. Try again.");
       void reload();
     }
   }
@@ -336,18 +336,18 @@ export default function MembersPage() {
   return (
     <div>
       <PageHeader
-        title="Borrowers"
+        title="Users"
         subtitle={
           restrictedView
-            ? "Only librarians and admins can open the borrower list."
+            ? "Only librarians and admins can open the user list."
             : canManageMembers
               ? "Add and look after everyone who borrows books, and their sign-in accounts."
-              : "See the borrower list. Only librarians and admins can add or change borrowers."
+              : "See the user list. Only librarians and admins can add or change users."
         }
         action={
           canManageMembers ? (
             <Button variant="primary" onClick={openCreate}>
-              Add borrower
+              Add user
             </Button>
           ) : undefined
         }
@@ -394,12 +394,12 @@ export default function MembersPage() {
           <input
             type="search"
             className="field max-w-md"
-            aria-label="Search borrowers"
+            aria-label="Search users"
             placeholder="Search name, email, phone or ID number"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Borrower type">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="User type">
             {typeFilters.map((key) => (
               <Button
                 key={key}
@@ -456,15 +456,15 @@ export default function MembersPage() {
         {actionError && <ErrorState message={actionError} />}
 
         <Table
-          caption="Borrowers"
+          caption="Users"
           columns={["Name", "Type", "ID number", "Contact", "Joined", "Status", { label: "Actions", hideLabel: true }]}
           loading={loading}
           error={error}
           onRetry={reload}
           isEmpty={members.length === 0}
           empty={{
-            title: filtersActive ? "No borrowers match these filters" : "No borrowers yet",
-            body: filtersActive ? "Clear the filters or try a different search." : "Add a borrower to start checking out books.",
+            title: filtersActive ? "No users match these filters" : "No users yet",
+            body: filtersActive ? "Clear the filters or try a different search." : "Add a user to start checking out books.",
           }}
         >
                 {members.map((member) => (
@@ -550,14 +550,14 @@ export default function MembersPage() {
 
       <Modal
         open={open && canManageMembers}
-        title={editing ? "Edit borrower" : "Add borrower"}
+        title={editing ? "Edit user" : "Add user"}
         onClose={() => setOpen(false)}
       >
         <form className="space-y-3" onSubmit={onSubmit}>
           {formError && <ErrorState message={formError} />}
           <div>
             <label className="label" htmlFor="memberType">
-              Borrower type
+              User type
             </label>
             <select
               id="memberType"
@@ -566,7 +566,7 @@ export default function MembersPage() {
               // Linked to a login account: the category follows the account
               // role, which is set when the account is created.
               disabled={Boolean(editing?.userId)}
-              title={editing?.userId ? "This borrower has a sign-in account. Its type was set when the account was made." : undefined}
+              title={editing?.userId ? "This user has a sign-in account. Its type was set when the account was made." : undefined}
               onChange={(e) =>
                 setForm((f) => ({
                   ...f,
@@ -641,7 +641,7 @@ export default function MembersPage() {
             </div>
           )}
           {!editing && form.memberType === "staff" && (
-            <p className="text-xs text-muted">School staff borrowers can&apos;t sign in. The librarian checks out books for them.</p>
+            <p className="text-xs text-muted">School staff users can&apos;t sign in. The librarian checks out books for them.</p>
           )}
           {editing?.userId && isAdmin && (
             <div>
@@ -693,7 +693,7 @@ export default function MembersPage() {
               Cancel
             </Button>
             <Button type="submit" variant="primary" busy={busy} busyLabel="Saving…">
-              Save borrower
+              Save user
             </Button>
           </div>
         </form>

@@ -101,6 +101,6 @@ export function requestNotice(input: { name: string; email: string; role: UserRo
     message:
       `${input.name} (${input.email}) asked for a ${kind} account` +
       (input.studentId ? `, ID number ${input.studentId}` : "") +
-      ". Check their school ID at the desk, then approve it in Borrowers.",
+      ". Check their school ID at the desk, then approve it in Users.",
   };
 }

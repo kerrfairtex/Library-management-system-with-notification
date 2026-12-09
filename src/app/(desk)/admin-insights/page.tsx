@@ -84,7 +84,7 @@ export default function AdminInsightsPage() {
             label: "Waiting for approval",
             value: stats?.pendingAccounts ?? "—",
             tone: stats?.pendingAccounts ? "warn" : undefined,
-            status: "Approve in Borrowers",
+            status: "Approve in Users",
           },
           {
             label: "Incomplete student records",
@@ -108,7 +108,7 @@ export default function AdminInsightsPage() {
             rows={roleCounts(stats).map((r) => ({ key: r.role, label: roleLabel(r.role), value: r.count }))}
           />
         ) : (
-          <EmptyState title="No accounts yet" body="Add borrowers on the Borrowers page, and staff in Staff accounts." />
+          <EmptyState title="No accounts yet" body="Add users on the Users page, and staff in Staff accounts." />
         )}
       </Card>
       <Card title="Are student records complete?">

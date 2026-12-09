@@ -326,14 +326,14 @@ export default function UserGuidelinesPage() {
             </ul>
           </Topic>
 
-          <Topic title="Borrowers">
+          <Topic title="Users">
             <ul>
               <li>
-                Everyone who borrows books is on the <strong>Borrowers</strong> page. Find a borrower, change their
+                Everyone who borrows books is on the <strong>Users</strong> page. Find a user, change their
                 details, or turn them off and on.
               </li>
               <li>
-                <strong>Add borrower</strong>: fill in their details. Tick <strong>Can sign in to the website</strong> and
+                <strong>Add user</strong>: fill in their details. Tick <strong>Can sign in to the website</strong> and
                 give a password if they should use the website. Leave it unticked for desk-only borrowers.
               </li>
               <li>

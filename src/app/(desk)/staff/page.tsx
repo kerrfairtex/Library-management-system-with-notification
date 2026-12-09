@@ -52,8 +52,8 @@ export default function StaffPage() {
         <Card>
           <EmptyState
             title="Admins only"
-            body="Borrowers and their sign-in accounts are on the Borrowers page."
-            action={<ButtonLink href="/members">Go to Borrowers</ButtonLink>}
+            body="Users and their sign-in accounts are on the Users page."
+            action={<ButtonLink href="/members">Go to Users</ButtonLink>}
           />
         </Card>
       </div>
@@ -124,7 +124,7 @@ export default function StaffPage() {
     <div>
       <PageHeader
         title="Staff accounts"
-        subtitle="Librarian and admin accounts. Borrowers and their sign-in accounts are on the Borrowers page."
+        subtitle="Librarian and admin accounts. Users and their sign-in accounts are on the Users page."
         action={
           <Button variant="primary" onClick={openCreate}>
             Add staff account

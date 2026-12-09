@@ -196,7 +196,7 @@ export default function ReportsPage() {
               status: figures.overdue ? "Action needed" : undefined,
               hint: "Past their due date",
             },
-            { label: "Borrowers", value: count(members.length), hint: `${count(figures.activeMembers)} active` },
+            { label: "Users", value: count(members.length), hint: `${count(figures.activeMembers)} active` },
           ]}
         />
       </section>

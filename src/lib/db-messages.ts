@@ -8,7 +8,7 @@
 const PLAIN: ReadonlyArray<[RegExp, (m: RegExpMatchArray) => string]> = [
   [/^Member already has the maximum of (\d+) active loans/, (m) => `This borrower already has the most books allowed (${m[1]}).`],
   [/^No copies available/, () => "No copies of this book are on the shelf right now."],
-  [/^Member is inactive/, () => "This borrower’s account is turned off. Turn it on in Borrowers first, or ask at the library desk."],
+  [/^Member is inactive/, () => "This borrower’s account is turned off. Turn it on in Users first, or ask at the library desk."],
   [/^Member not found/, () => "Borrower not found."],
   [/^Loan not found/, () => "We couldn’t find this borrowed book."],
   [/^(Loan already returned|Cannot renew a returned loan)/, () => "This book was already returned."],

@@ -29,7 +29,7 @@ export function AdminPanels() {
         loading={stats.loading}
         error={stats.error}
         onRetry={stats.reload}
-        empty={stats.data && stats.data.totalAccounts === 0 ? { title: "No accounts yet", body: "Add borrowers on the Borrowers page, and staff in Staff accounts." } : null}
+        empty={stats.data && stats.data.totalAccounts === 0 ? { title: "No accounts yet", body: "Add users on the Users page, and staff in Staff accounts." } : null}
       >
         <RankedBars
           caption="Accounts by role"

@@ -233,7 +233,7 @@ export default function FinesPage() {
             tone: summary.outstanding > 0 ? "danger" : undefined,
             status: summary.outstanding > 0 ? "Unpaid" : undefined,
           },
-          { label: "Borrowers who owe", value: summary.membersOwing.toLocaleString("en-US") },
+          { label: "Users who owe", value: summary.membersOwing.toLocaleString("en-US") },
           { label: "Collected today", value: peso(summary.paidToday), hint: "Payments only, not removed fines" },
         ]}
       />
