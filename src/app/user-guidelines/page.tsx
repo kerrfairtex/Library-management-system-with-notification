@@ -256,7 +256,7 @@ export default function UserGuidelinesPage() {
           <Topic title="Check out">
             <ol className="ml-5 list-decimal">
               <li>
-                Go to <strong>Borrow &amp; return</strong>, then <strong>Check out</strong>.
+                Go to <strong>Borrowed books</strong>, then <strong>Check out</strong>.
               </li>
               <li>Scan the borrower&apos;s card or ID, or type their name. Press <strong>Select</strong>.</li>
               <li>Scan the book, or type the title. Press <strong>Check out</strong>.</li>
@@ -270,7 +270,7 @@ export default function UserGuidelinesPage() {
           <Topic title="Check in">
             <ol className="ml-5 list-decimal">
               <li>
-                Go to <strong>Borrow &amp; return</strong>, then <strong>Check in</strong>.
+                Go to <strong>Borrowed books</strong>, then <strong>Check in</strong>.
               </li>
               <li>Scan the barcode, or type the title, and press Enter.</li>
               <li>The book shows in the list as returned. If it was late, a fine is added for you.</li>

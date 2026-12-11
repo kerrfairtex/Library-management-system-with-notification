@@ -115,9 +115,12 @@ export default function LoansPage() {
         }
         action={
           canManageLoans ? (
-            <ButtonLink href="/circulation/checkout" variant="primary">
-              Check out
-            </ButtonLink>
+            <div className="flex flex-wrap gap-2">
+              <ButtonLink href="/circulation/checkout" variant="primary">
+                Check out
+              </ButtonLink>
+              <ButtonLink href="/circulation/checkin">Check in</ButtonLink>
+            </div>
           ) : undefined
         }
       />
