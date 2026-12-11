@@ -48,7 +48,7 @@ export default function StaffPage() {
   if (me && !isAdmin) {
     return (
       <div>
-        <PageHeader title="Manage accounts" />
+        <PageHeader title="Manage Account" />
         <Card>
           <EmptyState
             title="Admins only"
@@ -123,7 +123,7 @@ export default function StaffPage() {
   return (
     <div>
       <PageHeader
-        title="Manage accounts"
+        title="Manage Account"
         subtitle="Librarian and admin accounts. Users and their sign-in accounts are on the Users page."
         action={
           <Button variant="primary" onClick={openCreate}>
@@ -135,7 +135,7 @@ export default function StaffPage() {
       <div className="panel p-4 md:p-5">
         {actionError && <ErrorState message={actionError} />}
         <Table
-          caption="Manage accounts"
+          caption="Manage Account"
           columns={["Name", "Email", "Role", { label: "Actions", hideLabel: true }]}
           loading={loading}
           error={error}
