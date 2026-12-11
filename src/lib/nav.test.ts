@@ -84,15 +84,17 @@ test("shell: no emoji, no More menu, drawer closes on Esc and navigation, booksh
   assert.match(read("src/app/(desk)/about/page.tsx"), /Daluddin/);
 });
 
-test("staff menu: no Lend a book / Return a book entries; Borrow & return stays lit on those pages", () => {
+test("staff menu: no Borrow & return, Check out or Check in entries; Borrowed books links to both", () => {
   for (const role of ["librarian", "admin"] as UserRole[]) {
     const links = hrefs(role);
-    assert.equal(links.includes("/circulation/checkout"), false, `${role}: no Lend a book in the menu`);
-    assert.equal(links.includes("/circulation/checkin"), false, `${role}: no Return a book in the menu`);
-    assert.ok(links.includes("/circulation"), `${role}: Borrow & return is still there`);
-    assert.equal(activeHref("/circulation/checkout", links), "/circulation");
-    assert.equal(activeHref("/circulation/checkin", links), "/circulation");
+    for (const gone of ["/circulation", "/circulation/checkout", "/circulation/checkin"]) {
+      assert.equal(links.includes(gone), false, `${role}: ${gone} is not in the menu`);
+    }
+    assert.ok(links.includes("/loans"), `${role}: Borrowed books is still there`);
   }
+  const loans = read("src/app/(desk)/loans/page.tsx");
+  assert.match(loans, /href="\/circulation\/checkout"/);
+  assert.match(loans, /href="\/circulation\/checkin"/);
 });
 
 test("no two menu entries open the same page", () => {

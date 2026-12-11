@@ -221,7 +221,7 @@ export default function HoldsPage() {
       <PageHeader
         title="Reservations & requests"
         subtitle="Approve borrow requests, set a copy aside for the next borrower in line, and check out books that are ready for pickup."
-        action={<ButtonLink href="/circulation">Back to Borrow & return</ButtonLink>}
+        action={<ButtonLink href="/circulation/checkout">Check out</ButtonLink>}
       />
       {actionError && <ErrorState message={actionError} />}
       {done && (

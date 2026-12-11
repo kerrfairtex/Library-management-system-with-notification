@@ -38,7 +38,6 @@ const STAFF: NavSection[] = [
     heading: "Desk",
     links: [
       { href: "/", label: "Home", icon: "home" },
-      { href: "/circulation", label: "Borrow & return", icon: "exchange", capability: "loans.manage" },
       { href: "/loans", label: "Borrowed books", icon: "loans", capability: "loans.manage" },
       { href: "/holds", label: "Reservations & requests", icon: "hourglass", capability: "loans.manage" },
       { href: "/fines", label: "Fines", icon: "wallet", capability: "loans.manage" },
@@ -100,7 +99,7 @@ export function navSectionsFor(user: PublicUser | null | undefined, shelfOrigin 
 
 /**
  * The single link to highlight: the longest href that matches the path, so
- * /circulation/checkout lights "Check out", not "Borrow & return" as well.
+ * /loans/x lights "Borrowed books", not "Home" as well.
  */
 export function activeHref(pathname: string, hrefs: readonly string[]): string | null {
   let best: string | null = null;
