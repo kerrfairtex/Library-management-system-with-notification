@@ -108,7 +108,7 @@ export default function AdminInsightsPage() {
             rows={roleCounts(stats).map((r) => ({ key: r.role, label: roleLabel(r.role), value: r.count }))}
           />
         ) : (
-          <EmptyState title="No accounts yet" body="Add users on the Users page, and staff in Manage accounts." />
+          <EmptyState title="No accounts yet" body="Add users on the Users page, and staff in Manage Account." />
         )}
       </Card>
       <Card title="Are student records complete?">

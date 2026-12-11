@@ -56,7 +56,7 @@ const STAFF: NavSection[] = [
     links: [
       // Borrowers and their sign-in accounts are one page (/members); this
       // page holds only librarian and admin accounts.
-      { href: "/staff", label: "Manage accounts", icon: "accounts", capability: "staff.manage" },
+      { href: "/staff", label: "Manage Account", icon: "accounts", capability: "staff.manage" },
       { href: "/admin-insights", label: "Account summary", icon: "insights", capability: "staff.manage" },
       { href: "/settings", label: "System settings", icon: "settings", capability: "staff.manage" },
     ],
