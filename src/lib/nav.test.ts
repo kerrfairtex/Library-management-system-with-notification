@@ -37,7 +37,7 @@ test("borrowers and their accounts are one menu item; staff accounts are admin-o
   const label = (role: UserRole) =>
     navSectionsFor(as(role)).flatMap((s) => s.links).find((l) => l.href === "/staff")?.label;
   assert.equal(label("librarian"), undefined, "librarians add borrowers (with sign-in) on Borrowers");
-  assert.equal(label("admin"), "Staff accounts");
+  assert.equal(label("admin"), "Manage accounts");
   for (const role of ["librarian", "admin"] as const) {
     assert.ok(hrefs(role).includes("/members"), `${role} has Borrowers`);
   }
@@ -122,7 +122,7 @@ test("the admin home links each setup page once (Setup box only, no repeat butto
   assert.equal((panels.match(/href="\/staff#academic-setup"/g) ?? []).length, 1);
 });
 
-test("one place to add borrowers: Borrowers adds with or without sign-in; Staff accounts is staff only", () => {
+test("one place to add borrowers: Borrowers adds with or without sign-in; Manage accounts is staff only", () => {
   const borrowers = read("src/app/(desk)/members/page.tsx");
   assert.match(borrowers, /Can sign in to the website/);
   assert.match(borrowers, /apiJson\("\/api\/users", \{ method: "POST"/, "sign-in borrowers are made as accounts");
@@ -130,5 +130,5 @@ test("one place to add borrowers: Borrowers adds with or without sign-in; Staff 
   assert.match(borrowers, /Account requests/, "requests are approved on Borrowers");
   const staff = read("src/app/(desk)/staff/page.tsx");
   assert.match(staff, /const staffRoles: UserRole\[\] = \["librarian", "admin"\]/);
-  assert.equal(/AcademicFields|StudentIdField|"student"|"faculty"/.test(staff), false, "no borrower form on Staff accounts");
+  assert.equal(/AcademicFields|StudentIdField|"student"|"faculty"/.test(staff), false, "no borrower form on Manage accounts");
 });

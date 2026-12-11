@@ -356,7 +356,7 @@ export default function UserGuidelinesPage() {
             <p>Admins can do everything a librarian can do. They can also:</p>
             <ul>
               <li>
-                <strong>Staff accounts</strong>: add, change or remove librarian and admin accounts.
+                <strong>Manage accounts</strong>: add, change or remove librarian and admin accounts.
               </li>
               <li>
                 <strong>Account summary</strong>: see how many accounts there are, and which student records are missing
